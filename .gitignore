@@ -54,3 +54,7 @@ coverage/
 android/key.properties
 *.jks
 *.keystore
+
+# JVM heap dumps from an OOM-ing Gradle build (see android/gradle.properties).
+*.hprof
+android/.kotlin/
