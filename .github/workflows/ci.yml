@@ -24,6 +24,9 @@ jobs:
           flutter gen-l10n
           git diff --exit-code lib/l10n/generated
 
+      - name: Check localisation is complete
+        run: dart run tool/check_l10n.dart
+
       - name: Check formatting
         run: |
           git ls-files '*.dart' \

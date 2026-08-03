@@ -14,6 +14,8 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   path_provider: ^2.1.6
+  pdf: ^3.13.0
+  printing: ^5.15.0
 
 dev_dependencies:
   flutter_launcher_icons: ^0.14.4
@@ -26,6 +28,17 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  # Noto Sans, subset to Latin + Latin Extended-A (~48 kB each). The `pdf`
+  # package's built-in Helvetica is WinAnsi and cannot render ł/ą/ę/ś/ż/ź/ć/ń,
+  # which would silently mangle every printed Polish sheet. Regenerate with:
+  #   python3 -m fontTools.subset /usr/share/fonts/noto/NotoSans-Regular.ttf \
+  #     --output-file=assets/fonts/NotoSans-Regular.ttf \
+  #     --unicodes="U+0020-007E,U+00A0-00FF,U+0100-017F,U+2010-2015,\
+  #                 U+2018-201E,U+2022,U+2026,U+2030,U+20AC,U+2192,U+2212,\
+  #                 U+25A0,U+25CB,U+25CF,U+2610,U+2612" --no-hinting
+  assets:
+    - assets/fonts/NotoSans-Regular.ttf
+    - assets/fonts/NotoSans-Bold.ttf
 
 # Ikona z rodziny wspólnej dla wszystkich aplikacji — źródła w assets/icon
 # generuje `python_pkg.app_icons` (zob. ~/testsAndMisc/python_pkg/app_icons).

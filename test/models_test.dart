@@ -1,6 +1,5 @@
 import 'package:epopeja_karta/models/character.dart';
 import 'package:epopeja_karta/models/history.dart';
-import 'package:epopeja_karta/models/labels.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Unit tests for the plain data models: JSON roundtrips, derived
@@ -97,7 +96,8 @@ void main() {
       expect(c.pp, 0);
       expect(c.pochodzenie, isEmpty);
       expect(c.postawa, isEmpty);
-      expect(c.ekwipunek, <String>['', '', '', '']);
+      expect(c.ekwipunek, hasLength(Character.slotyEkwipunku));
+      expect(c.ekwipunek.every((s) => s.pusty), isTrue);
       expect(c.ekwipunekNotes, isEmpty);
       expect(c.notatki, isEmpty);
       expect(c.stany, isEmpty);
@@ -118,7 +118,12 @@ void main() {
         pp: 3,
         pochodzenie: 'Lekarz',
         postawa: 'Dandys',
-        ekwipunek: <String>['Nóż carskiego k6', '', '', ''],
+        ekwipunek: <EkwipunekSlot>[
+          EkwipunekSlot(nazwa: 'Nóż carskiego', kosc: KoscBroni.k6),
+          EkwipunekSlot(),
+          EkwipunekSlot(),
+          EkwipunekSlot(),
+        ],
         ekwipunekNotes: 'różne leki uspokajające',
         notatki: 'notatka',
         stany: <Stan>{Stan.zmeczenie, Stan.poruszenie},
@@ -186,7 +191,12 @@ void main() {
         pp: 8,
         pochodzenie: 'P',
         postawa: 'S',
-        ekwipunek: <String>['x', '', '', ''],
+        ekwipunek: const <EkwipunekSlot>[
+          EkwipunekSlot(nazwa: 'x'),
+          EkwipunekSlot(),
+          EkwipunekSlot(),
+          EkwipunekSlot(),
+        ],
         ekwipunekNotes: 'notes',
         notatki: 'n',
         stany: <Stan>{Stan.rozkojarzenie},
@@ -205,7 +215,8 @@ void main() {
       expect(full.pp, 8);
       expect(full.pochodzenie, 'P');
       expect(full.postawa, 'S');
-      expect(full.ekwipunek, <String>['x', '', '', '']);
+      expect(full.ekwipunek.first, const EkwipunekSlot(nazwa: 'x'));
+      expect(full.ekwipunek.skip(1).every((s) => s.pusty), isTrue);
       expect(full.ekwipunekNotes, 'notes');
       expect(full.notatki, 'n');
       expect(full.stany, <Stan>{Stan.rozkojarzenie});
@@ -266,78 +277,6 @@ void main() {
       expect(back.kursor, r.kursor);
       expect(back.wersje.length, r.wersje.length);
       expect(back.current.cialo, 11);
-    });
-  });
-
-  group('labels', () {
-    test('intFieldLabel covers every field', () {
-      const expected = <IntField, String>{
-        IntField.cialo: 'Ciało',
-        IntField.rozum: 'Rozum',
-        IntField.wola: 'Wola',
-        IntField.fama: 'Fama',
-        IntField.ochr: 'OCHR',
-        IntField.ochrMax: 'OCHR maks.',
-        IntField.wiarygodnosc: 'Wiarygodność',
-        IntField.pp: 'PP',
-      };
-      for (final e in expected.entries) {
-        expect(intFieldLabel(e.key), e.value);
-      }
-    });
-
-    test('stringFieldLabel covers every field', () {
-      expect(stringFieldLabel(StringField.name), kImie);
-      expect(stringFieldLabel(StringField.pochodzenie), kPochodzenie);
-      expect(stringFieldLabel(StringField.postawa), kPostawa);
-      expect(
-        stringFieldLabel(StringField.ekwipunekNotes),
-        '$kSekcjaEkwipunek — $kPozaSlotami',
-      );
-      expect(stringFieldLabel(StringField.notatki), kSekcjaNotatki);
-    });
-
-    test('stanLabel covers every Stan', () {
-      expect(stanLabel(Stan.zmeczenie), 'Zmęczenie (Ciało)');
-      expect(stanLabel(Stan.rozkojarzenie), 'Rozkojarzenie (Rozum)');
-      expect(stanLabel(Stan.poruszenie), 'Poruszenie (Wola)');
-    });
-
-    test('okresLabel covers every period', () {
-      expect(okresLabel(OkresUslugi.wachta), 'wachta');
-      expect(okresLabel(OkresUslugi.dzien), 'dzień');
-      expect(okresLabel(OkresUslugi.tydzien), 'tydzień');
-      expect(okresLabel(OkresUslugi.stala), 'stała');
-    });
-
-    test('uczucieLabel covers every level with its die', () {
-      expect(uczucieLabel(Uczucie.zainteresowanie), 'Zainteresowanie (k10)');
-      expect(uczucieLabel(Uczucie.zauroczenie), 'Zauroczenie (k8)');
-      expect(uczucieLabel(Uczucie.zakochanie), 'Zakochanie (k6)');
-      expect(uczucieLabel(Uczucie.obsesja), 'Obsesja (k4)');
-    });
-
-    test('Uczucie.kosc matches the starter dice', () {
-      expect(Uczucie.zainteresowanie.kosc, 10);
-      expect(Uczucie.zauroczenie.kosc, 8);
-      expect(Uczucie.zakochanie.kosc, 6);
-      expect(Uczucie.obsesja.kosc, 4);
-    });
-
-    test('uczucieObiektuLabel covers every level', () {
-      expect(uczucieObiektuLabel(UczucieObiektu.obojetny), 'Obojętny');
-      expect(
-        uczucieObiektuLabel(UczucieObiektu.zainteresowanie),
-        'Zainteresowanie',
-      );
-      expect(uczucieObiektuLabel(UczucieObiektu.zauroczenie), 'Zauroczenie');
-      expect(uczucieObiektuLabel(UczucieObiektu.zakochanie), 'Zakochanie');
-      expect(uczucieObiektuLabel(UczucieObiektu.obsesja), 'Obsesja');
-    });
-
-    test('formatCzas pads single digits to two columns', () {
-      expect(formatCzas(DateTime(2026, 1, 2, 3, 4)), '2026-01-02 03:04');
-      expect(formatCzas(DateTime(2026, 12, 31, 23, 59)), '2026-12-31 23:59');
     });
   });
 }

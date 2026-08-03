@@ -1,6 +1,7 @@
 import 'package:epopeja_karta/l10n/generated/app_localizations.dart';
 import 'package:epopeja_karta/state/app_state.dart';
 import 'package:epopeja_karta/ui/character_list_screen.dart';
+import 'package:epopeja_karta/ui/character_screen.dart';
 import 'package:flutter/material.dart';
 
 /// Motyw ze wspólnego `unified-design-system` — ta sama paleta co w
@@ -21,23 +22,52 @@ const ColorScheme _scheme = ColorScheme.dark(
 
 /// Root widget: wires localisation and theming around the character list.
 class EpopejaApp extends StatelessWidget {
-  /// Creates the app backed by [state]. [locale] pins the UI language and
-  /// exists only so widget tests can run deterministically in one locale.
+  /// Creates the app backed by [state]. [locale] overrides the UI language;
+  /// without it the app is Polish, whatever the system says.
   const EpopejaApp({required this.state, super.key, this.locale});
 
   /// Globalny stan aplikacji.
   final AppState state;
 
-  /// Wymuszony język interfejsu (używany tylko w testach).
+  /// Wymuszony język interfejsu; `null` = [domyslnyJezyk].
   final Locale? locale;
+
+  /// Język interfejsu, gdy nie wymuszono innego.
+  ///
+  /// Celowo **nie** podążamy za językiem systemu. To karta do polskiego
+  /// podręcznika, prowadzona przy stole razem z nim; angielski jest
+  /// dostępny, ale to polska wersja jest tą, którą się gra.
+  static const Locale domyslnyJezyk = Locale('pl');
 
   @override
   Widget build(BuildContext context) => MaterialApp(
     onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
     theme: ThemeData(useMaterial3: true, colorScheme: _scheme),
-    locale: locale,
+    locale: locale ?? domyslnyJezyk,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: CharacterListScreen(state: state),
+    // No `home:` — WidgetsApp asserts that it cannot coexist with
+    // onGenerateInitialRoutes, and the initial *stack* is the whole point.
+    onGenerateRoute: (_) => _lista(),
+    onGenerateInitialRoutes: (_) => _startowyStos(),
   );
+
+  Route<void> _lista() => MaterialPageRoute<void>(
+    builder: (_) => CharacterListScreen(state: state),
+  );
+
+  /// Opens straight onto the last used character, with the list underneath.
+  ///
+  /// The list has to be *below* it rather than replaced: otherwise Back
+  /// leaves the app instead of showing the other characters.
+  List<Route<void>> _startowyStos() {
+    final ostatnia = state.lastCharacterId;
+    return <Route<void>>[
+      _lista(),
+      if (ostatnia != null)
+        MaterialPageRoute<void>(
+          builder: (_) => CharacterScreen(state: state, id: ostatnia),
+        ),
+    ];
+  }
 }

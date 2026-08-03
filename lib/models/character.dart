@@ -1,4 +1,11 @@
+import 'package:epopeja_karta/models/rulebook.dart';
+import 'package:flutter/foundation.dart' show immutable;
+
 /// Numeric character fields adjustable with steppers.
+///
+/// The enum *names* are part of the save format — `Wersja.args` stores
+/// them and history rendering resolves them with `values.byName`. Adding a
+/// value is safe; renaming or removing one breaks every existing save.
 enum IntField {
   /// Ciało (C).
   cialo,
@@ -25,15 +32,16 @@ enum IntField {
   pp,
 }
 
-/// Free-text character fields.
+/// Free-text character fields. The names are part of the save format; see
+/// [IntField].
 enum StringField {
   /// Imię postaci.
   name,
 
-  /// Pochodzenie.
+  /// Pochodzenie wpisane ręcznie (poza tabelą startera).
   pochodzenie,
 
-  /// Postawa.
+  /// Postawa wpisana ręcznie (poza tabelą startera).
   postawa,
 
   /// Ekwipunek poza czterema slotami.
@@ -43,7 +51,8 @@ enum StringField {
   notatki,
 }
 
-/// Przejściowe stany nakładające Utrudnienie na Współczynnik.
+/// Przejściowe stany nakładające Utrudnienie na Współczynnik. The names are
+/// part of the save format; see [IntField].
 enum Stan {
   /// Zmęczenie — Utrudnienie do testów Ciała.
   zmeczenie,
@@ -55,7 +64,37 @@ enum Stan {
   poruszenie,
 }
 
-/// Okres rozliczeniowy usługi zajmującej punkty Wiarygodności.
+/// Kość obrażeń z Tabeli broni startera (s. 24).
+enum KoscBroni {
+  /// Pięść.
+  k3(3),
+
+  /// Broń improwizowana.
+  k4(4),
+
+  /// Broń krótka (nóż, pałka).
+  k6(6),
+
+  /// Broń bojowa (szabla, rapier, łuk) lub długa improwizowana.
+  k8(8),
+
+  /// Broń palna krótka (pistolet) lub bojowa długa (halabarda).
+  k10(10),
+
+  /// Broń palna długa (muszkiet, karabin).
+  k12(12),
+
+  /// Broń palna oblężnicza (falkonet).
+  k20(20);
+
+  const KoscBroni(this.scianki);
+
+  /// Liczba ścianek kości obrażeń.
+  final int scianki;
+}
+
+/// Okres rozliczeniowy usługi zajmującej punkty Wiarygodności. The names
+/// are part of the save format; see [IntField].
 enum OkresUslugi {
   /// Rozliczana co wachtę.
   wachta,
@@ -108,6 +147,90 @@ enum UczucieObiektu {
   obsesja,
 }
 
+/// Looks an enum value up by [name] without throwing.
+///
+/// Every save-file field goes through this rather than `values.byName`:
+/// `AppState.load` swallows exceptions by clearing the store, so a single
+/// unknown name in a hand-edited or future-version file would silently
+/// destroy every character and its history.
+T? enumByName<T extends Enum>(List<T> values, Object? name) {
+  for (final v in values) {
+    if (v.name == name) return v;
+  }
+  return null;
+}
+
+/// Jeden z czterech slotów istotnych przedmiotów.
+///
+/// Zgodnie ze starterem (s. 19) broń zajmuje slot ekwipunku, więc kość
+/// obrażeń jest atrybutem slotu, a nie osobną listą.
+@immutable
+class EkwipunekSlot {
+  /// Creates a slot holding [nazwa], optionally a weapon dealing [kosc].
+  const EkwipunekSlot({this.nazwa = '', this.kosc, this.palna = false});
+
+  /// Restores a slot from JSON.
+  ///
+  /// Accepts the pre-weapons shape, where each slot was a bare string, so
+  /// existing saves (including every history snapshot) keep loading.
+  factory EkwipunekSlot.fromJson(Object? json) {
+    if (json is String) return EkwipunekSlot(nazwa: json);
+    if (json is! Map<String, Object?>) return const EkwipunekSlot();
+    return EkwipunekSlot(
+      nazwa: json['nazwa'] as String? ?? '',
+      kosc: enumByName(KoscBroni.values, json['kosc']),
+      palna: json['palna'] as bool? ?? false,
+    );
+  }
+
+  /// Nazwa przedmiotu; puste = wolny slot.
+  final String nazwa;
+
+  /// Kość obrażeń, gdy przedmiot jest bronią.
+  final KoscBroni? kosc;
+
+  /// Broń palna — przy niskim wyniku nie zadaje obrażeń (stan broni).
+  final bool palna;
+
+  /// Czy slot jest pusty.
+  bool get pusty => nazwa.isEmpty;
+
+  /// Czy slot zawiera broń z kością obrażeń.
+  bool get bron => kosc != null;
+
+  /// Returns a copy with the given fields replaced; [kosc] is cleared when
+  /// [usunKosc] is set, since `null` alone cannot express "remove".
+  EkwipunekSlot copyWith({
+    String? nazwa,
+    KoscBroni? kosc,
+    bool? palna,
+    bool usunKosc = false,
+  }) => EkwipunekSlot(
+    nazwa: nazwa ?? this.nazwa,
+    kosc: usunKosc ? null : (kosc ?? this.kosc),
+    palna: palna ?? this.palna,
+  );
+
+  /// Serialises this slot to a JSON map.
+  Map<String, Object?> toJson() => <String, Object?>{
+    'nazwa': nazwa,
+    'kosc': kosc?.name,
+    'palna': palna,
+  };
+
+  /// Slots compare by value: the sheet rebuilds them constantly and the
+  /// "did anything change?" guards would otherwise always fire.
+  @override
+  bool operator ==(Object other) =>
+      other is EkwipunekSlot &&
+      other.nazwa == nazwa &&
+      other.kosc == kosc &&
+      other.palna == palna;
+
+  @override
+  int get hashCode => Object.hash(nazwa, kosc, palna);
+}
+
 /// Usługa, przedmiot lub Pomocnik zajmujący punkty Wiarygodności.
 class Usluga {
   /// Creates a service occupying [koszt] points of Wiarygodność.
@@ -120,10 +243,10 @@ class Usluga {
 
   /// Restores a service from its JSON map.
   factory Usluga.fromJson(Map<String, Object?> json) => Usluga(
-    id: json['id']! as String,
-    nazwa: json['nazwa']! as String,
-    koszt: json['koszt']! as int,
-    okres: OkresUslugi.values.byName(json['okres']! as String),
+    id: json['id'] as String? ?? '',
+    nazwa: json['nazwa'] as String? ?? '',
+    koszt: json['koszt'] as int? ?? 1,
+    okres: enumByName(OkresUslugi.values, json['okres']) ?? OkresUslugi.tydzien,
   );
 
   /// Stable identifier.
@@ -159,12 +282,14 @@ class Romans {
 
   /// Restores a romance from its JSON map.
   factory Romans.fromJson(Map<String, Object?> json) => Romans(
-    id: json['id']! as String,
-    obiekt: json['obiekt']! as String,
-    uczucieBG: Uczucie.values.byName(json['uczucieBG']! as String),
-    uczucieObiektu: UczucieObiektu.values.byName(
-      json['uczucieObiektu']! as String,
-    ),
+    id: json['id'] as String? ?? '',
+    obiekt: json['obiekt'] as String? ?? '',
+    uczucieBG:
+        enumByName(Uczucie.values, json['uczucieBG']) ??
+        Uczucie.zainteresowanie,
+    uczucieObiektu:
+        enumByName(UczucieObiektu.values, json['uczucieObiektu']) ??
+        UczucieObiektu.obojetny,
   );
 
   /// Stable identifier.
@@ -215,8 +340,15 @@ class Character {
     this.wiarygodnosc = 1,
     this.pp = 0,
     this.pochodzenie = '',
+    this.pochodzenieId,
     this.postawa = '',
-    this.ekwipunek = const <String>['', '', '', ''],
+    this.postawaId,
+    this.ekwipunek = const <EkwipunekSlot>[
+      EkwipunekSlot(),
+      EkwipunekSlot(),
+      EkwipunekSlot(),
+      EkwipunekSlot(),
+    ],
     this.ekwipunekNotes = '',
     this.notatki = '',
     this.stany = const <Stan>{},
@@ -225,33 +357,54 @@ class Character {
   });
 
   /// Restores a character from its JSON map.
+  ///
+  /// Every field is read defensively — a missing or unrecognised value
+  /// falls back to the sheet default instead of throwing, because
+  /// `AppState.load` turns any exception into an empty store.
   factory Character.fromJson(Map<String, Object?> json) => Character(
-    id: json['id']! as String,
-    name: json['name']! as String,
-    cialo: json['cialo']! as int,
-    rozum: json['rozum']! as int,
-    wola: json['wola']! as int,
-    fama: json['fama']! as int,
-    ochr: json['ochr']! as int,
-    ochrMax: json['ochrMax']! as int,
-    wiarygodnosc: json['wiarygodnosc']! as int,
-    pp: json['pp']! as int,
-    pochodzenie: json['pochodzenie']! as String,
-    postawa: json['postawa']! as String,
-    ekwipunek: (json['ekwipunek']! as List<Object?>).cast<String>(),
-    ekwipunekNotes: json['ekwipunekNotes']! as String,
-    notatki: json['notatki']! as String,
-    stany: (json['stany']! as List<Object?>)
-        .cast<String>()
-        .map(Stan.values.byName)
-        .toSet(),
-    uslugi: (json['uslugi']! as List<Object?>)
-        .map((e) => Usluga.fromJson(e! as Map<String, Object?>))
-        .toList(),
-    romanse: (json['romanse']! as List<Object?>)
-        .map((e) => Romans.fromJson(e! as Map<String, Object?>))
-        .toList(),
+    id: json['id'] as String? ?? '',
+    name: json['name'] as String? ?? '',
+    cialo: json['cialo'] as int? ?? 10,
+    rozum: json['rozum'] as int? ?? 10,
+    wola: json['wola'] as int? ?? 10,
+    fama: json['fama'] as int? ?? 0,
+    ochr: json['ochr'] as int? ?? 1,
+    ochrMax: json['ochrMax'] as int? ?? 1,
+    wiarygodnosc: json['wiarygodnosc'] as int? ?? 1,
+    pp: json['pp'] as int? ?? 0,
+    pochodzenie: json['pochodzenie'] as String? ?? '',
+    pochodzenieId: enumByName(PochodzenieId.values, json['pochodzenieId']),
+    postawa: json['postawa'] as String? ?? '',
+    postawaId: enumByName(PostawaId.values, json['postawaId']),
+    ekwipunek: _ekwipunekFromJson(json['ekwipunek']),
+    ekwipunekNotes: json['ekwipunekNotes'] as String? ?? '',
+    notatki: json['notatki'] as String? ?? '',
+    stany: <Stan>{
+      for (final s in (json['stany'] as List<Object?>?) ?? const <Object?>[])
+        ?enumByName(Stan.values, s),
+    },
+    uslugi: <Usluga>[
+      for (final u in (json['uslugi'] as List<Object?>?) ?? const <Object?>[])
+        if (u is Map<String, Object?>) Usluga.fromJson(u),
+    ],
+    romanse: <Romans>[
+      for (final r in (json['romanse'] as List<Object?>?) ?? const <Object?>[])
+        if (r is Map<String, Object?>) Romans.fromJson(r),
+    ],
   );
+
+  /// Reads the four equipment slots, padding or trimming to [slotyEkwipunku]
+  /// so a truncated or over-long save can never break the sheet layout.
+  static List<EkwipunekSlot> _ekwipunekFromJson(Object? json) {
+    final raw = (json as List<Object?>?) ?? const <Object?>[];
+    return <EkwipunekSlot>[
+      for (var i = 0; i < slotyEkwipunku; i++)
+        if (i < raw.length)
+          EkwipunekSlot.fromJson(raw[i])
+        else
+          const EkwipunekSlot(),
+    ];
+  }
 
   /// Maksimum Punktów Pasji zgodnie z zasadami startera.
   static const int maxPP = 6;
@@ -292,14 +445,24 @@ class Character {
   /// Aktualne Punkty Pasji.
   final int pp;
 
-  /// Pochodzenie.
+  /// Pochodzenie wpisane ręcznie; używane tylko gdy [pochodzenieId] jest
+  /// puste.
   final String pochodzenie;
 
-  /// Postawa.
+  /// Pochodzenie wybrane z tabeli startera.
+  ///
+  /// Trzymamy identyfikator, a nie gotowy tekst, żeby nazwa i opis podążały
+  /// za językiem interfejsu także po zmianie języka.
+  final PochodzenieId? pochodzenieId;
+
+  /// Postawa wpisana ręcznie; używana tylko gdy [postawaId] jest puste.
   final String postawa;
 
-  /// Cztery sloty istotnych przedmiotów ('' = pusty slot).
-  final List<String> ekwipunek;
+  /// Postawa wybrana z tabeli startera.
+  final PostawaId? postawaId;
+
+  /// Cztery sloty istotnych przedmiotów.
+  final List<EkwipunekSlot> ekwipunek;
 
   /// Ekwipunek poza slotami (drobiazgi).
   final String ekwipunekNotes;
@@ -320,6 +483,10 @@ class Character {
   int get zajetaWiarygodnosc => uslugi.fold(0, (sum, u) => sum + u.koszt);
 
   /// Returns a copy with the given fields replaced.
+  ///
+  /// [usunPochodzenieId] / [usunPostawaId] clear the rulebook selection,
+  /// which a `null` argument cannot express — the pickers use them when the
+  /// player switches to custom text.
   Character copyWith({
     String? name,
     int? cialo,
@@ -331,8 +498,12 @@ class Character {
     int? wiarygodnosc,
     int? pp,
     String? pochodzenie,
+    PochodzenieId? pochodzenieId,
+    bool usunPochodzenieId = false,
     String? postawa,
-    List<String>? ekwipunek,
+    PostawaId? postawaId,
+    bool usunPostawaId = false,
+    List<EkwipunekSlot>? ekwipunek,
     String? ekwipunekNotes,
     String? notatki,
     Set<Stan>? stany,
@@ -350,7 +521,11 @@ class Character {
     wiarygodnosc: wiarygodnosc ?? this.wiarygodnosc,
     pp: pp ?? this.pp,
     pochodzenie: pochodzenie ?? this.pochodzenie,
+    pochodzenieId: usunPochodzenieId
+        ? null
+        : (pochodzenieId ?? this.pochodzenieId),
     postawa: postawa ?? this.postawa,
+    postawaId: usunPostawaId ? null : (postawaId ?? this.postawaId),
     ekwipunek: ekwipunek ?? this.ekwipunek,
     ekwipunekNotes: ekwipunekNotes ?? this.ekwipunekNotes,
     notatki: notatki ?? this.notatki,
@@ -372,8 +547,10 @@ class Character {
     'wiarygodnosc': wiarygodnosc,
     'pp': pp,
     'pochodzenie': pochodzenie,
+    'pochodzenieId': pochodzenieId?.name,
     'postawa': postawa,
-    'ekwipunek': ekwipunek,
+    'postawaId': postawaId?.name,
+    'ekwipunek': ekwipunek.map((e) => e.toJson()).toList(),
     'ekwipunekNotes': ekwipunekNotes,
     'notatki': notatki,
     'stany': stany.map((s) => s.name).toList(),

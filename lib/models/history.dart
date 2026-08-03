@@ -14,6 +14,15 @@ enum ChangeType {
   /// Zmiana slotu ekwipunku.
   ekwipunekSlot,
 
+  /// Ustawienie lub zdjęcie kości obrażeń w slocie ekwipunku.
+  bronUstawiona,
+
+  /// Rzut na obrażenia bronią ze slotu.
+  rzutObrazen,
+
+  /// Wybór Pochodzenia lub Postawy z tabeli startera.
+  wyborZTabeli,
+
   /// Włączenie lub zdjęcie Stanu.
   stan,
 
@@ -43,6 +52,14 @@ enum ChangeType {
 
   /// Przywrócenie starszej wersji.
   przywrocono,
+
+  /// Wpis zapisany przez nowszą wersję aplikacji, której ta nie zna.
+  ///
+  /// Istnieje wyłącznie po to, żeby instalacja starszej wersji nie
+  /// wywracała odczytu pliku — `AppState.load` zamienia każdy wyjątek na
+  /// pusty magazyn, więc nieznana nazwa oznaczałaby utratę wszystkich
+  /// postaci.
+  nieznana,
 }
 
 /// Pojedynczy wpis dziennika: opis zmiany plus pełny wynikowy snapshot.
@@ -55,12 +72,23 @@ class Wersja {
     required this.snapshot,
   });
 
-  /// Restores a log entry from its JSON map.
+  /// Restores a log entry from its JSON map, tolerating fields written by
+  /// a newer version of the app (see [ChangeType.nieznana]).
   factory Wersja.fromJson(Map<String, Object?> json) => Wersja(
-    czas: DateTime.parse(json['czas']! as String),
-    typ: ChangeType.values.byName(json['typ']! as String),
-    args: (json['args']! as Map<String, Object?>).cast<String, String>(),
-    snapshot: Character.fromJson(json['snapshot']! as Map<String, Object?>),
+    czas:
+        DateTime.tryParse(json['czas'] as String? ?? '') ??
+        DateTime.fromMillisecondsSinceEpoch(0),
+    typ: enumByName(ChangeType.values, json['typ']) ?? ChangeType.nieznana,
+    args: <String, String>{
+      for (final e
+          in ((json['args'] as Map<String, Object?>?) ??
+                  const <String, Object?>{})
+              .entries)
+        e.key: '${e.value}',
+    },
+    snapshot: Character.fromJson(
+      (json['snapshot'] as Map<String, Object?>?) ?? const <String, Object?>{},
+    ),
   );
 
   /// Moment zapisania zmiany.
@@ -90,13 +118,31 @@ class CharacterRecord {
   const CharacterRecord({required this.wersje, required this.kursor});
 
   /// Restores a record from its JSON map.
-  factory CharacterRecord.fromJson(Map<String, Object?> json) =>
-      CharacterRecord(
-        wersje: (json['wersje']! as List<Object?>)
-            .map((e) => Wersja.fromJson(e! as Map<String, Object?>))
-            .toList(),
-        kursor: json['kursor']! as int,
+  ///
+  /// A record always ends up with at least one version and an in-range
+  /// cursor, so a truncated file degrades to a blank character instead of
+  /// throwing — which `AppState.load` would turn into an empty store.
+  factory CharacterRecord.fromJson(Map<String, Object?> json) {
+    final wersje = <Wersja>[
+      for (final e in (json['wersje'] as List<Object?>?) ?? const <Object?>[])
+        if (e is Map<String, Object?>) Wersja.fromJson(e),
+    ];
+    if (wersje.isEmpty) {
+      wersje.add(
+        Wersja(
+          czas: DateTime.fromMillisecondsSinceEpoch(0),
+          typ: ChangeType.nieznana,
+          args: const <String, String>{},
+          snapshot: Character.fromJson(const <String, Object?>{}),
+        ),
       );
+    }
+    final kursor = json['kursor'] as int? ?? wersje.length - 1;
+    return CharacterRecord(
+      wersje: wersje,
+      kursor: kursor.clamp(0, wersje.length - 1),
+    );
+  }
 
   /// Wszystkie wersje w kolejności chronologicznej.
   final List<Wersja> wersje;

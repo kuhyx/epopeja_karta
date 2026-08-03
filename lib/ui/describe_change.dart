@@ -1,58 +1,125 @@
 import 'package:epopeja_karta/l10n/generated/app_localizations.dart';
 import 'package:epopeja_karta/models/character.dart';
+import 'package:epopeja_karta/models/format.dart';
 import 'package:epopeja_karta/models/history.dart';
-import 'package:epopeja_karta/models/labels.dart';
+import 'package:epopeja_karta/models/rulebook.dart';
 import 'package:epopeja_karta/state/app_state.dart';
+import 'package:epopeja_karta/ui/labels.dart';
 
 /// Renders a single history entry [w] as a localised, human-readable line.
+///
+/// Every lookup out of `w.args` is total: the log is persisted data, and a
+/// value written by a newer version of the app must render as *something*
+/// rather than throw inside a `ListView.builder`.
 String describeChange(AppLocalizations l, Wersja w) {
   final a = w.args;
+  String arg(String k) => a[k] ?? '';
   return switch (w.typ) {
     ChangeType.utworzono => l.histCreated,
     ChangeType.liczba => l.histNumber(
-      intFieldLabel(IntField.values.byName(a['pole']!)),
-      a['stare']!,
-      a['nowe']!,
+      _intFieldOr(l, arg('pole')),
+      arg('stare'),
+      arg('nowe'),
     ),
-    ChangeType.tekst => l.histText(
-      stringFieldLabel(StringField.values.byName(a['pole']!)),
+    ChangeType.tekst => l.histText(_stringFieldOr(l, arg('pole'))),
+    ChangeType.ekwipunekSlot => l.histSlot(arg('slot'), arg('nowe')),
+    ChangeType.bronUstawiona => l.histBron(
+      arg('slot'),
+      arg('nazwa'),
+      _koscOr(l, arg('kosc')),
     ),
-    ChangeType.ekwipunekSlot => l.histSlot(a['slot']!, a['nowe']!),
+    ChangeType.rzutObrazen => l.histRzutObrazen(
+      arg('nazwa'),
+      arg('kosc'),
+      arg('wynik'),
+    ),
+    ChangeType.wyborZTabeli => l.histWybor(
+      _stringFieldOr(l, arg('pole')),
+      _wyborZTabeliLabel(l, arg('pole'), arg('wybor'), arg('tekst')),
+    ),
     ChangeType.stan =>
       a['wlaczony'] == 'true'
-          ? l.histStanOn(stanLabel(Stan.values.byName(a['stan']!)))
-          : l.histStanOff(stanLabel(Stan.values.byName(a['stan']!))),
-    ChangeType.uslugaDodana => l.histUslugaAdded(a['nazwa']!, a['koszt']!),
-    ChangeType.uslugaUsunieta => l.histUslugaRemoved(a['nazwa']!),
+          ? l.histStanOn(_stanOr(l, arg('stan')))
+          : l.histStanOff(_stanOr(l, arg('stan'))),
+    ChangeType.uslugaDodana => l.histUslugaAdded(arg('nazwa'), arg('koszt')),
+    ChangeType.uslugaUsunieta => l.histUslugaRemoved(arg('nazwa')),
     ChangeType.testWiarygodnosci => l.histTestWG(
-      a['nazwa']!,
-      a['rzuty']!,
-      a['straty']!,
+      arg('nazwa'),
+      arg('rzuty'),
+      arg('straty'),
     ),
-    ChangeType.romansDodany => l.histRomansAdded(a['obiekt']!),
-    ChangeType.romansUsuniety => l.histRomansRemoved(a['obiekt']!),
+    ChangeType.romansDodany => l.histRomansAdded(arg('obiekt')),
+    ChangeType.romansUsuniety => l.histRomansRemoved(arg('obiekt')),
     ChangeType.uczucieObiektu => l.histUczucieObiektu(
-      a['obiekt']!,
-      uczucieObiektuLabel(UczucieObiektu.values.byName(a['nowe']!)),
+      arg('obiekt'),
+      _uczucieObiektuOr(l, arg('nowe')),
     ),
     ChangeType.rzutUczucia => l.histRzutUczucia(
-      a['obiekt']!,
-      a['kosc']!,
-      a['wynik']!,
-      _efektLabel(l, EfektRzutu.values.byName(a['efekt']!)),
+      arg('obiekt'),
+      arg('kosc'),
+      arg('wynik'),
+      _efektLabel(l, enumByName(EfektRzutu.values, arg('efekt'))),
     ),
     ChangeType.jasnoscUmyslu => l.histJasnosc(
-      a['obiekt']!,
-      _wyborLabel(l, a['wybor']!),
+      arg('obiekt'),
+      _wyborLabel(l, arg('wybor')),
     ),
     ChangeType.przywrocono => l.histRestored(
-      formatCzas(DateTime.parse(a['czas']!)),
+      formatCzas(
+        DateTime.tryParse(arg('czas')) ??
+            DateTime.fromMillisecondsSinceEpoch(0),
+      ),
     ),
+    ChangeType.nieznana => l.histNieznana,
   };
 }
 
-String _efektLabel(AppLocalizations l, EfektRzutu efekt) => switch (efekt) {
-  EfektRzutu.brak => l.efektBrak,
+String _intFieldOr(AppLocalizations l, String name) {
+  final pole = enumByName(IntField.values, name);
+  return pole == null ? name : intFieldLabel(l, pole);
+}
+
+String _stringFieldOr(AppLocalizations l, String name) {
+  final pole = enumByName(StringField.values, name);
+  return pole == null ? name : stringFieldLabel(l, pole);
+}
+
+String _stanOr(AppLocalizations l, String name) {
+  final stan = enumByName(Stan.values, name);
+  return stan == null ? name : stanLabel(l, stan);
+}
+
+String _uczucieObiektuOr(AppLocalizations l, String name) {
+  final u = enumByName(UczucieObiektu.values, name);
+  return u == null ? name : uczucieObiektuLabel(l, u);
+}
+
+String _koscOr(AppLocalizations l, String name) {
+  final k = enumByName(KoscBroni.values, name);
+  return k == null ? l.nieBron : koscLabel(l, k.scianki);
+}
+
+/// Renders the value chosen in a Pochodzenie / Postawa picker: a rulebook
+/// id when one was picked, the typed text otherwise.
+String _wyborZTabeliLabel(
+  AppLocalizations l,
+  String pole,
+  String wybor,
+  String tekst,
+) {
+  if (pole == StringField.pochodzenie.name) {
+    final id = enumByName(PochodzenieId.values, wybor);
+    return id == null ? _lubBrak(l, tekst) : pochodzenieNazwa(l, id);
+  }
+  final id = enumByName(PostawaId.values, wybor);
+  return id == null ? _lubBrak(l, tekst) : postawaNazwa(l, id);
+}
+
+String _lubBrak(AppLocalizations l, String tekst) =>
+    tekst.isEmpty ? l.brak : tekst;
+
+String _efektLabel(AppLocalizations l, EfektRzutu? efekt) => switch (efekt) {
+  EfektRzutu.brak || null => l.efektBrak,
   EfektRzutu.poglebienie => l.efektPoglebienie,
   EfektRzutu.jasnoscUmyslu => l.efektJasnosc,
   EfektRzutu.frenezja => l.efektFrenezja,

@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 
-/// A labelled row showing an integer [value] with minus/plus controls.
-class StepperRow extends StatelessWidget {
-  /// Creates a row for [label] displaying `value` followed by [suffix].
-  const StepperRow({
+/// A compact cell showing one value with minus/plus controls.
+///
+/// The sheet packs four of these into a row, which is the whole reason the
+/// old full-width `ListTile` rows are gone: the character's core state has
+/// to be readable without scrolling.
+class StatCell extends StatelessWidget {
+  /// Creates a cell for [label] showing `value` followed by [suffix].
+  const StatCell({
     required this.label,
     required this.value,
     required this.onMinus,
@@ -28,30 +32,128 @@ class StepperRow extends StatelessWidget {
   final VoidCallback onPlus;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    title: Text(label),
-    trailing: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        IconButton(
-          onPressed: onMinus,
-          icon: const Icon(Icons.remove_circle_outline),
-        ),
-        SizedBox(
-          width: 56,
-          child: Text(
-            '$value$suffix',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleMedium,
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Expanded(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
-        ),
-        IconButton(
-          onPressed: onPlus,
-          icon: const Icon(Icons.add_circle_outline),
-        ),
-      ],
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              _Nudge(icon: Icons.remove, onPressed: onMinus),
+              Expanded(
+                child: Text(
+                  '$value$suffix',
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+              _Nudge(icon: Icons.add, onPressed: onPlus),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A small square tap target; [IconButton]'s default 48dp padding is far
+/// too generous once four steppers share one row.
+class _Nudge extends StatelessWidget {
+  const _Nudge({required this.icon, required this.onPressed});
+
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => InkResponse(
+    onTap: onPressed,
+    radius: 18,
+    child: Padding(
+      padding: const EdgeInsets.all(3),
+      child: Icon(
+        icon,
+        size: 18,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
     ),
   );
+}
+
+/// A one-line row that stands in for a whole section: label, a summary of
+/// what is inside, and a chevron opening the full editor in a dialog.
+///
+/// This is what keeps the sheet a fixed height — services and romances can
+/// grow without end, but their footprint on screen cannot.
+class SummaryRow extends StatelessWidget {
+  /// Creates a row labelled [label] summarising its contents as [value].
+  const SummaryRow({
+    required this.label,
+    required this.value,
+    required this.onTap,
+    super.key,
+  });
+
+  /// Nazwa sekcji.
+  final String label;
+
+  /// Skrót zawartości sekcji.
+  final String value;
+
+  /// Otwiera pełny edytor sekcji.
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+        child: Row(
+          children: <Widget>[
+            SizedBox(
+              width: 104,
+              child: Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium,
+              ),
+            ),
+            Icon(
+              Icons.chevron_right,
+              size: 18,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// A small bold header used to separate groups of fields on the sheet.
@@ -64,11 +166,12 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
+    padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
     child: Text(
       title,
-      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+      style: Theme.of(context).textTheme.labelSmall?.copyWith(
         color: Theme.of(context).colorScheme.primary,
+        letterSpacing: 1.2,
       ),
     ),
   );

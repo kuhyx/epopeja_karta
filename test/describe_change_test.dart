@@ -1,9 +1,10 @@
 import 'package:epopeja_karta/l10n/generated/app_localizations_en.dart';
 import 'package:epopeja_karta/l10n/generated/app_localizations_pl.dart';
 import 'package:epopeja_karta/models/character.dart';
+import 'package:epopeja_karta/models/format.dart';
 import 'package:epopeja_karta/models/history.dart';
-import 'package:epopeja_karta/models/labels.dart';
 import 'package:epopeja_karta/ui/describe_change.dart';
+import 'package:epopeja_karta/ui/labels.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const Character _snap = Character(id: 'c1', name: 'Test');
@@ -36,11 +37,11 @@ void main() {
     });
     expect(
       describeChange(pl, w),
-      pl.histNumber(intFieldLabel(IntField.cialo), '10', '12'),
+      pl.histNumber(intFieldLabel(pl, IntField.cialo), '10', '12'),
     );
     expect(
       describeChange(en, w),
-      en.histNumber(intFieldLabel(IntField.cialo), '10', '12'),
+      en.histNumber(intFieldLabel(en, IntField.cialo), '10', '12'),
     );
   });
 
@@ -48,7 +49,7 @@ void main() {
     final w = _w(ChangeType.tekst, const <String, String>{'pole': 'postawa'});
     expect(
       describeChange(pl, w),
-      pl.histText(stringFieldLabel(StringField.postawa)),
+      pl.histText(stringFieldLabel(pl, StringField.postawa)),
     );
   });
 
@@ -65,7 +66,10 @@ void main() {
       'stan': 'zmeczenie',
       'wlaczony': 'true',
     });
-    expect(describeChange(pl, w), pl.histStanOn(stanLabel(Stan.zmeczenie)));
+    expect(
+      describeChange(pl, w),
+      pl.histStanOn(stanLabel(pl, Stan.zmeczenie)),
+    );
   });
 
   test('stan off', () {
@@ -73,7 +77,10 @@ void main() {
       'stan': 'zmeczenie',
       'wlaczony': 'false',
     });
-    expect(describeChange(pl, w), pl.histStanOff(stanLabel(Stan.zmeczenie)));
+    expect(
+      describeChange(pl, w),
+      pl.histStanOff(stanLabel(pl, Stan.zmeczenie)),
+    );
   });
 
   test('uslugaDodana', () {
@@ -123,7 +130,7 @@ void main() {
       describeChange(pl, w),
       pl.histUczucieObiektu(
         'Anna',
-        uczucieObiektuLabel(UczucieObiektu.zauroczenie),
+        uczucieObiektuLabel(pl, UczucieObiektu.zauroczenie),
       ),
     );
   });
@@ -235,5 +242,177 @@ void main() {
       'czas': czas.toIso8601String(),
     });
     expect(describeChange(pl, w), pl.histRestored(formatCzas(czas)));
+  });
+
+  group('new change types', () {
+    test('bronUstawiona names the die, or says it is not a weapon', () {
+      final w = _w(ChangeType.bronUstawiona, const <String, String>{
+        'slot': '1',
+        'nazwa': 'Nóż carskiego',
+        'kosc': 'k6',
+      });
+      expect(describeChange(pl, w), pl.histBron('1', 'Nóż carskiego', 'k6'));
+      expect(describeChange(en, w), en.histBron('1', 'Nóż carskiego', 'd6'));
+
+      final zdjeta = _w(ChangeType.bronUstawiona, const <String, String>{
+        'slot': '1',
+        'nazwa': 'Lina',
+        'kosc': '',
+      });
+      expect(describeChange(pl, zdjeta), pl.histBron('1', 'Lina', pl.nieBron));
+    });
+
+    test('rzutObrazen records the roll', () {
+      final w = _w(ChangeType.rzutObrazen, const <String, String>{
+        'nazwa': 'Nóż carskiego',
+        'kosc': 'k6',
+        'wynik': '4',
+      });
+      expect(
+        describeChange(pl, w),
+        pl.histRzutObrazen('Nóż carskiego', 'k6', '4'),
+      );
+    });
+
+    group('wyborZTabeli', () {
+      test('a Pochodzenie pick renders its localised name', () {
+        final w = _w(ChangeType.wyborZTabeli, const <String, String>{
+          'pole': 'pochodzenie',
+          'wybor': 'lekarz',
+          'tekst': '',
+        });
+        expect(
+          describeChange(pl, w),
+          pl.histWybor(stringFieldLabel(pl, StringField.pochodzenie), 'Lekarz'),
+        );
+        expect(
+          describeChange(en, w),
+          en.histWybor(
+            stringFieldLabel(en, StringField.pochodzenie),
+            'Physician',
+          ),
+        );
+      });
+
+      test('a Postawa pick renders its localised name', () {
+        final w = _w(ChangeType.wyborZTabeli, const <String, String>{
+          'pole': 'postawa',
+          'wybor': 'dandys',
+          'tekst': '',
+        });
+        expect(
+          describeChange(pl, w),
+          pl.histWybor(stringFieldLabel(pl, StringField.postawa), 'Dandys'),
+        );
+      });
+
+      test('custom text is shown when no table entry was picked', () {
+        final w = _w(ChangeType.wyborZTabeli, const <String, String>{
+          'pole': 'pochodzenie',
+          'wybor': '',
+          'tekst': 'Bimbrownik',
+        });
+        expect(
+          describeChange(pl, w),
+          pl.histWybor(
+            stringFieldLabel(pl, StringField.pochodzenie),
+            'Bimbrownik',
+          ),
+        );
+      });
+
+      test('clearing both reads as "brak"', () {
+        final w = _w(ChangeType.wyborZTabeli, const <String, String>{
+          'pole': 'postawa',
+          'wybor': '',
+          'tekst': '',
+        });
+        expect(
+          describeChange(pl, w),
+          pl.histWybor(stringFieldLabel(pl, StringField.postawa), pl.brak),
+        );
+      });
+    });
+
+    test('an entry from a newer app version renders instead of throwing', () {
+      final w = _w(ChangeType.nieznana, const <String, String>{});
+      expect(describeChange(pl, w), pl.histNieznana);
+      expect(describeChange(en, w), en.histNieznana);
+    });
+  });
+
+  group('values a newer version could have written', () {
+    test('unknown field, Stan and Uczucie names fall back to the raw text', () {
+      expect(
+        describeChange(
+          pl,
+          _w(ChangeType.liczba, const <String, String>{
+            'pole': 'przenikliwosc',
+            'stare': '1',
+            'nowe': '2',
+          }),
+        ),
+        pl.histNumber('przenikliwosc', '1', '2'),
+      );
+      expect(
+        describeChange(
+          pl,
+          _w(ChangeType.tekst, const <String, String>{'pole': 'herb'}),
+        ),
+        pl.histText('herb'),
+      );
+      expect(
+        describeChange(
+          pl,
+          _w(ChangeType.stan, const <String, String>{
+            'stan': 'zaraza',
+            'wlaczony': 'true',
+          }),
+        ),
+        pl.histStanOn('zaraza'),
+      );
+      expect(
+        describeChange(
+          pl,
+          _w(ChangeType.uczucieObiektu, const <String, String>{
+            'obiekt': 'Anna',
+            'nowe': 'wrogosc',
+          }),
+        ),
+        pl.histUczucieObiektu('Anna', 'wrogosc'),
+      );
+      expect(
+        describeChange(
+          pl,
+          _w(ChangeType.rzutUczucia, const <String, String>{
+            'obiekt': 'Anna',
+            'kosc': 'k10',
+            'wynik': '6',
+            'efekt': 'olsnienie',
+          }),
+        ),
+        pl.histRzutUczucia('Anna', 'k10', '6', pl.efektBrak),
+      );
+    });
+
+    test('a missing argument renders as empty rather than throwing', () {
+      expect(
+        describeChange(
+          pl,
+          _w(ChangeType.uslugaUsunieta, const <String, String>{}),
+        ),
+        pl.histUslugaRemoved(''),
+      );
+    });
+
+    test('an unparseable timestamp falls back to the epoch', () {
+      final w = _w(ChangeType.przywrocono, const <String, String>{
+        'czas': 'wczoraj',
+      });
+      expect(
+        describeChange(pl, w),
+        pl.histRestored(formatCzas(DateTime.fromMillisecondsSinceEpoch(0))),
+      );
+    });
   });
 }

@@ -7,27 +7,113 @@
   "unnamed": "Bez imienia",
   "deleteCharacterTitle": "Usunąć postać?",
   "deleteCharacterBody": "{name} zostanie trwale usunięta wraz z historią.",
-  "@deleteCharacterBody": {"placeholders": {"name": {}}},
+  "@deleteCharacterBody": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "cancel": "Anuluj",
   "save": "Zapisz",
   "delete": "Usuń",
   "ok": "OK",
+  "close": "Zamknij",
   "undoTooltip": "Cofnij",
   "redoTooltip": "Ponów",
   "historyTooltip": "Historia",
   "historyTitle": "Historia zmian",
   "restore": "Przywróć",
+  "printTooltip": "Drukuj kartę",
+  "printFailed": "Nie udało się otworzyć wydruku.",
+  "sekcjaWspolczynniki": "Współczynniki",
+  "sekcjaZasoby": "Zasoby",
+  "sekcjaStany": "Stany",
+  "sekcjaEkwipunek": "Ekwipunek",
+  "sekcjaUslugi": "Usługi",
+  "sekcjaRomanse": "Romanse",
+  "sekcjaNotatki": "Notatki",
+  "imie": "Imię",
+  "pochodzenie": "Pochodzenie",
+  "postawa": "Postawa",
+  "pozaSlotami": "Poza slotami",
+  "poleCialo": "Ciało",
+  "poleRozum": "Rozum",
+  "poleWola": "Wola",
+  "poleFama": "Fama",
+  "poleOchr": "OCHR",
+  "poleOchrMax": "OCHR maks.",
+  "poleWiarygodnosc": "Wiarygodność",
+  "polePP": "PP",
+  "skrotWiarygodnosc": "WG",
+  "koscPrefiks": "k",
+  "testWG": "Test Wiarygodności",
+  "wzajemnosc": "Wzajemność",
+  "stanZmeczenie": "Zmęczenie (Ciało)",
+  "stanRozkojarzenie": "Rozkojarzenie (Rozum)",
+  "stanPoruszenie": "Poruszenie (Wola)",
+  "okresWachta": "wachta",
+  "okresDzien": "dzień",
+  "okresTydzien": "tydzień",
+  "okresStala": "stała",
+  "uczucieZainteresowanie": "Zainteresowanie (k10)",
+  "uczucieZauroczenie": "Zauroczenie (k8)",
+  "uczucieZakochanie": "Zakochanie (k6)",
+  "uczucieObsesja": "Obsesja (k4)",
+  "obiektObojetny": "Obojętny",
+  "obiektZainteresowanie": "Zainteresowanie",
+  "obiektZauroczenie": "Zauroczenie",
+  "obiektZakochanie": "Zakochanie",
+  "obiektObsesja": "Obsesja",
   "occupiedPoints": "Zajęte punkty: {x}",
-  "@occupiedPoints": {"placeholders": {"x": {}}},
+  "@occupiedPoints": {
+    "placeholders": {
+      "x": {}
+    }
+  },
+  "brak": "brak",
+  "pustySlot": "— puste —",
+  "slotTytul": "Ekwipunek {n}",
+  "@slotTytul": {
+    "placeholders": {
+      "n": {}
+    }
+  },
+  "uslugiPodsumowanie": "{ile} · zajęte {zajete} {skrot}",
+  "@uslugiPodsumowanie": {
+    "placeholders": {
+      "ile": {},
+      "zajete": {},
+      "skrot": {}
+    }
+  },
+  "romansePodsumowanie": "{ile} · {pierwszy}",
+  "@romansePodsumowanie": {
+    "placeholders": {
+      "ile": {},
+      "pierwszy": {}
+    }
+  },
+  "uslugaOpis": "{koszt} {skrot} · {okres}",
+  "@uslugaOpis": {
+    "placeholders": {
+      "koszt": {},
+      "skrot": {},
+      "okres": {}
+    }
+  },
   "addUsluga": "Dodaj usługę",
   "uslugaNazwa": "Nazwa",
-  "uslugaKoszt": "Koszt (WG)",
+  "uslugaKoszt": "Koszt",
   "uslugaOkres": "Okres",
   "addRomans": "Dodaj romans",
   "romansObiekt": "Obiekt Uczuć",
   "rollFeeling": "Rzut kością uczucia",
   "feelingRoll": "Rzut {kosc}: {wynik}",
-  "@feelingRoll": {"placeholders": {"kosc": {}, "wynik": {}}},
+  "@feelingRoll": {
+    "placeholders": {
+      "kosc": {},
+      "wynik": {}
+    }
+  },
   "efektBrak": "Bez efektu",
   "efektPoglebienie": "Uczucie pogłębia się o jeden stopień",
   "efektJasnosc": "Jasność Umysłu!",
@@ -36,39 +122,265 @@
   "jasnoscKeep": "Zachowaj",
   "jasnoscWeaken": "Osłab (+1 PP)",
   "testWGResult": "Rzuty: {rzuty}. Utracona Wiarygodność: {straty}.",
-  "@testWGResult": {"placeholders": {"rzuty": {}, "straty": {}}},
+  "@testWGResult": {
+    "placeholders": {
+      "rzuty": {},
+      "straty": {}
+    }
+  },
+  "bron": "Broń",
+  "koscObrazen": "Kość obrażeń",
+  "nieBron": "Nie broń",
+  "bronPalna": "Broń palna",
+  "rzutObrazen": "Rzut na obrażenia",
+  "obrazenia": "Obrażenia {kosc}: {wynik}",
+  "@obrazenia": {
+    "placeholders": {
+      "kosc": {},
+      "wynik": {}
+    }
+  },
+  "bronPalnaUwaga": "Broń palna: zależnie od stanu wynik 1 (dobrze utrzymana) do 3 (zaniedbana, brudna) nie zadaje obrażeń w ogóle.",
+  "wybierzZTabeli": "Wybierz z tabeli",
+  "wlasne": "Własne…",
+  "wlasneWpisz": "Wpisz własne",
+  "wgOchr": "WG {wg} · OCHR {ochr}",
+  "@wgOchr": {
+    "placeholders": {
+      "wg": {},
+      "ochr": {}
+    }
+  },
+  "startowePP": "startowe PP: {x}",
+  "@startowePP": {
+    "placeholders": {
+      "x": {}
+    }
+  },
+  "kostka": "k12: {x}",
+  "@kostka": {
+    "placeholders": {
+      "x": {}
+    }
+  },
+  "pasujeDoPostaci": "pasuje do tej postaci",
   "histCreated": "Utworzono postać",
   "histNumber": "{pole}: {stare} → {nowe}",
-  "@histNumber": {"placeholders": {"pole": {}, "stare": {}, "nowe": {}}},
+  "@histNumber": {
+    "placeholders": {
+      "pole": {},
+      "stare": {},
+      "nowe": {}
+    }
+  },
   "histText": "Zmieniono: {pole}",
-  "@histText": {"placeholders": {"pole": {}}},
+  "@histText": {
+    "placeholders": {
+      "pole": {}
+    }
+  },
   "histSlot": "Ekwipunek {slot}: {nowe}",
-  "@histSlot": {"placeholders": {"slot": {}, "nowe": {}}},
+  "@histSlot": {
+    "placeholders": {
+      "slot": {},
+      "nowe": {}
+    }
+  },
+  "histBron": "Broń w slocie {slot} ({nazwa}): {kosc}",
+  "@histBron": {
+    "placeholders": {
+      "slot": {},
+      "nazwa": {},
+      "kosc": {}
+    }
+  },
+  "histRzutObrazen": "Rzut na obrażenia ({nazwa}): {kosc} = {wynik}",
+  "@histRzutObrazen": {
+    "placeholders": {
+      "nazwa": {},
+      "kosc": {},
+      "wynik": {}
+    }
+  },
+  "histWybor": "{pole}: {wartosc}",
+  "@histWybor": {
+    "placeholders": {
+      "pole": {},
+      "wartosc": {}
+    }
+  },
   "histStanOn": "Stan nałożony: {stan}",
-  "@histStanOn": {"placeholders": {"stan": {}}},
+  "@histStanOn": {
+    "placeholders": {
+      "stan": {}
+    }
+  },
   "histStanOff": "Stan zdjęty: {stan}",
-  "@histStanOff": {"placeholders": {"stan": {}}},
-  "histUslugaAdded": "Usługa dodana: {nazwa} ({koszt} WG)",
-  "@histUslugaAdded": {"placeholders": {"nazwa": {}, "koszt": {}}},
+  "@histStanOff": {
+    "placeholders": {
+      "stan": {}
+    }
+  },
+  "histUslugaAdded": "Usługa dodana: {nazwa} ({koszt})",
+  "@histUslugaAdded": {
+    "placeholders": {
+      "nazwa": {},
+      "koszt": {}
+    }
+  },
   "histUslugaRemoved": "Usługa usunięta: {nazwa}",
-  "@histUslugaRemoved": {"placeholders": {"nazwa": {}}},
+  "@histUslugaRemoved": {
+    "placeholders": {
+      "nazwa": {}
+    }
+  },
   "histTestWG": "Test Wiarygodności ({nazwa}): [{rzuty}], straty: {straty}",
-  "@histTestWG": {"placeholders": {"nazwa": {}, "rzuty": {}, "straty": {}}},
+  "@histTestWG": {
+    "placeholders": {
+      "nazwa": {},
+      "rzuty": {},
+      "straty": {}
+    }
+  },
   "histRomansAdded": "Romans: {obiekt}",
-  "@histRomansAdded": {"placeholders": {"obiekt": {}}},
+  "@histRomansAdded": {
+    "placeholders": {
+      "obiekt": {}
+    }
+  },
   "histRomansRemoved": "Romans usunięty: {obiekt}",
-  "@histRomansRemoved": {"placeholders": {"obiekt": {}}},
+  "@histRomansRemoved": {
+    "placeholders": {
+      "obiekt": {}
+    }
+  },
   "histUczucieObiektu": "Uczucie Obiektu ({obiekt}): {nowe}",
-  "@histUczucieObiektu": {"placeholders": {"obiekt": {}, "nowe": {}}},
+  "@histUczucieObiektu": {
+    "placeholders": {
+      "obiekt": {},
+      "nowe": {}
+    }
+  },
   "histRzutUczucia": "Rzut uczucia ({obiekt}): {kosc} = {wynik}, {efekt}",
   "@histRzutUczucia": {
-    "placeholders": {"obiekt": {}, "kosc": {}, "wynik": {}, "efekt": {}}
+    "placeholders": {
+      "obiekt": {},
+      "kosc": {},
+      "wynik": {},
+      "efekt": {}
+    }
   },
   "histJasnosc": "Jasność Umysłu ({obiekt}): {wybor}",
-  "@histJasnosc": {"placeholders": {"obiekt": {}, "wybor": {}}},
+  "@histJasnosc": {
+    "placeholders": {
+      "obiekt": {},
+      "wybor": {}
+    }
+  },
   "wyborZachowanie": "uczucie zachowane",
   "wyborOslabienie": "uczucie osłabione (+1 PP)",
   "wyborZakonczenie": "romans zakończony (+1 PP)",
   "histRestored": "Przywrócono wersję z {czas}",
-  "@histRestored": {"placeholders": {"czas": {}}}
+  "@histRestored": {
+    "placeholders": {
+      "czas": {}
+    }
+  },
+  "histNieznana": "Zmiana zapisana przez nowszą wersję aplikacji",
+  "pochNazwaSuchotnik": "Suchotnik",
+  "pochOpisSuchotnik": "leczenie choroby pochłonęło cały majątek rodziny, a większość życia spędził w łóżku z książkami dziwnych autorów — ludowe klechdy, historia, ezoteryka i filozofia — poznał je wszystkie",
+  "pochNazwaUtracjusz": "Utracjusz",
+  "pochOpisUtracjusz": "przepuścił małą fortunę w trakcie hucznych zabaw i dalekich podróży — wiele widział i poznał, ale kieszenie ma już zupełnie puste",
+  "pochNazwaPlebejusz": "Plebejusz",
+  "pochOpisPlebejusz": "niewiele znaczy w świecie stanowych podziałów, ale zna wartość ciężkiej pracy i trudy, których panowie nie kosztowali",
+  "pochNazwaWloczega": "Włóczęga",
+  "pochOpisWloczega": "niespokojny duch, który nigdzie nie potrafi zagrzać miejsca, jednak umie zadbać o siebie i poradzić sobie w trudnych warunkach",
+  "pochNazwaInfamis": "Infamis",
+  "pochOpisInfamis": "zhańbił rodzinę niegodnym przestępstwem — dominujący i przekonujący, wprawny w walce",
+  "pochNazwaZeslaniec": "Zesłaniec",
+  "pochOpisZeslaniec": "powrócił z dalekiego kraju, który zostawił go z niczym, lecz zahartował jego ciało",
+  "pochNazwaPoeta": "Poeta",
+  "pochOpisPoeta": "młody romantyk, zaczytywał się poematami uznanych twórców, teraz wyruszył szukać inspiracji do własnej twórczości",
+  "pochNazwaStudent": "Student",
+  "pochOpisStudent": "dopiero zaczyna zgłębiać nauki, zarówno te nudne jak i te, które mogą zmienić jego życie — ciekawski i oczytany",
+  "pochNazwaBuchalter": "Buchalter",
+  "pochOpisBuchalter": "nisko postawiony pracownik zajmujący się sprawami bogatszych od niego — spostrzegawczy matematyk, księgowy i analityk",
+  "pochNazwaOgrodnik": "Ogrodnik",
+  "pochOpisOgrodnik": "wie niejedno o roślinach oraz zarazach, które je męczą — ciężka praca mu nie obca",
+  "pochNazwaRobotnik": "Robotnik",
+  "pochOpisRobotnik": "typowy pracownik najemny, mimo braku wykształcenia próbował już niejednego fachu — wytrzymały i zaradny",
+  "pochNazwaDysydent": "Dysydent",
+  "pochOpisDysydent": "rozsadnik niepopularnych idei, obeznany w sztuce pozostawania niedostrzeżonym, nigdy nie zagrzał zbyt długo jednego miejsca",
+  "pochNazwaBajarz": "Bajarz",
+  "pochOpisBajarz": "wędrowny opowiadacz przedziwnych, zebranych po opłotkach historii — rozpoznawany, choć nie zawsze lubiany",
+  "pochNazwaDziennikarz": "Dziennikarz",
+  "pochOpisDziennikarz": "ciekawy świata i napotykanych osób, ma dryg do wyciągania z ludzi informacji",
+  "pochNazwaPocztylion": "Pocztylion",
+  "pochOpisPocztylion": "zaufany doręczyciel cennych przesyłek, obeznany z drogą, zwierzętami i ludźmi",
+  "pochNazwaEtnograf": "Etnograf",
+  "pochOpisEtnograf": "podróżnik badający zwyczaje prostego ludu — przekonujący i ciekawy ludzi, z którymi ma dobry kontakt",
+  "pochNazwaPracownikFabryczny": "Pracownik fabryczny",
+  "pochOpisPracownikFabryczny": "przyuczony do fachu operator maszyn, przyzwyczajony do długiej pracy, ma krzepę i trochę praktycznej wiedzy",
+  "pochNazwaKomiwojazer": "Komiwojażer",
+  "pochOpisKomiwojazer": "sprzedawca niezwykłych specyfików oraz wiadomości, o ciętym języku i sprawnym rozumie",
+  "pochNazwaUrzednik": "Urzędnik",
+  "pochOpisUrzednik": "z konieczności uważny, zwracający uwagę na szczegóły i potrafiący się zachować wobec osób postawionych wyżej w hierarchii",
+  "pochNazwaGuwerner": "Guwerner",
+  "pochOpisGuwerner": "wykształcony i obyty, potrafi zainteresować słuchaczy i wymóc posłuch — przynajmniej wśród młodszych",
+  "pochNazwaLowczy": "Łowczy",
+  "pochOpisLowczy": "opiekun leśnych ostępów i zwierzyny, żyje w harmonii między światem ludzi a krainą zwierząt — wprawny strzelec, zorientowany w terenie, zna sztukę przetrwania",
+  "pochNazwaKupiecKorzenny": "Kupiec korzenny",
+  "pochOpisKupiecKorzenny": "dostawca niezwykłych przypraw z dalekich Kolonii — specjalista od negocjacji, księgowości i interesów",
+  "pochNazwaSzarak": "Szarak",
+  "pochOpisSzarak": "pozbawiony majątku szlachcic, o rozpoznawalnym nazwisku i nieskalanym honorze, wprawny w bitce i dawnych historiach",
+  "pochNazwaZolnierz": "Żołnierz",
+  "pochOpisZolnierz": "kręgosłup nowoczesnej armii, zdyscyplinowany, silny i nieugięty",
+  "pochNazwaDuchowny": "Duchowny",
+  "pochOpisDuchowny": "wykształcony w teologii i świętych księgach, większość życia spędził na obrzeżach społeczeństwa, ale widok duchownego stroju budzi u innych zaufanie",
+  "pochNazwaPrawnik": "Prawnik",
+  "pochOpisPrawnik": "wprawny palestrant, specjalista od retoryki, jurydycznych tajemnic oraz preparowania dokumentów",
+  "pochNazwaAmant": "Amant",
+  "pochOpisAmant": "uwiódł nie jedną, zyskał od niej trochę majątku i wyruszył omamić kolejne",
+  "pochNazwaPrzemyslowiec": "Przemysłowiec",
+  "pochOpisPrzemyslowiec": "zarządzał brygadą pracowników w fabryce, przyzwyczajony do posłuchu, wprawny organizator",
+  "pochNazwaPlenipotent": "Plenipotent",
+  "pochOpisPlenipotent": "zarządca dóbr rolnych, rozeznany i obeznany w finansach, nie unikający jednak fizycznej pracy",
+  "pochNazwaSzlachcic": "Szlachcic",
+  "pochOpisSzlachcic": "dobrze urodzony i wykształcony przedstawiciel odwiecznej elity",
+  "pochNazwaUczony": "Uczony",
+  "pochOpisUczony": "specjalista od skomplikowanych dziedzin wiedzy, oczytany teoretyk",
+  "pochNazwaLekarz": "Lekarz",
+  "pochOpisLekarz": "znawca nowoczesnych sztuk, anatomii, farmacji i biologii",
+  "pochNazwaDziedzic": "Dziedzic",
+  "pochOpisDziedzic": "dobrze sytuowany właściciel majątku — obeznany w dworskich rozrywkach, polityce i retoryce",
+  "pochNazwaPolityk": "Polityk",
+  "pochOpisPolityk": "ambitny człowiek, wchodzący do wielkiej gry, przebiegły, bezwzględny i szanowany",
+  "pochNazwaOficer": "Oficer",
+  "pochOpisOficer": "ozdoba rodziny, adept królewskich akademii — sprawny żołnierz i wytrawny taktyk",
+  "pochNazwaFuksiarz": "Fuksiarz",
+  "pochOpisFuksiarz": "los jak dotąd zawsze się do niego uśmiechał, zaś z takim szczęściem ciężko nie być ciekawym świata",
+  "postawaNazwaNieszczesliwieZakochany": "Nieszczęśliwie zakochany",
+  "postawaPytanieNieszczesliwieZakochany": "ile jest gotów poświęcić dla miłości?",
+  "postawaNazwaSpragnionyCzynu": "Spragniony czynu",
+  "postawaPytanieSpragnionyCzynu": "czego szuka w wielkich dziełach?",
+  "postawaNazwaUfnyOpatrznosci": "Ufny Opatrzności",
+  "postawaPytanieUfnyOpatrznosci": "jak daleko posunie się w swoim zaufaniu?",
+  "postawaNazwaZdystansowanyTworca": "Zdystansowany twórca",
+  "postawaPytanieZdystansowanyTworca": "czemu ucieka od swego dzieła?",
+  "postawaNazwaOdkrywcaNieznanego": "Odkrywca nieznanego",
+  "postawaPytanieOdkrywcaNieznanego": "dlaczego interesuje go świat?",
+  "postawaNazwaZbiegZPrzeszlosci": "Zbieg z przeszłości",
+  "postawaPytanieZbiegZPrzeszlosci": "co zmusiło go do ucieczki?",
+  "postawaNazwaOdkrywcaTradycji": "Odkrywca tradycji",
+  "postawaPytanieOdkrywcaTradycji": "dlaczego ceni związek z historią?",
+  "postawaNazwaEzoteryk": "Ezoteryk",
+  "postawaPytanieEzoteryk": "jakich tajemnic poszukuje w innym świecie?",
+  "postawaNazwaBadaczNatury": "Badacz natury",
+  "postawaPytanieBadaczNatury": "jakie niepokoje kryje pośród przyrody?",
+  "postawaNazwaDandys": "Dandys",
+  "postawaPytanieDandys": "co ukrywa za piękną powierzchownością?",
+  "postawaNazwaMedium": "Medium",
+  "postawaPytanieMedium": "dlaczego duchy się z nim kontaktują?",
+  "postawaNazwaZatrwozonyObserwator": "Zatrwożony obserwator",
+  "postawaPytanieZatrwozonyObserwator": "co w świecie go przeraża?"
 }

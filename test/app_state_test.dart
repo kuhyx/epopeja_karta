@@ -207,7 +207,7 @@ void main() {
   group('setEkwipunekSlot', () {
     test('sets a slot and records the change', () async {
       await state.setEkwipunekSlot(id, 0, 'Nóż');
-      expect(state.characterOf(id).ekwipunek[0], 'Nóż');
+      expect(state.characterOf(id).ekwipunek[0].nazwa, 'Nóż');
       final w = state.recordOf(id).wersje.last;
       expect(w.args['slot'], '1');
       expect(w.args['nowe'], 'Nóż');

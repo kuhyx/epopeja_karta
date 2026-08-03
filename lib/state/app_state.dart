@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:epopeja_karta/models/character.dart';
 import 'package:epopeja_karta/models/history.dart';
+import 'package:epopeja_karta/models/rulebook.dart';
 import 'package:flutter/foundation.dart';
 
 /// Injectable clock so tests get deterministic timestamps.
@@ -19,6 +20,25 @@ class TestWiarygodnosciResult {
 
   /// Utracone punkty Wiarygodności (rzuty 1–2).
   final int straty;
+}
+
+/// Wynik rzutu na obrażenia bronią ze slotu ekwipunku.
+class RzutObrazenResult {
+  /// Creates a damage roll of [kosc] that came up [wynik].
+  const RzutObrazenResult({
+    required this.wynik,
+    required this.kosc,
+    required this.palna,
+  });
+
+  /// Wyrzucona wartość.
+  final int wynik;
+
+  /// Kość obrażeń broni.
+  final KoscBroni kosc;
+
+  /// Broń palna — wynik 1–3 (zależnie od stanu broni) nie zadaje obrażeń.
+  final bool palna;
 }
 
 /// Efekt rzutu kością uczucia zgodnie ze starterem.
@@ -72,9 +92,16 @@ class AppState extends ChangeNotifier {
   final Clock _clock;
   final List<CharacterRecord> _records = <CharacterRecord>[];
   int _idCounter = 0;
+  String? _lastCharacterId;
 
   /// All character records, read-only.
   List<CharacterRecord> get records => List.unmodifiable(_records);
+
+  /// Identyfikator ostatnio otwartej postaci, o ile nadal istnieje.
+  ///
+  /// Aplikacja startuje wprost na niej; `null` oznacza start od listy.
+  String? get lastCharacterId =>
+      _records.any((r) => r.id == _lastCharacterId) ? _lastCharacterId : null;
 
   File get _file => File('${_dir.path}/characters.json');
 
@@ -88,24 +115,40 @@ class AppState extends ChangeNotifier {
     try {
       final raw = _file.readAsStringSync();
       final data = jsonDecode(raw) as Map<String, Object?>;
-      final list = (data['characters']! as List<Object?>)
-          .map((e) => CharacterRecord.fromJson(e! as Map<String, Object?>))
-          .toList();
+      final list = <CharacterRecord>[
+        for (final e
+            in (data['characters'] as List<Object?>?) ?? const <Object?>[])
+          if (e is Map<String, Object?>) CharacterRecord.fromJson(e),
+      ];
       _records
         ..clear()
         ..addAll(list);
+      _lastCharacterId = data['lastCharacterId'] as String?;
     } on Exception {
       _records.clear();
+      _lastCharacterId = null;
     }
     notifyListeners();
   }
 
   Future<void> _save() async {
     final data = <String, Object?>{
-      'version': 1,
+      'version': 2,
+      'lastCharacterId': _lastCharacterId,
       'characters': _records.map((r) => r.toJson()).toList(),
     };
     _file.writeAsStringSync(jsonEncode(data));
+  }
+
+  /// Records [id] as the character to open on the next start.
+  ///
+  /// Deliberately not a [Wersja]: which sheet was last on screen is app
+  /// state, not a change to the character, and logging it would flood the
+  /// history and break undo.
+  Future<void> setLastCharacter(String id) async {
+    if (_lastCharacterId == id) return;
+    _lastCharacterId = id;
+    await _save();
   }
 
   int _index(String id) => _records.indexWhere((r) => r.id == id);
@@ -267,16 +310,108 @@ class AppState extends ChangeNotifier {
     );
   }
 
-  /// Sets equipment [slot] (0-based) to [value] (no-op when unchanged).
+  /// Sets the name in equipment [slot] (0-based); no-op when unchanged.
   Future<void> setEkwipunekSlot(String id, int slot, String value) async {
     final c = characterOf(id);
-    if (c.ekwipunek[slot] == value) return;
-    final e = <String>[...c.ekwipunek]..[slot] = value;
+    if (c.ekwipunek[slot].nazwa == value) return;
+    final e = <EkwipunekSlot>[...c.ekwipunek]
+      ..[slot] = c.ekwipunek[slot].copyWith(nazwa: value);
     await _commit(
       id,
       c.copyWith(ekwipunek: e),
       ChangeType.ekwipunekSlot,
       <String, String>{'slot': '${slot + 1}', 'nowe': value},
+    );
+  }
+
+  /// Makes equipment [slot] a weapon dealing [kosc], or an ordinary item
+  /// again when [kosc] is `null`. [palna] marks a firearm.
+  Future<void> setBron(
+    String id,
+    int slot, {
+    required KoscBroni? kosc,
+    required bool palna,
+  }) async {
+    final c = characterOf(id);
+    final stary = c.ekwipunek[slot];
+    if (stary.kosc == kosc && stary.palna == palna) return;
+    final e = <EkwipunekSlot>[...c.ekwipunek]
+      ..[slot] = stary.copyWith(
+        kosc: kosc,
+        palna: palna,
+        usunKosc: kosc == null,
+      );
+    await _commit(id, c.copyWith(ekwipunek: e), ChangeType.bronUstawiona, {
+      'slot': '${slot + 1}',
+      'nazwa': stary.nazwa,
+      'kosc': kosc?.name ?? '',
+    });
+  }
+
+  /// Rolls the damage die of the weapon in [slot].
+  ///
+  /// The roll is logged but nothing on the sheet changes: damage is applied
+  /// to the *target*, and the starter models no targets.
+  Future<RzutObrazenResult> rzutObrazen(String id, int slot) async {
+    final c = characterOf(id);
+    final s = c.ekwipunek[slot];
+    final kosc = s.kosc!;
+    final wynik = _random.nextInt(kosc.scianki) + 1;
+    await _commit(id, c, ChangeType.rzutObrazen, <String, String>{
+      'nazwa': s.nazwa,
+      'kosc': 'k${kosc.scianki}',
+      'wynik': '$wynik',
+    });
+    return RzutObrazenResult(wynik: wynik, kosc: kosc, palna: s.palna);
+  }
+
+  /// Sets Pochodzenie from the starter table, or to free text when [wybor]
+  /// is `null` (the picker's custom-entry path).
+  ///
+  /// Stats are deliberately untouched: the table is *indexed by* WG and
+  /// OCHR rather than granting them, so writing values back would fight
+  /// both the rules and the undo history.
+  Future<void> setPochodzenie(
+    String id,
+    PochodzenieId? wybor,
+    String tekst,
+  ) async {
+    final c = characterOf(id);
+    if (c.pochodzenieId == wybor && c.pochodzenie == tekst) return;
+    await _commit(
+      id,
+      c.copyWith(
+        pochodzenie: tekst,
+        pochodzenieId: wybor,
+        usunPochodzenieId: wybor == null,
+      ),
+      ChangeType.wyborZTabeli,
+      <String, String>{
+        'pole': StringField.pochodzenie.name,
+        'wybor': wybor?.name ?? '',
+        'tekst': tekst,
+      },
+    );
+  }
+
+  /// Sets Postawa from the starter table, or to free text when [wybor] is
+  /// `null`.
+  Future<void> setPostawa(String id, PostawaId? wybor, String tekst) async {
+    final c = characterOf(id);
+    if (c.postawaId == wybor && c.postawa == tekst) return;
+    await _commit(
+      id,
+      c.copyWith(
+        postawa: tekst,
+        postawaId: wybor,
+        usunPostawaId: wybor == null,
+      ),
+      ChangeType.wyborZTabeli,
+      <String, String>{
+        'pole': StringField.postawa.name,
+        'wybor': wybor?.name ?? '',
+        'tekst': tekst,
+      },
     );
   }
 
