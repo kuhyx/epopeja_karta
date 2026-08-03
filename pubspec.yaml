@@ -1,0 +1,42 @@
+name: epopeja_karta
+description: >-
+  Karta postaci do gry Epopeja - Romantyczna gra przygodowa.
+  Lokalna, wielopostaciowa, z pelna historia zmian (undo/redo + restore).
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  path_provider: ^2.1.6
+
+dev_dependencies:
+  flutter_launcher_icons: ^0.14.4
+  flutter_test:
+    sdk: flutter
+  path_provider_platform_interface: ^2.1.3
+  plugin_platform_interface: ^2.1.8
+  very_good_analysis: ^10.3.0
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+# Ikona z rodziny wspólnej dla wszystkich aplikacji — źródła w assets/icon
+# generuje `python_pkg.app_icons` (zob. ~/testsAndMisc/python_pkg/app_icons).
+# Nie edytować ręcznie; ponowne wygenerowanie:
+#   PYTHONPATH=~/testsAndMisc python3 -m python_pkg.app_icons \
+#     generate --app epopeja_karta --android
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/icon.png"
+  adaptive_icon_background: "#211D1B"
+  adaptive_icon_foreground: "assets/icon/icon_foreground.png"
+  adaptive_icon_monochrome: "assets/icon/icon_monochrome.png"
+  min_sdk_android: 21
