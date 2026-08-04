@@ -118,7 +118,20 @@ jobs:
 
       - run: flutter pub get
 
+      # android/gradle.properties caps the JVM hard (1536m heap, 320m
+      # metaspace) because the dev machine has 7.6 GB and the Flutter default
+      # of -Xmx8G OOM-killed a whole session there. Those caps apply here too,
+      # and 320m of metaspace is not enough for R8 on a runner: the first run
+      # died with `R8: java.lang.OutOfMemoryError: Metaspace`, then Gradle hung
+      # for 32 minutes instead of exiting. A runner has 16 GB, so raise the
+      # ceiling for CI only via GRADLE_OPTS (which wins over the file) rather
+      # than editing the file and undoing the local tuning.
       - name: Build signed APK
+        env:
+          GRADLE_OPTS: >-
+            -Dorg.gradle.jvmargs=-Xmx4g
+            -XX:MaxMetaspaceSize=1g
+            -XX:ReservedCodeCacheSize=256m
         run: |
           flutter build apk --release \
             --build-name="${{ steps.ver.outputs.semver }}" \
