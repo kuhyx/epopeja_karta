@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:epopeja_karta/l10n/generated/app_localizations.dart';
 import 'package:epopeja_karta/state/app_state.dart';
 import 'package:epopeja_karta/ui/character_list_screen.dart';
@@ -8,16 +9,26 @@ import 'package:flutter/material.dart';
 /// pozostałych aplikacjach i ten sam akcent co glif ikony (`#B8862E`).
 /// `onPrimary`/`onError` to `on-fill` (ciemny), nie jasny `onSurface`:
 /// każdy wypełniony kolor semantyczny ma za mały kontrast z niemal białym.
+///
+/// Wartości pochodzą z pakietu `design_system` — wcześniej były tu przepisane
+/// ręcznie i co do bajtu takie same, czyli była to kopia, która mogła się
+/// rozjechać, a nie źródło prawdy.
+///
+/// Bierzemy same **tokeny**, nie `buildDarkTheme()`. Ta karta to jeden gęsty
+/// ekran, który musi zmieścić się bez przewijania (test „nothing scrolls”), a
+/// wspólny motyw narzuca większą skalę typografii i `dividerTheme.space`, co
+/// przepełnia układ o 34 px. Typografia jest tu decyzją produktową; kolor jest
+/// tożsamością wizualną i to on ma być wspólny.
 const ColorScheme _scheme = ColorScheme.dark(
-  surface: Color(0xFF211D1B),
-  surfaceContainerHighest: Color(0xFF38312E),
-  onSurface: Color(0xFFECEAE9),
-  onSurfaceVariant: Color(0xFFAAA09A),
-  outline: Color(0xFF463E3A),
-  primary: Color(0xFFB8862E),
-  onPrimary: Color(0xFF211D1B),
-  error: Color(0xFFE2585F),
-  onError: Color(0xFF211D1B),
+  surface: AppPalette.ink,
+  surfaceContainerHighest: AppPalette.inkRaised2,
+  onSurface: AppPalette.textOnDark,
+  onSurfaceVariant: AppPalette.mutedOnDark,
+  outline: AppPalette.lineDark,
+  primary: AppPalette.accent,
+  onPrimary: AppPalette.onFill,
+  error: AppPalette.danger,
+  onError: AppPalette.onFill,
 );
 
 /// Root widget: wires localisation and theming around the character list.
