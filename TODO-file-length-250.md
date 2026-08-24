@@ -13,7 +13,7 @@ enforced by a gate that fails the commit, not by a note anyone can ignore.
 Why: a file that cannot be read in one piece forces re-reads and partial edits,
 which is the single largest avoidable cost in an LLM-assisted workflow. Aim by
 churn, not size alone — refactoring pays where code is read and changed often
-(Fowler, *refactoring economic benefit*).
+(Fowler, _refactoring economic benefit_).
 
 ## Scope in this repo
 
@@ -21,6 +21,7 @@ churn, not size alone — refactoring pays where code is read and changed often
 - **6,035 lines** sit in violation; longest file is **896 lines**.
 
 Exempt (do NOT split these):
+
 - generated files — `*.g.dart`, `*.freezed.dart`, `*.gr.dart`, `**/l10n/generated/**`,
   anything with a `GENERATED` header
 - markup — `.html`, `.css`, `.scss`
@@ -32,21 +33,21 @@ Exempt (do NOT split these):
 ROI = lines x commits in the last year. Work top-down; a long file nobody edits
 has near-zero payoff and should not be first.
 
-| lines | commits/yr | kind | file |
-|------:|-----------:|:-----|:-----|
-| 896 | 2 | code | `test/widget_test.dart` |
-| 617 | 2 | code | `lib/state/app_state.dart` |
-| 588 | 2 | code | `test/app_state_test.dart` |
-| 560 | 2 | code | `lib/models/character.dart` |
-| 493 | 2 | code | `lib/ui/character_screen.dart` |
-| 418 | 2 | code | `test/describe_change_test.dart` |
-| 373 | 2 | code | `test/l10n_test.dart` |
-| 581 | 1 | code | `lib/ui/dialogs.dart` |
-| 282 | 2 | code | `test/models_test.dart` |
-| 276 | 2 | prose | `README.md` |
-| 407 | 1 | code | `lib/pdf/character_pdf.dart` |
-| 279 | 1 | code | `tool/check_l10n.dart` |
-| 265 | 1 | code | `test/legacy_load_test.dart` |
+| lines | commits/yr | kind  | file                             |
+| ----: | ---------: | :---- | :------------------------------- |
+|   896 |          2 | code  | `test/widget_test.dart`          |
+|   617 |          2 | code  | `lib/state/app_state.dart`       |
+|   588 |          2 | code  | `test/app_state_test.dart`       |
+|   560 |          2 | code  | `lib/models/character.dart`      |
+|   493 |          2 | code  | `lib/ui/character_screen.dart`   |
+|   418 |          2 | code  | `test/describe_change_test.dart` |
+|   373 |          2 | code  | `test/l10n_test.dart`            |
+|   581 |          1 | code  | `lib/ui/dialogs.dart`            |
+|   282 |          2 | code  | `test/models_test.dart`          |
+|   276 |          2 | prose | `README.md`                      |
+|   407 |          1 | code  | `lib/pdf/character_pdf.dart`     |
+|   279 |          1 | code  | `tool/check_l10n.dart`           |
+|   265 |          1 | code  | `test/legacy_load_test.dart`     |
 
 ## How to split
 
@@ -90,3 +91,5 @@ A refactor without a gate silently regrows. Before this task is done:
 
 Run the repo's own suite, then run the program itself and confirm the
 behaviour is unchanged. Testing is the last step, never the first.
+
+REMOVE ME AFTER FINISH
