@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
@@ -232,8 +231,9 @@ void main() {
 
     testWidgets('an unknown route still lands on the list', (tester) async {
       final state = await pumpApp(tester);
-      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
-      unawaited(navigator.pushNamed<void>('/nie-ma-takiej'));
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .pushNamed<void>('/nie-ma-takiej');
       await tester.pumpAndSettle();
       expect(find.text('Brak postaci. Dodaj pierwszą.'), findsWidgets);
       expect(state.records, isEmpty);

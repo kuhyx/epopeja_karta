@@ -81,12 +81,10 @@ class CharacterListScreen extends StatelessWidget {
                 subtitle: Text(
                   'C ${c.cialo} · R ${c.rozum} · W ${c.wola} · PP ${c.pp}',
                 ),
-                onTap: () => unawaited(
-                  Navigator.push<void>(
-                    context,
-                    MaterialPageRoute<void>(
-                      builder: (_) => CharacterScreen(state: state, id: c.id),
-                    ),
+                onTap: () => Navigator.push<void>(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => CharacterScreen(state: state, id: c.id),
                   ),
                 ),
                 trailing: IconButton(
