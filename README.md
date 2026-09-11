@@ -195,11 +195,11 @@ to, żeby dało się klikać aplikację na komputerze podczas pracy nad nią:
 flutter build linux --debug && ./build/linux/x64/debug/bundle/epopeja_karta
 ```
 
-Ikona pochodzi ze wspólnej rodziny ikon (`~/testsAndMisc/python_pkg/app_icons`)
+Ikona pochodzi ze wspólnej rodziny ikon (`~/src/testsAndMisc/python_pkg/app_icons`)
 — nie edytować `assets/icon/` ani mipmapów ręcznie:
 
 ```bash
-PYTHONPATH=~/testsAndMisc python3 -m python_pkg.app_icons \
+PYTHONPATH=~/src/testsAndMisc python3 -m python_pkg.app_icons \
   generate --app epopeja_karta --android
 ```
 

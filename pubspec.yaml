@@ -49,9 +49,9 @@ flutter:
     - assets/fonts/NotoSans-Bold.ttf
 
 # Ikona z rodziny wspólnej dla wszystkich aplikacji — źródła w assets/icon
-# generuje `python_pkg.app_icons` (zob. ~/testsAndMisc/python_pkg/app_icons).
+# generuje `python_pkg.app_icons` (zob. ~/src/testsAndMisc/python_pkg/app_icons).
 # Nie edytować ręcznie; ponowne wygenerowanie:
-#   PYTHONPATH=~/testsAndMisc python3 -m python_pkg.app_icons \
+#   PYTHONPATH=~/src/testsAndMisc python3 -m python_pkg.app_icons \
 #     generate --app epopeja_karta --android
 flutter_launcher_icons:
   android: true
