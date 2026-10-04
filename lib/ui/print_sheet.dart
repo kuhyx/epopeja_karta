@@ -29,5 +29,5 @@ Future<bool> printSheet(
     l: l,
     fonts: await loadFonts(),
   );
-  return printer(bytes, c.name.isEmpty ? l.unnamed : c.name);
+  return await printer(bytes, c.name.isEmpty ? l.unnamed : c.name);
 }

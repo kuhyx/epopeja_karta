@@ -100,7 +100,7 @@ Future<Uint8List> buildCharacterPdf({
         ),
       ),
     );
-  return doc.save();
+  return await doc.save();
 }
 
 pw.Widget _naglowek(Character c, AppLocalizations l, PdfFonts f) {
