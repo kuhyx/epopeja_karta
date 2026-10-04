@@ -24,10 +24,6 @@ Future<bool> printSheet(
   PdfPrinter printer = defaultPdfPrinter,
   Future<PdfFonts> Function() loadFonts = PdfFonts.load,
 }) async {
-  final bytes = await buildCharacterPdf(
-    c: c,
-    l: l,
-    fonts: await loadFonts(),
-  );
+  final bytes = await buildCharacterPdf(c: c, l: l, fonts: await loadFonts());
   return await printer(bytes, c.name.isEmpty ? l.unnamed : c.name);
 }

@@ -39,9 +39,7 @@ void main() {
     exit(1);
   }
   final pct = covered * 100 / total;
-  stdout.writeln(
-    'Line coverage: $covered/$total (${pct.toStringAsFixed(2)}%)',
-  );
+  stdout.writeln('Line coverage: $covered/$total (${pct.toStringAsFixed(2)}%)');
   if (uncovered.isNotEmpty) {
     stdout.writeln('Uncovered lines:');
     for (final u in uncovered) {

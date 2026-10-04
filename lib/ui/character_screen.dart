@@ -295,9 +295,8 @@ class CharacterScreen extends StatelessWidget {
           '${c.zajetaWiarygodnosc}',
           l.skrotWiarygodnosc,
         ),
-        onTap: () => unawaited(
-          _showSheet(context, UslugiSheet(state: state, id: id)),
-        ),
+        onTap: () =>
+            unawaited(_showSheet(context, UslugiSheet(state: state, id: id))),
       ),
       SummaryRow(
         label: l.sekcjaRomanse,
@@ -308,9 +307,8 @@ class CharacterScreen extends StatelessWidget {
                 '${c.romanse.first.obiekt} '
                     '(${koscLabel(l, c.romanse.first.uczucieBG.kosc)})',
               ),
-        onTap: () => unawaited(
-          _showSheet(context, RomanseSheet(state: state, id: id)),
-        ),
+        onTap: () =>
+            unawaited(_showSheet(context, RomanseSheet(state: state, id: id))),
       ),
       SummaryRow(
         label: l.sekcjaNotatki,

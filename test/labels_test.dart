@@ -140,10 +140,7 @@ void main() {
     });
 
     test('free text is shown when no table entry is picked', () {
-      final c = blank.copyWith(
-        pochodzenie: 'Bimbrownik',
-        postawa: 'Ponury',
-      );
+      final c = blank.copyWith(pochodzenie: 'Bimbrownik', postawa: 'Ponury');
       expect(pochodzenieTekst(pl, c), 'Bimbrownik');
       expect(postawaTekst(pl, c), 'Ponury');
     });

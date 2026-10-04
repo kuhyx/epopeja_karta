@@ -33,9 +33,7 @@ Future<AppState> pumpApp(
 }) async {
   final state = freshState(random: random, clock: clock);
   await state.load();
-  await tester.pumpWidget(
-    EpopejaApp(state: state, locale: const Locale('pl')),
-  );
+  await tester.pumpWidget(EpopejaApp(state: state, locale: const Locale('pl')));
   await tester.pumpAndSettle();
   return state;
 }
@@ -301,17 +299,12 @@ void main() {
   });
 
   group('character screen: Pochodzenie and Postawa', () {
-    testWidgets('picking from the starter table stores the id', (
-      tester,
-    ) async {
+    testWidgets('picking from the starter table stores the id', (tester) async {
       final state = await pumpCharacterScreen(tester);
       await tester.tap(find.text('Pochodzenie'));
       await tester.pumpAndSettle();
       await tapVisible(tester, find.text('Lekarz'));
-      expect(
-        state.records.single.current.pochodzenieId,
-        PochodzenieId.lekarz,
-      );
+      expect(state.records.single.current.pochodzenieId, PochodzenieId.lekarz);
       expect(find.text('Lekarz'), findsOneWidget);
     });
 
@@ -439,12 +432,7 @@ void main() {
       );
       final id = state.records.single.id;
 
-      await _editSlot(
-        tester,
-        slot: 0,
-        nazwa: 'Nóż carskiego',
-        kosc: 'k6',
-      );
+      await _editSlot(tester, slot: 0, nazwa: 'Nóż carskiego', kosc: 'k6');
       expect(state.characterOf(id).ekwipunek[0].nazwa, 'Nóż carskiego');
       expect(state.characterOf(id).ekwipunek[0].kosc, KoscBroni.k6);
       expect(find.text('k6'), findsOneWidget);
@@ -689,10 +677,7 @@ void main() {
       await _openSection(tester, 'Romanse');
       await _addRomans(tester, 'Mercedes');
       await tapVisible(tester, find.byIcon(Icons.casino_outlined));
-      expect(
-        find.text('Uczucie pogłębia się o jeden stopień'),
-        findsOneWidget,
-      );
+      expect(find.text('Uczucie pogłębia się o jeden stopień'), findsOneWidget);
       await tapVisible(tester, find.text('OK'));
       expect(
         state.records.single.current.romanse.single.uczucieBG,
@@ -769,9 +754,7 @@ void main() {
       final id = state.records.single.id;
       expect(
         tester
-            .widget<IconButton>(
-              find.widgetWithIcon(IconButton, Icons.undo),
-            )
+            .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.undo))
             .onPressed,
         isNull,
       );
@@ -804,9 +787,7 @@ void main() {
   });
 
   group('character screen: printing', () {
-    testWidgets('the print button hands a PDF to the platform', (
-      tester,
-    ) async {
+    testWidgets('the print button hands a PDF to the platform', (tester) async {
       Uint8List? wydruk;
       final state = freshState();
       await state.load();

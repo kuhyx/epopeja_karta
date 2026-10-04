@@ -63,11 +63,7 @@ void main() {
     });
 
     test('copyWith replaces only the given fields', () {
-      const r = Romans(
-        id: 'r1',
-        obiekt: 'Anna',
-        uczucieBG: Uczucie.zakochanie,
-      );
+      const r = Romans(id: 'r1', obiekt: 'Anna', uczucieBG: Uczucie.zakochanie);
 
       final a = r.copyWith(uczucieBG: Uczucie.obsesja);
       expect(a.uczucieBG, Uczucie.obsesja);
@@ -128,12 +124,7 @@ void main() {
         notatki: 'notatka',
         stany: <Stan>{Stan.zmeczenie, Stan.poruszenie},
         uslugi: <Usluga>[
-          Usluga(
-            id: 'u1',
-            nazwa: 'Koń',
-            koszt: 1,
-            okres: OkresUslugi.tydzien,
-          ),
+          Usluga(id: 'u1', nazwa: 'Koń', koszt: 1, okres: OkresUslugi.tydzien),
         ],
         romanse: <Romans>[
           Romans(id: 'r1', obiekt: 'Anna', uczucieBG: Uczucie.zauroczenie),

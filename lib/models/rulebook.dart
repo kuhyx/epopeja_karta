@@ -202,12 +202,7 @@ const List<PochodzenieWpis> kPochodzenia = <PochodzenieWpis>[
   PochodzenieWpis(id: PochodzenieId.robotnik, wg: 2, ochr: 5),
   PochodzenieWpis(id: PochodzenieId.dysydent, wg: 2, ochr: 6),
   PochodzenieWpis(id: PochodzenieId.bajarz, wg: 3, ochr: 1, startowePP: 2),
-  PochodzenieWpis(
-    id: PochodzenieId.dziennikarz,
-    wg: 3,
-    ochr: 2,
-    startowePP: 1,
-  ),
+  PochodzenieWpis(id: PochodzenieId.dziennikarz, wg: 3, ochr: 2, startowePP: 1),
   PochodzenieWpis(id: PochodzenieId.pocztylion, wg: 3, ochr: 3),
   PochodzenieWpis(id: PochodzenieId.etnograf, wg: 3, ochr: 4),
   PochodzenieWpis(id: PochodzenieId.pracownikFabryczny, wg: 3, ochr: 5),

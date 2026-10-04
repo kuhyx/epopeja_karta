@@ -20,10 +20,7 @@ Future<void> showInfoDialog(
     title: Text(title),
     content: Text(body),
     actions: <Widget>[
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: Text(l.ok),
-      ),
+      TextButton(onPressed: () => Navigator.pop(context), child: Text(l.ok)),
     ],
   ),
 );
@@ -215,10 +212,11 @@ class _EkwipunekSlotDialogState extends State<EkwipunekSlotDialog> {
           child: Text(l.cancel),
         ),
         FilledButton(
-          onPressed: () => Navigator.pop(
-            context,
-            (_nazwa.text.trim(), _kosc, _kosc != null && _palna),
-          ),
+          onPressed: () => Navigator.pop(context, (
+            _nazwa.text.trim(),
+            _kosc,
+            _kosc != null && _palna,
+          )),
           child: Text(l.save),
         ),
       ],
@@ -371,10 +369,11 @@ class _AddUslugaDialogState extends State<_AddUslugaDialog> {
             if (koszt > Character.maxWiarygodnosc) {
               koszt = Character.maxWiarygodnosc;
             }
-            Navigator.pop(
-              context,
-              (nazwa.isEmpty ? l.uslugaNazwa : nazwa, koszt, _okres),
-            );
+            Navigator.pop(context, (
+              nazwa.isEmpty ? l.uslugaNazwa : nazwa,
+              koszt,
+              _okres,
+            ));
           },
           child: Text(l.save),
         ),
@@ -501,11 +500,7 @@ class RomanseSheet extends StatelessWidget {
           ],
         ),
       );
-      await state.applyJasnosc(
-        id,
-        romansId,
-        oslabienie: oslabienie ?? false,
-      );
+      await state.applyJasnosc(id, romansId, oslabienie: oslabienie ?? false);
       return;
     }
     await showInfoDialog(
@@ -568,10 +563,10 @@ class _AddRomansDialogState extends State<_AddRomansDialog> {
         FilledButton(
           onPressed: () {
             final obiekt = _obiekt.text.trim();
-            Navigator.pop(
-              context,
-              (obiekt.isEmpty ? l.romansObiekt : obiekt, _uczucie),
-            );
+            Navigator.pop(context, (
+              obiekt.isEmpty ? l.romansObiekt : obiekt,
+              _uczucie,
+            ));
           },
           child: Text(l.save),
         ),

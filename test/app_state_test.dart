@@ -252,9 +252,7 @@ void main() {
     });
 
     test('testWiarygodnosci rolls koszt d6 and loses points on 1-2', () async {
-      final (s, i) = await freshState(
-        random: SeqRandom(<int>[0, 1, 5]),
-      );
+      final (s, i) = await freshState(random: SeqRandom(<int>[0, 1, 5]));
       await s.adjustInt(i, IntField.wiarygodnosc, 100);
       await s.addUsluga(i, 'Koń', 3, OkresUslugi.tydzien);
       final uid = s.characterOf(i).uslugi.single.id;

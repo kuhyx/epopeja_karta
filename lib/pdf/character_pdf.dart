@@ -49,9 +49,8 @@ pw.TextStyle _s(PdfFonts f, {double size = 9, bool bold = false}) =>
       color: PdfColors.black,
     );
 
-pw.BoxDecoration get _box => pw.BoxDecoration(
-  border: pw.Border.all(width: _hairline),
-);
+pw.BoxDecoration get _box =>
+    pw.BoxDecoration(border: pw.Border.all(width: _hairline));
 
 /// Renders [c] as a single-page, black-and-white A4 character sheet.
 ///
@@ -189,11 +188,7 @@ pw.Widget _tor(String label, int wartosc, int max, PdfFonts f) {
 
 pw.Widget _zasoby(Character c, AppLocalizations l, PdfFonts f) => pw.Row(
   children: <pw.Widget>[
-    _liczba(
-      intFieldLabel(l, IntField.ochr),
-      '${c.ochr}/${c.ochrMax}',
-      f,
-    ),
+    _liczba(intFieldLabel(l, IntField.ochr), '${c.ochr}/${c.ochrMax}', f),
     _tor(intFieldLabel(l, IntField.pp), c.pp, Character.maxPP, f),
     _tor(
       intFieldLabel(l, IntField.wiarygodnosc),
@@ -244,9 +239,7 @@ pw.Widget _stany(Character c, AppLocalizations l, PdfFonts f) => _sekcja(
   f,
 );
 
-pw.Widget _wiersz(List<pw.Widget> komorki) => pw.Row(
-  children: komorki,
-);
+pw.Widget _wiersz(List<pw.Widget> komorki) => pw.Row(children: komorki);
 
 pw.Widget _komorka(
   String tekst,

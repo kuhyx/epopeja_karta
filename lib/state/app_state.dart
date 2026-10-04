@@ -221,12 +221,9 @@ class AppState extends ChangeNotifier {
   /// Appends a new version equal to the snapshot at [wersjaIndex].
   Future<void> restore(String id, int wersjaIndex) async {
     final w = recordOf(id).wersje[wersjaIndex];
-    await _commit(
-      id,
-      w.snapshot,
-      ChangeType.przywrocono,
-      <String, String>{'czas': w.czas.toIso8601String()},
-    );
+    await _commit(id, w.snapshot, ChangeType.przywrocono, <String, String>{
+      'czas': w.czas.toIso8601String(),
+    });
   }
 
   int _cl(int v, int lo, int hi) => v < lo ? lo : (v > hi ? hi : v);
@@ -302,12 +299,9 @@ class AppState extends ChangeNotifier {
         next = c.copyWith(notatki: value);
     }
     if (stare == value) return;
-    await _commit(
-      id,
-      next,
-      ChangeType.tekst,
-      <String, String>{'pole': pole.name},
-    );
+    await _commit(id, next, ChangeType.tekst, <String, String>{
+      'pole': pole.name,
+    });
   }
 
   /// Sets the name in equipment [slot] (0-based); no-op when unchanged.
@@ -454,9 +448,7 @@ class AppState extends ChangeNotifier {
     final u = c.uslugi.firstWhere((x) => x.id == uslugaId);
     await _commit(
       id,
-      c.copyWith(
-        uslugi: c.uslugi.where((x) => x.id != uslugaId).toList(),
-      ),
+      c.copyWith(uslugi: c.uslugi.where((x) => x.id != uslugaId).toList()),
       ChangeType.uslugaUsunieta,
       <String, String>{'nazwa': u.nazwa},
     );
@@ -506,9 +498,7 @@ class AppState extends ChangeNotifier {
     final r = c.romanse.firstWhere((x) => x.id == romansId);
     await _commit(
       id,
-      c.copyWith(
-        romanse: c.romanse.where((x) => x.id != romansId).toList(),
-      ),
+      c.copyWith(romanse: c.romanse.where((x) => x.id != romansId).toList()),
       ChangeType.romansUsuniety,
       <String, String>{'obiekt': r.obiekt},
     );

@@ -66,10 +66,7 @@ void main() {
       'stan': 'zmeczenie',
       'wlaczony': 'true',
     });
-    expect(
-      describeChange(pl, w),
-      pl.histStanOn(stanLabel(pl, Stan.zmeczenie)),
-    );
+    expect(describeChange(pl, w), pl.histStanOn(stanLabel(pl, Stan.zmeczenie)));
   });
 
   test('stan off', () {
@@ -199,10 +196,7 @@ void main() {
         'obiekt': 'Anna',
         'wybor': 'zachowanie',
       });
-      expect(
-        describeChange(pl, w),
-        pl.histJasnosc('Anna', pl.wyborZachowanie),
-      );
+      expect(describeChange(pl, w), pl.histJasnosc('Anna', pl.wyborZachowanie));
     });
 
     test('oslabienie', () {
@@ -210,10 +204,7 @@ void main() {
         'obiekt': 'Anna',
         'wybor': 'oslabienie',
       });
-      expect(
-        describeChange(pl, w),
-        pl.histJasnosc('Anna', pl.wyborOslabienie),
-      );
+      expect(describeChange(pl, w), pl.histJasnosc('Anna', pl.wyborOslabienie));
     });
 
     test('zakonczenie', () {
