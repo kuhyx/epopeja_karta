@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <g fill="none" stroke="#B8862E" stroke-width="72" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,-50)">
+  <g fill="none" stroke="#B8862E" stroke-width="56.2464" stroke-linecap="round" stroke-linejoin="round" transform="translate(-143.402,-206.766) scale(1.28008)">
     <path fill="#B8862E" fill-rule="evenodd" stroke="none" d="M 420 312 L 604 312 Q 626 470 596 570 L 512 812 L 428 570 Q 398 470 420 312 Z M 472 470 A 40 40 0 1 0 552 470 A 40 40 0 1 0 472 470 Z M 512 700 L 492 580 L 532 580 Z"/>
   </g>
 </svg>
