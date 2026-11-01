@@ -224,7 +224,8 @@ lib/
   pdf/
     character_pdf.dart      jednostronicowa karta A4 (+ _blocks, _tables)
   ui/
-    character_list_screen.dart
+    character_list_screen.dart  siatka postaci (FitGrid, bez przewijania)
+    character_tile.dart
     character_screen.dart   karta na jednym ekranie (+ _fields, _actions)
     dialogs.dart            wybieraki, slot broni; dialogs_uslugi/_romanse: arkusze
     labels.dart             enum → zlokalizowana etykieta (w tym tabele)

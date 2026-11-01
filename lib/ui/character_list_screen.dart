@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:epopeja_karta/l10n/generated/app_localizations.dart';
 import 'package:epopeja_karta/state/app_state.dart';
 import 'package:epopeja_karta/ui/character_screen.dart';
+import 'package:epopeja_karta/ui/character_tile.dart';
 import 'package:epopeja_karta/ui/widgets.dart';
 import 'package:flutter/material.dart';
 
@@ -59,6 +61,29 @@ class CharacterListScreen extends StatelessWidget {
     if (ok ?? false) await state.deleteCharacter(id);
   }
 
+  /// The long-press sheet: what can be done to one character besides
+  /// opening it (the tap).
+  Future<void> _actions(
+    BuildContext context,
+    AppLocalizations l,
+    String id,
+    String name,
+  ) async {
+    final remove = await showModalBottomSheet<bool>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: ListTile(
+          leading: const Icon(Icons.delete_outline),
+          title: Text(l.delete),
+          subtitle: Text(name),
+          onTap: () => Navigator.pop(context, true),
+        ),
+      ),
+    );
+    if (remove != true || !context.mounted) return;
+    await _delete(context, l, id, name);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -71,26 +96,26 @@ class CharacterListScreen extends StatelessWidget {
           if (records.isEmpty) {
             return Center(child: Text(l.charactersEmpty));
           }
-          return ListView.builder(
+          // Tiles in a paged grid, so the screen never scrolls vertically no
+          // matter how many characters there are; the per-character delete
+          // action sits behind a long-press instead of on every row.
+          return FitGrid(
+            columns: 2,
+            minSquare: 0.6,
             itemCount: records.length,
             itemBuilder: (context, i) {
               final c = records[i].current;
               final name = c.name.isEmpty ? l.unnamed : c.name;
-              return ListTile(
-                title: Text(name),
-                subtitle: Text(
-                  'C ${c.cialo} · R ${c.rozum} · W ${c.wola} · PP ${c.pp}',
-                ),
+              return CharacterTile(
+                name: name,
+                stats: 'C ${c.cialo} · R ${c.rozum} · W ${c.wola} · PP ${c.pp}',
                 onTap: () => Navigator.push<void>(
                   context,
                   MaterialPageRoute<void>(
                     builder: (_) => CharacterScreen(state: state, id: c.id),
                   ),
                 ),
-                trailing: IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: () => unawaited(_delete(context, l, c.id, name)),
-                ),
+                onLongPress: () => unawaited(_actions(context, l, c.id, name)),
               );
             },
           );
