@@ -126,7 +126,7 @@ String _efektLabel(AppLocalizations l, EfektRzutu? efekt) => switch (efekt) {
 };
 
 /// Falls back to the raw value for anything other than the three choices
-/// [AppState.applyJasnosc] ever records, so a manually edited save file
+/// [AppStateRomance.applyJasnosc] ever records, so a manually edited save file
 /// still renders instead of throwing.
 String _wyborLabel(AppLocalizations l, String wybor) => switch (wybor) {
   'zachowanie' => l.wyborZachowanie,

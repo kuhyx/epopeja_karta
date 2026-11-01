@@ -1,0 +1,147 @@
+import 'package:epopeja_karta/models/character.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'support.dart';
+import 'widget_helpers.dart';
+
+void main() {
+  group('character screen: Usługi', () {
+    testWidgets('add (tydzień + stała), roll a test, remove', (tester) async {
+      final state = await pumpCharacterScreen(
+        tester,
+        random: SeqRandom(<int>[0, 5]),
+      );
+      final id = state.records.single.id;
+
+      await openSection(tester, 'Usługi');
+      await tapVisible(tester, find.widgetWithText(ListTile, 'Dodaj usługę'));
+      await enterTextVisible(
+        tester,
+        find.widgetWithText(TextField, '').first,
+        'Koń BENZ',
+      );
+      await tapVisible(tester, find.text('Zapisz'));
+      expect(state.characterOf(id).uslugi.single.nazwa, 'Koń BENZ');
+      expect(find.textContaining('Zajęte punkty: 1'), findsOneWidget);
+
+      // A "stała" service occupies points permanently and gets no test
+      // button, so only the weekly one can be rolled.
+      await tapVisible(tester, find.widgetWithText(ListTile, 'Dodaj usługę'));
+      await enterTextVisible(
+        tester,
+        find.widgetWithText(TextField, '').first,
+        'Dom',
+      );
+      await tapVisible(
+        tester,
+        find.byType(DropdownButtonFormField<OkresUslugi>),
+      );
+      await tapVisible(tester, find.text('stała').last);
+      await tapVisible(tester, find.text('Zapisz'));
+      expect(state.characterOf(id).uslugi, hasLength(2));
+      expect(find.byIcon(Icons.casino_outlined), findsOneWidget);
+
+      await tapVisible(tester, find.byIcon(Icons.casino_outlined));
+      expect(find.text('Test Wiarygodności'), findsOneWidget);
+      expect(find.textContaining('Utracona Wiarygodność: 1'), findsOneWidget);
+      await tapVisible(tester, find.text('OK'));
+
+      await tapVisible(tester, find.byIcon(Icons.delete_outline).first);
+      expect(state.characterOf(id).uslugi, hasLength(1));
+    });
+
+    testWidgets('koszt above the maximum clamps to 12', (tester) async {
+      final state = await pumpCharacterScreen(tester);
+      await openSection(tester, 'Usługi');
+      await tapVisible(tester, find.widgetWithText(ListTile, 'Dodaj usługę'));
+      await enterTextVisible(tester, find.byType(TextField).at(1), '99');
+      await tapVisible(tester, find.text('Zapisz'));
+      expect(state.records.single.current.uslugi.single.koszt, 12);
+    });
+
+    testWidgets('empty nazwa falls back; koszt below 1 clamps to 1', (
+      tester,
+    ) async {
+      final state = await pumpCharacterScreen(tester);
+      await openSection(tester, 'Usługi');
+      await tapVisible(tester, find.widgetWithText(ListTile, 'Dodaj usługę'));
+      await enterTextVisible(tester, find.byType(TextField).at(1), '0');
+      await tapVisible(tester, find.text('Zapisz'));
+      final u = state.records.single.current.uslugi.single;
+      expect(u.koszt, 1);
+      expect(u.nazwa, 'Nazwa');
+    });
+
+    testWidgets('Anuluj in the add dialog adds nothing', (tester) async {
+      final state = await pumpCharacterScreen(tester);
+      await openSection(tester, 'Usługi');
+      await tapVisible(tester, find.widgetWithText(ListTile, 'Dodaj usługę'));
+      await tapVisible(tester, find.text('Anuluj'));
+      expect(state.records.single.current.uslugi, isEmpty);
+    });
+  });
+
+  group('character screen: Romanse', () {
+    testWidgets('Anuluj in the add dialog adds nothing', (tester) async {
+      final state = await pumpCharacterScreen(tester);
+      await openSection(tester, 'Romanse');
+      await tapVisible(tester, find.widgetWithText(ListTile, 'Dodaj romans'));
+      await tapVisible(tester, find.text('Anuluj'));
+      expect(state.records.single.current.romanse, isEmpty);
+    });
+
+    testWidgets('empty obiekt falls back to a default name', (tester) async {
+      final state = await pumpCharacterScreen(tester);
+      await openSection(tester, 'Romanse');
+      await addRomansViaUi(tester, '');
+      expect(
+        state.records.single.current.romanse.single.obiekt,
+        'Obiekt Uczuć',
+      );
+    });
+
+    testWidgets('+/- move uczucieObiektu; wzajemność badge; remove', (
+      tester,
+    ) async {
+      final state = await pumpCharacterScreen(tester);
+      final id = state.records.single.id;
+      await openSection(tester, 'Romanse');
+      await addRomansViaUi(tester, 'Mercedes');
+
+      final card = romansCard('Mercedes');
+      await tapVisible(
+        tester,
+        find.descendant(of: card, matching: find.byIcon(Icons.add)),
+      );
+      expect(
+        state.characterOf(id).romanse.single.uczucieObiektu,
+        UczucieObiektu.zainteresowanie,
+      );
+      expect(find.text('Wzajemność'), findsOneWidget);
+
+      await tapVisible(
+        tester,
+        find.descendant(of: card, matching: find.byIcon(Icons.remove)),
+      );
+      expect(
+        state.characterOf(id).romanse.single.uczucieObiektu,
+        UczucieObiektu.obojetny,
+      );
+      // Already at the bottom of the scale: another tap is a no-op.
+      await tapVisible(
+        tester,
+        find.descendant(of: card, matching: find.byIcon(Icons.remove)),
+      );
+      expect(
+        state.characterOf(id).romanse.single.uczucieObiektu,
+        UczucieObiektu.obojetny,
+      );
+
+      await tapVisible(
+        tester,
+        find.descendant(of: card, matching: find.byIcon(Icons.delete_outline)),
+      );
+      expect(state.characterOf(id).romanse, isEmpty);
+    });
+  });
+}

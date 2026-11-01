@@ -33,51 +33,11 @@ historia zmian z cofaniem i przywracaniem, wszystko lokalnie.
 - **Notatki** — dowolny tekst.
 - **Wydruk PDF** — jedna strona A4, czysta czerń na bieli (zob. niżej).
 
-## Zasady startera zaszyte w mechanice
+## Zasady startera i przykład mapowania notatki
 
-| Zasada | Implementacja |
-| --- | --- |
-| Punkty Pasji: maks. 6 | `Character.maxPP`, wartość przycinana |
-| Wiarygodność: 1–12 | `Character.maxWiarygodnosc`, wartość przycinana |
-| Test Wiarygodności | rzut `koszt` × k6; każde **1–2** to −1 Wiarygodności |
-| Usługa „stała” | zajmuje punkty na stałe, **bez** testu (brak przycisku) |
-| Ekwipunek | dokładnie 4 sloty na przedmioty istotne |
-| Broń zajmuje slot | kość obrażeń jest atrybutem slotu, nie osobną listą (s. 19) |
-| Tabela broni | 1k3 pięść … 1k20 broń oblężnicza (s. 24) |
-| Broń palna | wynik 1–3 zależnie od stanu broni = brak obrażeń (przypis do tabeli) |
-| Tabela pochodzenia | 36 pozycji indeksowanych WG × OCHR, ze startowymi PP (s. 13–15) |
-| Tabela postaw | 12 pozycji na k12 (s. 16) |
-| Rzut uczucia | k10 / k8 / k6 / k4 zależnie od stopnia uczucia |
-| Wynik 1–2 | uczucie **pogłębia się** o jeden stopień |
-| Maksymalny wynik | **Jasność Umysłu** — wybór gracza |
-| Jasność: osłabienie | −1 stopień uczucia, **+1 PP** |
-| Jasność ze Zainteresowania | **kończy romans** (jedyne legalne zakończenie), +1 PP |
-| Obsesja, wynik 1 | **Tabela Frenezji** (rozstrzyga Wieszcz) |
-| Obsesja, wynik 2 | brak efektu — głębiej już nie można |
-| Wzajemność | Uczucie Obiektu na tym samym stopniu co Uczucie BG |
-
-Przycisk usuwania romansu istnieje jako furtka księgowa (pomyłka przy
-wpisywaniu). Zgodnie z zasadami jedynym „prawdziwym” zakończeniem romansu
-jest osłabienie z poziomu Zainteresowania.
-
-## Przykład: mapowanie Twojej notatki na pola
-
-> Bogumił Mercedes — Ciało 6, Rozum 5, Wola 5, Fama 0, PP 3/6, OCHR 2/2,
-> Wiarygodność 4/12, „Tydzień Koń BENZ”, Lekarz, Dandys, ekwipunek: różne
-> leki uspokajające, nóż carskiego k6
-
-| Fragment notatki | Pole w aplikacji |
-| --- | --- |
-| Bogumił Mercedes | Imię |
-| Ciało 6 / Rozum 5 / Wola 5 / Fama 0 | Współczynniki |
-| PP 3/6 | Punkty Pasji |
-| OCHR 2/2 | OCHR + OCHR maks. |
-| Wiarygodność 4/12 | Wiarygodność |
-| „Tydzień Koń BENZ” | Usługa: nazwa `Koń BENZ`, koszt `1`, okres `tydzień` |
-| Lekarz | Pochodzenie (pozycja z tabeli: WG 6 / OCHR 2) |
-| Dandys | Postawa (k12 = 10) |
-| nóż carskiego k6 | Ekwipunek, slot 1 — nazwa `Nóż carskiego`, kość `1k6` |
-| różne leki uspokajające | Ekwipunek → Poza slotami |
+Tabela zasad zaszytych w mechanice (limity, testy, rzuty uczuć, Jasność
+Umysłu) oraz przykład przeniesienia notatki na pola karty: zob.
+[DOCS-mechanika.md](DOCS-mechanika.md).
 
 ## Historia zmian
 
@@ -145,7 +105,7 @@ Pilnuje tego `dart run tool/check_l10n.dart`, który przerywa build, gdy:
    niepusty literał podany do `Text(`, `pw.Text(`, `tooltip:`, `labelText:`
    itd.;
 4. oba języki mają identyczną treść klucza spoza listy wyjątków;
-5. `test/l10n_test.dart` renderuje inną liczbę komunikatów niż deklaruje
+5. `test/l10n_messages.dart` renderuje inną liczbę komunikatów niż deklaruje
    `app_pl.arb` — czyli nie da się dodać komunikatu bez pokrycia go testem.
 
 Reguła 3 jest tą, która faktycznie łapie pierwotny błąd: `occupiedPoints`
@@ -254,18 +214,19 @@ lib/
   main.dart                 punkt wejścia
   app.dart                  MaterialApp, motyw, lokalizacje
   models/
-    character.dart          Character, EkwipunekSlot, Usluga, Romans, enumy
+    character.dart          Character (+ character_enums/_items: enumy, sloty, Usluga, Romans)
     history.dart            Wersja, CharacterRecord, ChangeType
     rulebook.dart           tabele startera: 36 Pochodzeń, 12 Postaw
     format.dart             formatCzas
   state/
-    app_state.dart          cała logika + zapis + historia
+    app_state.dart          zapis + historia; app_state_edits/_romance: mutacje
+    app_state_results.dart  wyniki rzutów
   pdf/
-    character_pdf.dart      jednostronicowa karta A4 (czerń na bieli)
+    character_pdf.dart      jednostronicowa karta A4 (+ _blocks, _tables)
   ui/
     character_list_screen.dart
-    character_screen.dart   karta na jednym ekranie
-    dialogs.dart            arkusze Usług i Romansów, wybieraki, slot broni
+    character_screen.dart   karta na jednym ekranie (+ _fields, _actions)
+    dialogs.dart            wybieraki, slot broni; dialogs_uslugi/_romanse: arkusze
     labels.dart             enum → zlokalizowana etykieta (w tym tabele)
     describe_change.dart    wpis historii → tekst
     print_sheet.dart        PdfPrinter (wstrzykiwany) + oddanie do druku

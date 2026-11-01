@@ -13,6 +13,9 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
+import 'l10n_hardcoded.dart';
+import 'l10n_violation.dart';
+
 /// Keys whose two translations are legitimately identical.
 ///
 /// Rulebook proper nouns dominate: several Pochodzenia are Latin or French
@@ -34,49 +37,6 @@ const Set<String> kSameInBothLocales = <String>{
   'pochNazwaStudent',
   'postawaNazwaMedium',
 };
-
-/// Argument names that put a string on screen.
-const List<String> kUiArguments = <String>[
-  'tooltip',
-  'labelText',
-  'hintText',
-  'helperText',
-  'semanticLabel',
-];
-
-/// Constructors that put their positional string on screen. `pw.Text` is
-/// the PDF renderer's — without it a hardcoded English label in the print
-/// layout would slip past rule 2's diacritic test.
-const List<String> kUiConstructors = <String>['Text(', 'pw.Text('];
-
-final RegExp _polishLetter = RegExp('[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]');
-final RegExp _stringLiteral = RegExp(r"'((?:[^'\\\n]|\\.)*)'");
-
-/// One rule violation, reported with the file and line that caused it.
-class Violation {
-  /// Creates a violation of [rule] at [file]:[line].
-  const Violation({
-    required this.rule,
-    required this.file,
-    required this.line,
-    required this.detail,
-  });
-
-  /// Which of the four rules failed.
-  final String rule;
-
-  /// Offending file, or the ARB pair for key-level rules.
-  final String file;
-
-  /// 1-based line number, or 0 when the rule is not line-scoped.
-  final int line;
-
-  /// What exactly was wrong.
-  final String detail;
-
-  @override
-  String toString() => '$file${line > 0 ? ':$line' : ''}  [$rule]\n    $detail';
-}
 
 /// Reads an ARB file, returning only its messages — `@@locale` and the
 /// `@key` placeholder metadata are dropped. Metadata legitimately lives in
@@ -156,88 +116,14 @@ List<Violation> checkActuallyTranslated(
       ),
 ];
 
-/// Strips comments so Polish prose in documentation never trips rule 2.
-///
-/// Deliberately simple: this is a lint, not a parser. It handles `//`,
-/// `///` and block comments, and leaves string contents alone.
-String stripComments(String line, {required bool inBlock}) {
-  if (inBlock) return '';
-  final slashes = line.indexOf('//');
-  if (slashes < 0) return line;
-  // Only a `//` outside a string literal starts a comment.
-  var quote = false;
-  for (var i = 0; i < line.length - 1; i++) {
-    final ch = line[i];
-    if (ch == r'\') {
-      i++;
-      continue;
-    }
-    if (ch == "'" || ch == '"') quote = !quote;
-    if (!quote && ch == '/' && line[i + 1] == '/') return line.substring(0, i);
-  }
-  return line;
-}
-
-/// Rule 2: no user-visible string literal outside the ARB files.
-List<Violation> checkNoHardcodedStrings(Directory lib) {
-  final out = <Violation>[];
-  final files =
-      lib
-          .listSync(recursive: true)
-          .whereType<File>()
-          .where((f) => f.path.endsWith('.dart'))
-          .where((f) => !f.path.contains('/l10n/generated/'))
-          .toList()
-        ..sort((a, b) => a.path.compareTo(b.path));
-  for (final f in files) {
-    var inBlock = false;
-    final lines = f.readAsLinesSync();
-    for (var i = 0; i < lines.length; i++) {
-      final raw = lines[i];
-      if (raw.trimLeft().startsWith('/*')) inBlock = true;
-      final code = stripComments(raw, inBlock: inBlock);
-      if (raw.contains('*/')) inBlock = false;
-      for (final m in _stringLiteral.allMatches(code)) {
-        final value = m.group(1)!;
-        if (value.isEmpty) continue;
-        final before = code.substring(0, m.start);
-        final isUiArg = kUiArguments.any(
-          (a) => before.trimRight().endsWith('$a:'),
-        );
-        final isUiCtor = kUiConstructors.any(before.trimRight().endsWith);
-        if (_polishLetter.hasMatch(value)) {
-          out.add(
-            Violation(
-              rule: 'hardcoded-string',
-              file: f.path,
-              line: i + 1,
-              detail: 'Polish text "$value" belongs in lib/l10n/*.arb',
-            ),
-          );
-        } else if (isUiArg || isUiCtor) {
-          out.add(
-            Violation(
-              rule: 'hardcoded-string',
-              file: f.path,
-              line: i + 1,
-              detail: 'on-screen text "$value" belongs in lib/l10n/*.arb',
-            ),
-          );
-        }
-      }
-    }
-  }
-  return out;
-}
-
 /// Rule 4: the coverage test renders every message.
 ///
-/// `test/l10n_test.dart` calls each getter by hand — the only way to reach
+/// `test/l10n_messages.dart` calls each getter by hand — the only way to reach
 /// 100% coverage of the generated locale classes. Comparing its entry count
 /// with the ARB key count makes it impossible to add a message without
 /// covering it in both locales.
 List<Violation> checkEveryMessageIsTested(Map<String, String> pl) {
-  const path = 'test/l10n_test.dart';
+  const path = 'test/l10n_messages.dart';
   final source = File(path).readAsStringSync();
   final start = source.indexOf('<String>[');
   final end = source.indexOf('];', start);
@@ -251,7 +137,7 @@ List<Violation> checkEveryMessageIsTested(Map<String, String> pl) {
       file: path,
       line: 0,
       detail:
-          '_allMessages renders $tested messages but app_pl.arb declares '
+          'allMessages renders $tested messages but app_pl.arb declares '
           '$expected — every message must be exercised in both locales',
     ),
   ];
