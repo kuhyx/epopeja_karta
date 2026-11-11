@@ -18,18 +18,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get addCharacter => 'Dodaj postać';
 
   @override
-  String get characterName => 'Imię postaci';
-
-  @override
   String get unnamed => 'Bez imienia';
 
   @override
   String get deleteCharacterTitle => 'Usunąć postać?';
-
-  @override
-  String deleteCharacterBody(Object name) {
-    return '$name zostanie trwale usunięta wraz z historią.';
-  }
 
   @override
   String get cancel => 'Anuluj';
@@ -42,9 +34,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get ok => 'OK';
-
-  @override
-  String get close => 'Zamknij';
 
   @override
   String get undoTooltip => 'Cofnij';
@@ -66,12 +55,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get printFailed => 'Nie udało się otworzyć wydruku.';
-
-  @override
-  String get sekcjaWspolczynniki => 'Współczynniki';
-
-  @override
-  String get sekcjaZasoby => 'Zasoby';
 
   @override
   String get sekcjaStany => 'Stany';
@@ -196,26 +179,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get pustySlot => '— puste —';
 
   @override
-  String slotTytul(Object n) {
-    return 'Ekwipunek $n';
-  }
-
-  @override
-  String uslugiPodsumowanie(Object ile, Object zajete, Object skrot) {
-    return '$ile · zajęte $zajete $skrot';
-  }
-
-  @override
-  String romansePodsumowanie(Object ile, Object pierwszy) {
-    return '$ile · $pierwszy';
-  }
-
-  @override
-  String uslugaOpis(Object koszt, Object skrot, Object okres) {
-    return '$koszt $skrot · $okres';
-  }
-
-  @override
   String get addUsluga => 'Dodaj usługę';
 
   @override
@@ -237,11 +200,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get rollFeeling => 'Rzut kością uczucia';
 
   @override
-  String feelingRoll(Object kosc, Object wynik) {
-    return 'Rzut $kosc: $wynik';
-  }
-
-  @override
   String get efektBrak => 'Bez efektu';
 
   @override
@@ -255,22 +213,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Wynik 1 przy Obsesji — Tabela Frenezji (Wieszcz)!';
 
   @override
-  String get jasnoscBody =>
-      'Zachowaj uczucie albo osłab je o jeden poziom (+1 PP). Osłabienie z poziomu Zainteresowania kończy romans.';
-
-  @override
   String get jasnoscKeep => 'Zachowaj';
 
   @override
   String get jasnoscWeaken => 'Osłab (+1 PP)';
-
-  @override
-  String testWGResult(Object rzuty, Object straty) {
-    return 'Rzuty: $rzuty. Utracona Wiarygodność: $straty.';
-  }
-
-  @override
-  String get bron => 'Broń';
 
   @override
   String get koscObrazen => 'Kość obrażeń';
@@ -285,128 +231,16 @@ class AppLocalizationsPl extends AppLocalizations {
   String get rzutObrazen => 'Rzut na obrażenia';
 
   @override
-  String obrazenia(Object kosc, Object wynik) {
-    return 'Obrażenia $kosc: $wynik';
-  }
-
-  @override
-  String get bronPalnaUwaga =>
-      'Broń palna: zależnie od stanu wynik 1 (dobrze utrzymana) do 3 (zaniedbana, brudna) nie zadaje obrażeń w ogóle.';
-
-  @override
-  String get wybierzZTabeli => 'Wybierz z tabeli';
-
-  @override
   String get wlasne => 'Własne…';
 
   @override
   String get wlasneWpisz => 'Wpisz własne';
 
   @override
-  String wgOchr(Object wg, Object ochr) {
-    return 'WG $wg · OCHR $ochr';
-  }
-
-  @override
-  String startowePP(Object x) {
-    return 'startowe PP: $x';
-  }
-
-  @override
-  String kostka(Object x) {
-    return 'k12: $x';
-  }
-
-  @override
   String get pasujeDoPostaci => 'pasuje do tej postaci';
 
   @override
   String get histCreated => 'Utworzono postać';
-
-  @override
-  String histNumber(Object pole, Object stare, Object nowe) {
-    return '$pole: $stare → $nowe';
-  }
-
-  @override
-  String histText(Object pole) {
-    return 'Zmieniono: $pole';
-  }
-
-  @override
-  String histSlot(Object slot, Object nowe) {
-    return 'Ekwipunek $slot: $nowe';
-  }
-
-  @override
-  String histBron(Object slot, Object nazwa, Object kosc) {
-    return 'Broń w slocie $slot ($nazwa): $kosc';
-  }
-
-  @override
-  String histRzutObrazen(Object nazwa, Object kosc, Object wynik) {
-    return 'Rzut na obrażenia ($nazwa): $kosc = $wynik';
-  }
-
-  @override
-  String histWybor(Object pole, Object wartosc) {
-    return '$pole: $wartosc';
-  }
-
-  @override
-  String histStanOn(Object stan) {
-    return 'Stan nałożony: $stan';
-  }
-
-  @override
-  String histStanOff(Object stan) {
-    return 'Stan zdjęty: $stan';
-  }
-
-  @override
-  String histUslugaAdded(Object nazwa, Object koszt) {
-    return 'Usługa dodana: $nazwa ($koszt)';
-  }
-
-  @override
-  String histUslugaRemoved(Object nazwa) {
-    return 'Usługa usunięta: $nazwa';
-  }
-
-  @override
-  String histTestWG(Object nazwa, Object rzuty, Object straty) {
-    return 'Test Wiarygodności ($nazwa): [$rzuty], straty: $straty';
-  }
-
-  @override
-  String histRomansAdded(Object obiekt) {
-    return 'Romans: $obiekt';
-  }
-
-  @override
-  String histRomansRemoved(Object obiekt) {
-    return 'Romans usunięty: $obiekt';
-  }
-
-  @override
-  String histUczucieObiektu(Object obiekt, Object nowe) {
-    return 'Uczucie Obiektu ($obiekt): $nowe';
-  }
-
-  @override
-  String histRzutUczucia(
-    Object obiekt,
-    Object kosc,
-    Object wynik,
-    Object efekt,
-  ) {
-    return 'Rzut uczucia ($obiekt): $kosc = $wynik, $efekt';
-  }
-
-  @override
-  String histJasnosc(Object obiekt, Object wybor) {
-    return 'Jasność Umysłu ($obiekt): $wybor';
-  }
 
   @override
   String get wyborZachowanie => 'uczucie zachowane';
@@ -416,11 +250,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get wyborZakonczenie => 'romans zakończony (+1 PP)';
-
-  @override
-  String histRestored(Object czas) {
-    return 'Przywrócono wersję z $czas';
-  }
 
   @override
   String get histNieznana => 'Zmiana zapisana przez nowszą wersję aplikacji';

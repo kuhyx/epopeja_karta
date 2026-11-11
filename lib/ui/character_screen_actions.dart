@@ -2,50 +2,68 @@ part of 'character_screen.dart';
 
 /// Summary rows, state chips and the dialogs/sheets they open.
 extension _CharacterActions on CharacterScreen {
-  Widget _podsumowania(
-    BuildContext context,
-    AppLocalizations l,
-    Character c,
-  ) => Column(
-    children: <Widget>[
-      SummaryRow(
-        label: l.sekcjaUslugi,
-        value: l.uslugiPodsumowanie(
-          '${c.uslugi.length}',
-          '${c.zajetaWiarygodnosc}',
-          l.skrotWiarygodnosc,
-        ),
-        onTap: () =>
-            unawaited(_showSheet(context, UslugiSheet(state: state, id: id))),
-      ),
-      SummaryRow(
-        label: l.sekcjaRomanse,
-        value: c.romanse.isEmpty
-            ? l.brak
-            : l.romansePodsumowanie(
-                '${c.romanse.length}',
-                '${c.romanse.first.obiekt} '
-                    '(${koscLabel(l, c.romanse.first.uczucieBG.kosc)})',
+  Widget _podsumowania(BuildContext context, AppLocalizations l, Character c) {
+    final style = Theme.of(context).textTheme.bodyMedium;
+    final pierwszy = c.romanse.isEmpty ? null : c.romanse.first;
+    return Column(
+      children: <Widget>[
+        SummaryRow(
+          icon: kUslugiGlyph,
+          label: l.sekcjaUslugi,
+          onTap: () =>
+              unawaited(_showSheet(context, UslugiSheet(state: state, id: id))),
+          child: Row(
+            children: <Widget>[
+              Text('${c.uslugi.length}  '),
+              GlyphValue(
+                icon: intFieldGlyph(IntField.wiarygodnosc),
+                semanticLabel: l.skrotWiarygodnosc,
+                value: '${c.zajetaWiarygodnosc}',
+                style: style,
               ),
-        onTap: () =>
-            unawaited(_showSheet(context, RomanseSheet(state: state, id: id))),
-      ),
-      SummaryRow(
-        label: l.sekcjaNotatki,
-        value: c.notatki.isEmpty ? l.brak : c.notatki,
-        onTap: () => unawaited(
-          _editText(
-            context,
-            l,
-            StringField.notatki,
-            l.sekcjaNotatki,
-            c.notatki,
-            multiline: true,
+            ],
           ),
         ),
-      ),
-    ],
-  );
+        SummaryRow(
+          icon: kRomanseGlyph,
+          label: l.sekcjaRomanse,
+          onTap: () => unawaited(
+            _showSheet(context, RomanseSheet(state: state, id: id)),
+          ),
+          child: pierwszy == null
+              ? const Text(kPusto)
+              : Row(
+                  children: <Widget>[
+                    Text('${c.romanse.length}  '),
+                    Flexible(
+                      child: ContentText(
+                        pierwszy.obiekt,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Text('  ${koscLabel(l, pierwszy.uczucieBG.kosc)}'),
+                  ],
+                ),
+        ),
+        SummaryRow(
+          icon: stringFieldGlyph(StringField.notatki),
+          label: l.sekcjaNotatki,
+          onTap: () => unawaited(
+            _editText(
+              context,
+              l,
+              StringField.notatki,
+              l.sekcjaNotatki,
+              c.notatki,
+              multiline: true,
+            ),
+          ),
+          child: ContentText(c.notatki.isEmpty ? kPusto : c.notatki),
+        ),
+      ],
+    );
+  }
 
   Widget _stany(BuildContext context, AppLocalizations l, Character c) =>
       Padding(
@@ -57,14 +75,17 @@ extension _CharacterActions on CharacterScreen {
                 child: Padding(
                   padding: const EdgeInsets.only(right: 4),
                   child: FilterChip(
-                    visualDensity: VisualDensity.compact,
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    labelPadding: const EdgeInsets.symmetric(horizontal: 2),
-                    label: Text(
-                      stanLabel(l, s),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelSmall,
+                    label: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        Icon(
+                          stanGlyph(s),
+                          size: 18,
+                          semanticLabel: stanLabel(l, s),
+                        ),
+                        Icon(intFieldGlyph(_hamuje(s)), size: 14),
+                      ],
                     ),
                     selected: c.stany.contains(s),
                     onSelected: (_) => unawaited(state.toggleStan(id, s)),
@@ -92,10 +113,10 @@ extension _CharacterActions on CharacterScreen {
   }) async {
     final result = await showTextEditDialog(
       context,
-      title: label,
+      l,
+      icon: stringFieldGlyph(pole),
+      label: label,
       initial: value,
-      cancelLabel: l.cancel,
-      saveLabel: l.save,
       multiline: multiline,
     );
     if (result == null) return;
@@ -148,11 +169,16 @@ extension _CharacterActions on CharacterScreen {
     await showInfoDialog(
       context,
       l,
-      title: l.rzutObrazen,
-      body: [
-        l.obrazenia(koscLabel(l, result.kosc.scianki), '${result.wynik}'),
-        if (result.palna) l.bronPalnaUwaga,
-      ].join('\n\n'),
+      icon: kRollGlyph,
+      label: l.rzutObrazen,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(koscLabel(l, result.kosc.scianki)),
+          bigNumber(context, '${result.wynik}'),
+          if (result.palna) Icon(kPalnaGlyph, semanticLabel: l.bronPalna),
+        ],
+      ),
     );
   }
 
@@ -163,49 +189,35 @@ extension _CharacterActions on CharacterScreen {
   ) async {
     final ok = await printSheet(l, c, printer: printer);
     if (ok || !context.mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(l.printFailed)));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Icon(
+          Icons.print_disabled_outlined,
+          semanticLabel: l.printFailed,
+          color: Theme.of(context).colorScheme.error,
+        ),
+      ),
+    );
   }
 
   Future<void> _showHistory(
     BuildContext context,
     AppLocalizations l,
     CharacterRecord r,
-  ) {
-    final entries = r.wersje.reversed.toList();
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) => SectionSheet(
-        title: l.historyTitle,
-        child: ListView.builder(
-          itemCount: entries.length,
-          itemBuilder: (context, i) {
-            final w = entries[i];
-            final j = r.wersje.length - 1 - i;
-            final isCurrent = j == r.kursor;
-            return ListTile(
-              leading: Icon(
-                isCurrent
-                    ? Icons.radio_button_checked
-                    : Icons.radio_button_unchecked,
-              ),
-              title: Text(describeChange(l, w)),
-              subtitle: Text(formatCzas(w.czas)),
-              trailing: isCurrent
-                  ? null
-                  : TextButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        unawaited(state.restore(id, j));
-                      },
-                      child: Text(l.restore),
-                    ),
-            );
-          },
-        ),
-      ),
-    );
-  }
+  ) => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (context) => HistorySheet(
+      l: l,
+      record: r,
+      onRestore: (j) => unawaited(state.restore(id, j)),
+    ),
+  );
 }
+
+/// The Współczynnik a Stan hinders, shown beside its glyph.
+IntField _hamuje(Stan s) => switch (s) {
+  Stan.zmeczenie => IntField.cialo,
+  Stan.rozkojarzenie => IntField.rozum,
+  Stan.poruszenie => IntField.wola,
+};

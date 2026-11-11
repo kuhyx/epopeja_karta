@@ -2,9 +2,11 @@ import 'dart:typed_data';
 
 import 'package:epopeja_karta/app.dart';
 import 'package:epopeja_karta/l10n/generated/app_localizations.dart';
+import 'package:epopeja_karta/l10n/generated/app_localizations_en.dart';
 import 'package:epopeja_karta/ui/character_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'label_finders.dart';
 import 'widget_helpers.dart';
 
 void main() {
@@ -19,29 +21,27 @@ void main() {
         isNull,
       );
 
-      await tester.tap(statCellPlus('Ciało'));
+      await tester.tap(statCellPlus(pl.poleCialo));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Cofnij'));
-      await tester.pumpAndSettle();
+      await tapLabel(tester, pl.undoTooltip);
       expect(state.characterOf(id).cialo, 10);
-      await tester.tap(find.byTooltip('Ponów'));
-      await tester.pumpAndSettle();
+      await tapLabel(tester, pl.redoTooltip);
       expect(state.characterOf(id).cialo, 11);
     });
 
-    testWidgets('history sheet lists entries; Przywróć restores', (
+    testWidgets('history sheet lists entries; restore restores', (
       tester,
     ) async {
       final state = await pumpCharacterScreen(tester);
       final id = state.records.single.id;
-      await tester.tap(statCellPlus('Ciało'));
+      await tester.tap(statCellPlus(pl.poleCialo));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Historia'));
-      await tester.pumpAndSettle();
-      expect(find.text('Historia zmian'), findsOneWidget);
-      expect(find.text('Utworzono postać'), findsOneWidget);
-      await tapVisible(tester, find.text('Przywróć').last);
+      await tapLabel(tester, pl.historyTooltip);
+      expect(byIconLabel(pl.historyTitle), findsOneWidget);
+      expect(find.byIcon(Icons.person_add_alt), findsOneWidget);
+      expect(find.text('10 → 11'), findsOneWidget);
+      await tapVisible(tester, byIconLabel(pl.restore).last);
       expect(state.characterOf(id).cialo, 10);
     });
   });
@@ -68,8 +68,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Drukuj kartę'));
-      await tester.pumpAndSettle();
+      await tapLabel(tester, pl.printTooltip);
       expect(wydruk, isNotNull);
       expect(String.fromCharCodes(wydruk!.take(5)), '%PDF-');
     });
@@ -93,9 +92,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Drukuj kartę'));
-      await tester.pumpAndSettle();
-      expect(find.text('Nie udało się otworzyć wydruku.'), findsOneWidget);
+      await tapLabel(tester, pl.printTooltip);
+      expect(byIconLabel(pl.printFailed), findsOneWidget);
     });
   });
 
@@ -112,11 +110,9 @@ void main() {
     await tester.pumpWidget(EpopejaApp(state: state));
     await tester.pumpAndSettle();
     expect(EpopejaApp.domyslnyJezyk, const Locale('pl'));
-    expect(find.text('Epopeja — Karta Postaci'), findsOneWidget);
     await tester.tap(find.text('Bogumił'));
     await tester.pumpAndSettle();
-    expect(find.text('Współczynniki'), findsOneWidget);
-    expect(find.text('Attributes'), findsNothing);
+    expect(byIconLabel(pl.poleCialo), findsOneWidget);
   });
 
   testWidgets('renders in English when locale is en', (tester) async {
@@ -127,11 +123,9 @@ void main() {
       EpopejaApp(state: state, locale: const Locale('en')),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Epopeja — Character Sheet'), findsOneWidget);
     await tester.tap(find.text('Bogumił'));
     await tester.pumpAndSettle();
-    expect(find.text('Attributes'), findsOneWidget);
-    expect(find.text('Credibility'), findsOneWidget);
-    expect(find.text('States'), findsOneWidget);
+    expect(byIconLabel(AppLocalizationsEn().poleCialo), findsOneWidget);
+    expect(byIconLabel(pl.poleCialo), findsNothing);
   });
 }

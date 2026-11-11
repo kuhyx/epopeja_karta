@@ -3,20 +3,12 @@
   "appTitle": "Epopeja — Karta Postaci",
   "charactersEmpty": "Brak postaci. Dodaj pierwszą.",
   "addCharacter": "Dodaj postać",
-  "characterName": "Imię postaci",
   "unnamed": "Bez imienia",
   "deleteCharacterTitle": "Usunąć postać?",
-  "deleteCharacterBody": "{name} zostanie trwale usunięta wraz z historią.",
-  "@deleteCharacterBody": {
-    "placeholders": {
-      "name": {}
-    }
-  },
   "cancel": "Anuluj",
   "save": "Zapisz",
   "delete": "Usuń",
   "ok": "OK",
-  "close": "Zamknij",
   "undoTooltip": "Cofnij",
   "redoTooltip": "Ponów",
   "historyTooltip": "Historia",
@@ -24,8 +16,6 @@
   "restore": "Przywróć",
   "printTooltip": "Drukuj kartę",
   "printFailed": "Nie udało się otworzyć wydruku.",
-  "sekcjaWspolczynniki": "Współczynniki",
-  "sekcjaZasoby": "Zasoby",
   "sekcjaStany": "Stany",
   "sekcjaEkwipunek": "Ekwipunek",
   "sekcjaUslugi": "Usługi",
@@ -71,35 +61,6 @@
   },
   "brak": "brak",
   "pustySlot": "— puste —",
-  "slotTytul": "Ekwipunek {n}",
-  "@slotTytul": {
-    "placeholders": {
-      "n": {}
-    }
-  },
-  "uslugiPodsumowanie": "{ile} · zajęte {zajete} {skrot}",
-  "@uslugiPodsumowanie": {
-    "placeholders": {
-      "ile": {},
-      "zajete": {},
-      "skrot": {}
-    }
-  },
-  "romansePodsumowanie": "{ile} · {pierwszy}",
-  "@romansePodsumowanie": {
-    "placeholders": {
-      "ile": {},
-      "pierwszy": {}
-    }
-  },
-  "uslugaOpis": "{koszt} {skrot} · {okres}",
-  "@uslugaOpis": {
-    "placeholders": {
-      "koszt": {},
-      "skrot": {},
-      "okres": {}
-    }
-  },
   "addUsluga": "Dodaj usługę",
   "uslugaNazwa": "Nazwa",
   "uslugaKoszt": "Koszt",
@@ -107,185 +68,23 @@
   "addRomans": "Dodaj romans",
   "romansObiekt": "Obiekt Uczuć",
   "rollFeeling": "Rzut kością uczucia",
-  "feelingRoll": "Rzut {kosc}: {wynik}",
-  "@feelingRoll": {
-    "placeholders": {
-      "kosc": {},
-      "wynik": {}
-    }
-  },
   "efektBrak": "Bez efektu",
   "efektPoglebienie": "Uczucie pogłębia się o jeden stopień",
   "efektJasnosc": "Jasność Umysłu!",
   "efektFrenezja": "Wynik 1 przy Obsesji — Tabela Frenezji (Wieszcz)!",
-  "jasnoscBody": "Zachowaj uczucie albo osłab je o jeden poziom (+1 PP). Osłabienie z poziomu Zainteresowania kończy romans.",
   "jasnoscKeep": "Zachowaj",
   "jasnoscWeaken": "Osłab (+1 PP)",
-  "testWGResult": "Rzuty: {rzuty}. Utracona Wiarygodność: {straty}.",
-  "@testWGResult": {
-    "placeholders": {
-      "rzuty": {},
-      "straty": {}
-    }
-  },
-  "bron": "Broń",
   "koscObrazen": "Kość obrażeń",
   "nieBron": "Nie broń",
   "bronPalna": "Broń palna",
   "rzutObrazen": "Rzut na obrażenia",
-  "obrazenia": "Obrażenia {kosc}: {wynik}",
-  "@obrazenia": {
-    "placeholders": {
-      "kosc": {},
-      "wynik": {}
-    }
-  },
-  "bronPalnaUwaga": "Broń palna: zależnie od stanu wynik 1 (dobrze utrzymana) do 3 (zaniedbana, brudna) nie zadaje obrażeń w ogóle.",
-  "wybierzZTabeli": "Wybierz z tabeli",
   "wlasne": "Własne…",
   "wlasneWpisz": "Wpisz własne",
-  "wgOchr": "WG {wg} · OCHR {ochr}",
-  "@wgOchr": {
-    "placeholders": {
-      "wg": {},
-      "ochr": {}
-    }
-  },
-  "startowePP": "startowe PP: {x}",
-  "@startowePP": {
-    "placeholders": {
-      "x": {}
-    }
-  },
-  "kostka": "k12: {x}",
-  "@kostka": {
-    "placeholders": {
-      "x": {}
-    }
-  },
   "pasujeDoPostaci": "pasuje do tej postaci",
   "histCreated": "Utworzono postać",
-  "histNumber": "{pole}: {stare} → {nowe}",
-  "@histNumber": {
-    "placeholders": {
-      "pole": {},
-      "stare": {},
-      "nowe": {}
-    }
-  },
-  "histText": "Zmieniono: {pole}",
-  "@histText": {
-    "placeholders": {
-      "pole": {}
-    }
-  },
-  "histSlot": "Ekwipunek {slot}: {nowe}",
-  "@histSlot": {
-    "placeholders": {
-      "slot": {},
-      "nowe": {}
-    }
-  },
-  "histBron": "Broń w slocie {slot} ({nazwa}): {kosc}",
-  "@histBron": {
-    "placeholders": {
-      "slot": {},
-      "nazwa": {},
-      "kosc": {}
-    }
-  },
-  "histRzutObrazen": "Rzut na obrażenia ({nazwa}): {kosc} = {wynik}",
-  "@histRzutObrazen": {
-    "placeholders": {
-      "nazwa": {},
-      "kosc": {},
-      "wynik": {}
-    }
-  },
-  "histWybor": "{pole}: {wartosc}",
-  "@histWybor": {
-    "placeholders": {
-      "pole": {},
-      "wartosc": {}
-    }
-  },
-  "histStanOn": "Stan nałożony: {stan}",
-  "@histStanOn": {
-    "placeholders": {
-      "stan": {}
-    }
-  },
-  "histStanOff": "Stan zdjęty: {stan}",
-  "@histStanOff": {
-    "placeholders": {
-      "stan": {}
-    }
-  },
-  "histUslugaAdded": "Usługa dodana: {nazwa} ({koszt})",
-  "@histUslugaAdded": {
-    "placeholders": {
-      "nazwa": {},
-      "koszt": {}
-    }
-  },
-  "histUslugaRemoved": "Usługa usunięta: {nazwa}",
-  "@histUslugaRemoved": {
-    "placeholders": {
-      "nazwa": {}
-    }
-  },
-  "histTestWG": "Test Wiarygodności ({nazwa}): [{rzuty}], straty: {straty}",
-  "@histTestWG": {
-    "placeholders": {
-      "nazwa": {},
-      "rzuty": {},
-      "straty": {}
-    }
-  },
-  "histRomansAdded": "Romans: {obiekt}",
-  "@histRomansAdded": {
-    "placeholders": {
-      "obiekt": {}
-    }
-  },
-  "histRomansRemoved": "Romans usunięty: {obiekt}",
-  "@histRomansRemoved": {
-    "placeholders": {
-      "obiekt": {}
-    }
-  },
-  "histUczucieObiektu": "Uczucie Obiektu ({obiekt}): {nowe}",
-  "@histUczucieObiektu": {
-    "placeholders": {
-      "obiekt": {},
-      "nowe": {}
-    }
-  },
-  "histRzutUczucia": "Rzut uczucia ({obiekt}): {kosc} = {wynik}, {efekt}",
-  "@histRzutUczucia": {
-    "placeholders": {
-      "obiekt": {},
-      "kosc": {},
-      "wynik": {},
-      "efekt": {}
-    }
-  },
-  "histJasnosc": "Jasność Umysłu ({obiekt}): {wybor}",
-  "@histJasnosc": {
-    "placeholders": {
-      "obiekt": {},
-      "wybor": {}
-    }
-  },
   "wyborZachowanie": "uczucie zachowane",
   "wyborOslabienie": "uczucie osłabione (+1 PP)",
   "wyborZakonczenie": "romans zakończony (+1 PP)",
-  "histRestored": "Przywrócono wersję z {czas}",
-  "@histRestored": {
-    "placeholders": {
-      "czas": {}
-    }
-  },
   "histNieznana": "Zmiana zapisana przez nowszą wersję aplikacji",
   "pochNazwaSuchotnik": "Suchotnik",
   "pochOpisSuchotnik": "leczenie choroby pochłonęło cały majątek rodziny, a większość życia spędził w łóżku z książkami dziwnych autorów — ludowe klechdy, historia, ezoteryka i filozofia — poznał je wszystkie",

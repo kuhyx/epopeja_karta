@@ -1,17 +1,27 @@
 import 'package:epopeja_karta/models/character.dart';
 import 'package:epopeja_karta/models/rulebook.dart';
 import 'package:epopeja_karta/state/app_state.dart';
+import 'package:epopeja_karta/ui/glyphs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'label_finders.dart';
 import 'support.dart';
 import 'widget_helpers.dart';
+
+/// A [GlyphValue] spoken as [label] showing [value].
+Finder glyphValue(String label, String value) => find.byWidgetPredicate(
+  (w) => w is GlyphValue && w.semanticLabel == label && w.value == value,
+);
+
+/// [finder] restricted to the open dialog.
+Finder inDialog(Finder finder) =>
+    find.descendant(of: find.byType(AlertDialog), matching: finder);
 
 void main() {
   group('character screen: Pochodzenie and Postawa', () {
     testWidgets('picking from the starter table stores the id', (tester) async {
       final state = await pumpCharacterScreen(tester);
-      await tester.tap(find.text('Pochodzenie'));
-      await tester.pumpAndSettle();
+      await tapLabel(tester, pl.pochodzenie);
       await tapVisible(tester, find.text('Lekarz'));
       expect(state.records.single.current.pochodzenieId, PochodzenieId.lekarz);
       expect(find.text('Lekarz'), findsOneWidget);
@@ -19,27 +29,28 @@ void main() {
 
     testWidgets('the table shows WG/OCHR and starting PP', (tester) async {
       await pumpCharacterScreen(tester);
-      await tester.tap(find.text('Pochodzenie'));
-      await tester.pumpAndSettle();
+      await tapLabel(tester, pl.pochodzenie);
       expect(
-        find.textContaining('startowe PP: 4'),
+        glyphValue(pl.polePP, '4'),
         findsOneWidget,
-        reason: 'Suchotnik grants 4 PP',
+        reason: 'only Suchotnik grants starting PP (4)',
       );
-      expect(find.textContaining('WG 1 · OCHR 1'), findsOneWidget);
+      expect(glyphValue(pl.poleWiarygodnosc, '1'), findsWidgets);
+      expect(glyphValue(pl.poleOchr, '1'), findsWidgets);
     });
 
-    testWidgets('Własne… stores free text and clears the id', (tester) async {
+    testWidgets('the custom entry stores free text and clears the id', (
+      tester,
+    ) async {
       final state = await pumpCharacterScreen(tester);
       final id = state.records.single.id;
       await state.setPochodzenie(id, PochodzenieId.lekarz, '');
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Pochodzenie'));
-      await tester.pumpAndSettle();
-      await tapVisible(tester, find.text('Własne…'));
+      await tapLabel(tester, pl.pochodzenie);
+      await tapVisible(tester, byIconLabel(pl.wlasne));
       await enterTextVisible(tester, find.byType(TextField), 'Bimbrownik');
-      await tapVisible(tester, find.text('Zapisz'));
+      await tapVisible(tester, byIconLabel(pl.save));
       expect(state.characterOf(id).pochodzenieId, isNull);
       expect(state.characterOf(id).pochodzenie, 'Bimbrownik');
       expect(find.text('Bimbrownik'), findsOneWidget);
@@ -49,25 +60,22 @@ void main() {
       tester,
     ) async {
       final state = await pumpCharacterScreen(tester);
-      await tester.tap(find.text('Postawa'));
-      await tester.pumpAndSettle();
-      await tapVisible(tester, find.text('Własne…'));
-      await tapVisible(tester, find.text('Anuluj'));
+      await tapLabel(tester, pl.postawa);
+      await tapVisible(tester, byIconLabel(pl.wlasne));
+      await tapVisible(tester, byIconLabel(pl.cancel));
       expect(state.records.single.current.postawa, isEmpty);
     });
 
     testWidgets('Postawa picker stores the k12 entry', (tester) async {
       final state = await pumpCharacterScreen(tester);
-      await tester.tap(find.text('Postawa'));
-      await tester.pumpAndSettle();
+      await tapLabel(tester, pl.postawa);
       await tapVisible(tester, find.text('Dandys'));
       expect(state.records.single.current.postawaId, PostawaId.dandys);
     });
 
     testWidgets('dismissing a picker changes nothing', (tester) async {
       final state = await pumpCharacterScreen(tester);
-      await tester.tap(find.text('Pochodzenie'));
-      await tester.pumpAndSettle();
+      await tapLabel(tester, pl.pochodzenie);
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
       expect(state.records.single.current.pochodzenieId, isNull);
@@ -81,51 +89,51 @@ void main() {
       final state = await pumpCharacterScreen(tester);
       final id = state.records.single.id;
 
-      await tester.tap(statCellPlus('Ciało'));
+      await tester.tap(statCellPlus(pl.poleCialo));
       await tester.pumpAndSettle();
       expect(state.characterOf(id).cialo, 11);
-      await tester.tap(statCellMinus('Ciało'));
+      await tester.tap(statCellMinus(pl.poleCialo));
       await tester.pumpAndSettle();
       expect(state.characterOf(id).cialo, 10);
 
       // Fama starts at 0 and cannot go below it.
-      await tester.tap(statCellMinus('Fama'));
+      await tester.tap(statCellMinus(pl.poleFama));
       await tester.pumpAndSettle();
       expect(state.characterOf(id).fama, 0);
 
-      await tester.tap(statCellPlus('OCHR maks.'));
+      await tester.tap(statCellPlus(pl.poleOchrMax));
       await tester.pumpAndSettle();
       expect(state.characterOf(id).ochrMax, 2);
-      await tester.tap(statCellPlus('OCHR'));
+      await tester.tap(statCellPlus(pl.poleOchr));
       await tester.pumpAndSettle();
       expect(state.characterOf(id).ochr, 2);
-      await tester.tap(statCellPlus('PP'));
+      await tester.tap(statCellPlus(pl.polePP));
       await tester.pumpAndSettle();
       expect(state.characterOf(id).pp, 1);
-      await tester.tap(statCellPlus('Wiarygodność'));
+      await tester.tap(statCellPlus(pl.poleWiarygodnosc));
       await tester.pumpAndSettle();
       expect(state.characterOf(id).wiarygodnosc, 2);
 
       // Every resource comes back down again; OCHR is additionally capped
       // by OCHR maks., so lowering the maximum drags the current value.
-      await tester.tap(statCellMinus('OCHR'));
+      await tester.tap(statCellMinus(pl.poleOchr));
       await tester.pumpAndSettle();
       expect(state.characterOf(id).ochr, 1);
-      await tester.tap(statCellMinus('PP'));
+      await tester.tap(statCellMinus(pl.polePP));
       await tester.pumpAndSettle();
       expect(state.characterOf(id).pp, 0);
-      await tester.tap(statCellMinus('Wiarygodność'));
+      await tester.tap(statCellMinus(pl.poleWiarygodnosc));
       await tester.pumpAndSettle();
       expect(state.characterOf(id).wiarygodnosc, 1);
-      await tester.tap(statCellMinus('OCHR maks.'));
+      await tester.tap(statCellMinus(pl.poleOchrMax));
       await tester.pumpAndSettle();
       expect(state.characterOf(id).ochrMax, 1);
       expect(state.characterOf(id).ochr, 1);
 
-      await tester.tap(find.widgetWithText(FilterChip, 'Zmęczenie (Ciało)'));
+      await tester.tap(byIconLabel(pl.stanZmeczenie));
       await tester.pumpAndSettle();
       expect(state.characterOf(id).stany, contains(Stan.zmeczenie));
-      await tester.tap(find.widgetWithText(FilterChip, 'Zmęczenie (Ciało)'));
+      await tester.tap(byIconLabel(pl.stanZmeczenie));
       await tester.pumpAndSettle();
       expect(state.characterOf(id).stany, isEmpty);
     });
@@ -146,20 +154,19 @@ void main() {
       expect(state.characterOf(id).ekwipunek[0].kosc, KoscBroni.k6);
       expect(find.text('k6'), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.casino_outlined));
-      await tester.pumpAndSettle();
-      expect(find.text('Obrażenia k6: 4'), findsOneWidget);
-      expect(find.text('Rzut na obrażenia'), findsOneWidget);
-      await tester.tap(find.text('OK'));
-      await tester.pumpAndSettle();
+      await tapLabel(tester, pl.rzutObrazen);
+      expect(inDialog(find.text('k6')), findsOneWidget);
+      expect(inDialog(find.text('4')), findsOneWidget);
+      expect(inDialog(byIconLabel(pl.rzutObrazen)), findsOneWidget);
+      await tapLabel(tester, pl.ok);
 
       await tapVisible(tester, find.byKey(const ValueKey<String>('slot-0')));
       await tapVisible(
         tester,
         find.byType(DropdownButtonFormField<KoscBroni?>),
       );
-      await tapVisible(tester, find.text('Nie broń').last);
-      await tapVisible(tester, find.text('Zapisz'));
+      await tapVisible(tester, byIconLabel(pl.nieBron).last);
+      await tapVisible(tester, byIconLabel(pl.save));
       expect(state.characterOf(id).ekwipunek[0].kosc, isNull);
     });
 
@@ -172,47 +179,45 @@ void main() {
         kosc: 'k10',
         palna: true,
       );
-      await tester.tap(find.byIcon(Icons.casino_outlined));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Broń palna:'), findsOneWidget);
-      await tester.tap(find.text('OK'));
-      await tester.pumpAndSettle();
+      await tapLabel(tester, pl.rzutObrazen);
+      expect(inDialog(byIconLabel(pl.bronPalna)), findsOneWidget);
+      await tapLabel(tester, pl.ok);
     });
 
     testWidgets('cancelling the slot dialog changes nothing', (tester) async {
       final state = await pumpCharacterScreen(tester);
       await tapVisible(tester, find.byKey(const ValueKey<String>('slot-0')));
       await enterTextVisible(tester, find.byType(TextField), 'Lina');
-      await tapVisible(tester, find.text('Anuluj'));
+      await tapVisible(tester, byIconLabel(pl.cancel));
       expect(state.records.single.current.ekwipunek[0].pusty, isTrue);
-      expect(find.text('— puste —'), findsNWidgets(4));
+      expect(find.text('—'), findsAtLeastNWidgets(4));
     });
 
     testWidgets('poza-slotami notes are editable', (tester) async {
       final state = await pumpCharacterScreen(tester);
-      await tester.tap(summaryRow('Poza slotami'));
+      await tester.tap(summaryRow(pl.pozaSlotami));
       await tester.pumpAndSettle();
       await enterTextVisible(tester, find.byType(TextField), 'leki');
-      await tapVisible(tester, find.text('Zapisz'));
+      await tapVisible(tester, byIconLabel(pl.save));
       expect(state.records.single.current.ekwipunekNotes, 'leki');
     });
 
     testWidgets('notatki are editable from the summary row', (tester) async {
       final state = await pumpCharacterScreen(tester);
-      await tester.tap(summaryRow('Notatki'));
+      await tester.tap(summaryRow(pl.sekcjaNotatki));
       await tester.pumpAndSettle();
       await enterTextVisible(tester, find.byType(TextField), 'boi się luster');
-      await tapVisible(tester, find.text('Zapisz'));
+      await tapVisible(tester, byIconLabel(pl.save));
       expect(state.records.single.current.notatki, 'boi się luster');
       expect(find.text('boi się luster'), findsOneWidget);
     });
 
     testWidgets('cancelling a text dialog changes nothing', (tester) async {
       final state = await pumpCharacterScreen(tester);
-      await tester.tap(summaryRow('Notatki'));
+      await tester.tap(summaryRow(pl.sekcjaNotatki));
       await tester.pumpAndSettle();
       await enterTextVisible(tester, find.byType(TextField), 'x');
-      await tapVisible(tester, find.text('Anuluj'));
+      await tapVisible(tester, byIconLabel(pl.cancel));
       expect(state.records.single.current.notatki, isEmpty);
     });
   });

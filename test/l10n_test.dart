@@ -8,30 +8,10 @@ import 'l10n_messages.dart';
 
 /// Placeholder values passed in [allMessages], every one of which must
 /// survive into some rendered message.
-const List<String> _placeholders = <String>[
-  '1',
-  '10',
-  '12:00',
-  '2',
-  '3',
-  '4',
-  '5',
-  '6',
-  '7',
-  'Bogumił',
-  'Ciało',
-  'Lekarz',
-  'Mercedes',
-  'WG',
-  'Zmęczenie',
-  'brak',
-  'k6',
-  'tydzień',
-  'zachowane',
-];
+const List<String> _placeholders = <String>['3'];
 
 /// Number of messages declared in `lib/l10n/app_pl.arb`.
-const int _messageCount = 213;
+const int _messageCount = 177;
 
 /// Asserts every placeholder value appears somewhere in [messages], which
 /// fails if a generated interpolation ever drops an argument.

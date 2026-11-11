@@ -8,6 +8,7 @@ import 'package:epopeja_karta/ui/widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'label_finders.dart';
 import 'support.dart';
 
 /// Creates an [AppState] in a scratch directory removed after the test.
@@ -87,8 +88,9 @@ Future<void> scrollTo(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+/// The [StatCell] whose glyph is spoken as [label].
 Finder statCell(String label) =>
-    find.ancestor(of: find.text(label), matching: find.byType(StatCell));
+    find.ancestor(of: byIconLabel(label), matching: find.byType(StatCell));
 
 Finder statCellPlus(String label) =>
     find.descendant(of: statCell(label), matching: find.byIcon(Icons.add));
@@ -96,7 +98,10 @@ Finder statCellPlus(String label) =>
 Finder statCellMinus(String label) =>
     find.descendant(of: statCell(label), matching: find.byIcon(Icons.remove));
 
-Finder summaryRow(String label) => find.widgetWithText(SummaryRow, label).first;
+/// The [SummaryRow] whose glyph is spoken as [label].
+Finder summaryRow(String label) => find
+    .ancestor(of: byIconLabel(label), matching: find.byType(SummaryRow))
+    .first;
 
 Future<void> openSection(WidgetTester tester, String label) async {
   await tester.tap(summaryRow(label));
@@ -106,18 +111,20 @@ Future<void> openSection(WidgetTester tester, String label) async {
 Finder romansCard(String obiekt) =>
     find.ancestor(of: find.text(obiekt), matching: find.byType(Card));
 
+/// Adds a romance from the open Romanse sheet; [kosc] (`k8`) picks the
+/// starting feeling by its die.
 Future<void> addRomansViaUi(
   WidgetTester tester,
   String obiekt, {
-  String? uczucieLabel,
+  String? kosc,
 }) async {
-  await tapVisible(tester, find.widgetWithText(ListTile, 'Dodaj romans'));
+  await tapVisible(tester, byIconLabel(pl.addRomans).first);
   await enterTextVisible(tester, find.byType(TextField), obiekt);
-  if (uczucieLabel != null) {
+  if (kosc != null) {
     await tapVisible(tester, find.byType(DropdownButtonFormField<Uczucie>));
-    await tapVisible(tester, find.text(uczucieLabel).last);
+    await tapVisible(tester, find.text(kosc).last);
   }
-  await tapVisible(tester, find.text('Zapisz'));
+  await tapVisible(tester, byIconLabel(pl.save));
 }
 
 /// Edits equipment [slot] (0-based), optionally attaching a weapon die.
@@ -137,5 +144,5 @@ Future<void> editSlotViaUi(
       await tapVisible(tester, find.byType(SwitchListTile));
     }
   }
-  await tapVisible(tester, find.text('Zapisz'));
+  await tapVisible(tester, byIconLabel(pl.save));
 }

@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:epopeja_karta/l10n/generated/app_localizations.dart';
 import 'package:epopeja_karta/models/character.dart';
 import 'package:epopeja_karta/state/app_state.dart';
-import 'package:epopeja_karta/ui/dialogs.dart';
+import 'package:epopeja_karta/ui/content_text.dart';
+import 'package:epopeja_karta/ui/glyphs.dart';
+import 'package:epopeja_karta/ui/icon_dialog.dart';
 import 'package:epopeja_karta/ui/labels.dart';
 import 'package:flutter/material.dart';
 
@@ -26,33 +28,48 @@ class UslugiSheet extends StatelessWidget {
       builder: (context, _) {
         final c = state.characterOf(id);
         return SectionSheet(
-          title: l.sekcjaUslugi,
+          icon: kUslugiGlyph,
+          label: l.sekcjaUslugi,
           child: ListView(
             children: <Widget>[
               ListTile(
-                title: Text(l.occupiedPoints('${c.zajetaWiarygodnosc}')),
+                title: GlyphValue(
+                  icon: intFieldGlyph(IntField.wiarygodnosc),
+                  semanticLabel: l.occupiedPoints('${c.zajetaWiarygodnosc}'),
+                  value: '${c.zajetaWiarygodnosc}/${Character.maxWiarygodnosc}',
+                ),
               ),
               for (final u in c.uslugi)
                 ListTile(
-                  title: Text(u.nazwa),
-                  subtitle: Text(
-                    l.uslugaOpis(
-                      '${u.koszt}',
-                      l.skrotWiarygodnosc,
-                      okresLabel(l, u.okres),
-                    ),
+                  title: ContentText(u.nazwa.isEmpty ? kPusto : u.nazwa),
+                  subtitle: Row(
+                    children: <Widget>[
+                      GlyphValue(
+                        icon: intFieldGlyph(IntField.wiarygodnosc),
+                        semanticLabel: l.uslugaKoszt,
+                        value: '${u.koszt}',
+                      ),
+                      const SizedBox(width: 12),
+                      Icon(
+                        okresGlyph(u.okres),
+                        size: 16,
+                        semanticLabel: okresLabel(l, u.okres),
+                      ),
+                    ],
                   ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       if (u.okres != OkresUslugi.stala)
                         IconButton(
-                          icon: const Icon(Icons.casino_outlined),
-                          tooltip: l.testWG,
+                          icon: Icon(kRollGlyph, semanticLabel: l.testWG),
                           onPressed: () => unawaited(_testWG(context, l, u)),
                         ),
                       IconButton(
-                        icon: const Icon(Icons.delete_outline),
+                        icon: Icon(
+                          Icons.delete_outline,
+                          semanticLabel: l.delete,
+                        ),
                         onPressed: () =>
                             unawaited(state.removeUsluga(id, u.id)),
                       ),
@@ -60,8 +77,7 @@ class UslugiSheet extends StatelessWidget {
                   ),
                 ),
               ListTile(
-                leading: const Icon(Icons.add),
-                title: Text(l.addUsluga),
+                leading: Icon(Icons.add, semanticLabel: l.addUsluga),
                 onTap: () => unawaited(_add(context, l)),
               ),
             ],
@@ -78,11 +94,27 @@ class UslugiSheet extends StatelessWidget {
   ) async {
     final result = await state.testWiarygodnosci(id, u.id);
     if (!context.mounted) return;
+    final theme = Theme.of(context);
     await showInfoDialog(
       context,
       l,
-      title: l.testWG,
-      body: l.testWGResult(result.rzuty.join(', '), '${result.straty}'),
+      icon: kRollGlyph,
+      label: l.testWG,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(result.rzuty.join('  '), style: theme.textTheme.headlineSmall),
+          const SizedBox(height: 12),
+          GlyphValue(
+            icon: intFieldGlyph(IntField.wiarygodnosc),
+            semanticLabel: l.poleWiarygodnosc,
+            value: '−${result.straty}',
+            style: theme.textTheme.headlineSmall?.copyWith(
+              color: result.straty > 0 ? theme.colorScheme.error : null,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -114,53 +146,61 @@ class _AddUslugaDialogState extends State<_AddUslugaDialog> {
   Widget build(BuildContext context) {
     final l = widget.l;
     return AlertDialog(
-      title: Text(l.addUsluga),
+      icon: dialogGlyph(context, kUslugiGlyph, l.addUsluga),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           TextField(
             controller: _nazwa,
             autofocus: true,
-            decoration: InputDecoration(labelText: l.uslugaNazwa),
+            decoration: InputDecoration(
+              prefixIcon: Icon(
+                Icons.label_outline,
+                semanticLabel: l.uslugaNazwa,
+              ),
+            ),
           ),
           TextField(
             controller: _koszt,
             keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: l.uslugaKoszt),
+            decoration: InputDecoration(
+              prefixIcon: Icon(
+                intFieldGlyph(IntField.wiarygodnosc),
+                semanticLabel: l.uslugaKoszt,
+              ),
+            ),
           ),
           DropdownButtonFormField<OkresUslugi>(
             initialValue: _okres,
-            decoration: InputDecoration(labelText: l.uslugaOkres),
+            decoration: InputDecoration(
+              prefixIcon: Icon(
+                Icons.event_repeat,
+                semanticLabel: l.uslugaOkres,
+              ),
+            ),
             items: <DropdownMenuItem<OkresUslugi>>[
               for (final o in OkresUslugi.values)
-                DropdownMenuItem(value: o, child: Text(okresLabel(l, o))),
+                DropdownMenuItem(
+                  value: o,
+                  child: Icon(okresGlyph(o), semanticLabel: okresLabel(l, o)),
+                ),
             ],
             onChanged: (v) => setState(() => _okres = v ?? _okres),
           ),
         ],
       ),
-      actions: <Widget>[
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l.cancel),
-        ),
-        FilledButton(
-          onPressed: () {
-            final nazwa = _nazwa.text.trim();
-            var koszt = int.tryParse(_koszt.text) ?? 1;
-            if (koszt < 1) koszt = 1;
-            if (koszt > Character.maxWiarygodnosc) {
-              koszt = Character.maxWiarygodnosc;
-            }
-            Navigator.pop(context, (
-              nazwa.isEmpty ? l.uslugaNazwa : nazwa,
-              koszt,
-              _okres,
-            ));
-          },
-          child: Text(l.save),
-        ),
-      ],
+      actions: iconActions(
+        context,
+        l,
+        onSave: () {
+          var koszt = int.tryParse(_koszt.text) ?? 1;
+          if (koszt < 1) koszt = 1;
+          if (koszt > Character.maxWiarygodnosc) {
+            koszt = Character.maxWiarygodnosc;
+          }
+          Navigator.pop(context, (_nazwa.text.trim(), koszt, _okres));
+        },
+      ),
     );
   }
 }

@@ -1,214 +1,153 @@
-import 'package:epopeja_karta/l10n/generated/app_localizations_en.dart';
 import 'package:epopeja_karta/l10n/generated/app_localizations_pl.dart';
 import 'package:epopeja_karta/models/character.dart';
 import 'package:epopeja_karta/models/format.dart';
 import 'package:epopeja_karta/models/history.dart';
 import 'package:epopeja_karta/ui/describe_change.dart';
+import 'package:epopeja_karta/ui/glyphs.dart';
+import 'package:epopeja_karta/ui/icon_dialog.dart';
 import 'package:epopeja_karta/ui/labels.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'describe_change_helpers.dart';
 
+/// Rolls, choices and restores: glyphs say what happened, the detail holds
+/// only values (names, dice, results).
 void main() {
   final pl = AppLocalizationsPl();
-  final en = AppLocalizationsEn();
 
-  group('rzutUczucia', () {
-    test('brak', () {
-      final w = wersja(ChangeType.rzutUczucia, const <String, String>{
-        'obiekt': 'Anna',
-        'kosc': 'k10',
-        'wynik': '6',
-        'efekt': 'brak',
+  List<IconData> icons(ChangeView v) => [for (final g in v.glyphs) g.icon];
+
+  ChangeView rzut(String efekt, String kosc, String wynik) => describeChange(
+    pl,
+    wersja(ChangeType.rzutUczucia, <String, String>{
+      'obiekt': 'Anna',
+      'kosc': kosc,
+      'wynik': wynik,
+      'efekt': efekt,
+    }),
+  );
+
+  group('rzutUczucia shows the outcome as its own glyph', () {
+    final cases = <String, IconData>{
+      'brak': Icons.horizontal_rule,
+      'poglebienie': Icons.trending_up,
+      'jasnoscUmyslu': kJasnoscGlyph,
+      'frenezja': Icons.warning_amber,
+    };
+    for (final MapEntry(key: efekt, value: glyph) in cases.entries) {
+      test(efekt, () {
+        final v = rzut(efekt, 'k4', '1');
+        expect(icons(v), [kRollGlyph, glyph]);
+        expect(v.detail, 'Anna · k4 = 1');
       });
-      expect(
-        describeChange(pl, w),
-        pl.histRzutUczucia('Anna', 'k10', '6', pl.efektBrak),
-      );
+    }
+  });
+
+  group('jasnoscUmyslu choice', () {
+    ChangeView jasnosc(String wybor) => describeChange(
+      pl,
+      wersja(ChangeType.jasnoscUmyslu, <String, String>{
+        'obiekt': 'Anna',
+        'wybor': wybor,
+      }),
+    );
+
+    test('each recorded choice has its own glyph', () {
+      expect(icons(jasnosc('zachowanie')), [kJasnoscGlyph, Icons.favorite]);
+      expect(icons(jasnosc('oslabienie')), [
+        kJasnoscGlyph,
+        Icons.heart_broken_outlined,
+      ]);
+      expect(icons(jasnosc('zakonczenie')), [kJasnoscGlyph, Icons.close]);
+      expect(jasnosc('zachowanie').detail, 'Anna');
     });
 
-    test('poglebienie', () {
-      final w = wersja(ChangeType.rzutUczucia, const <String, String>{
-        'obiekt': 'Anna',
-        'kosc': 'k10',
-        'wynik': '1',
-        'efekt': 'poglebienie',
-      });
-      expect(
-        describeChange(pl, w),
-        pl.histRzutUczucia('Anna', 'k10', '1', pl.efektPoglebienie),
-      );
-    });
-
-    test('jasnoscUmyslu', () {
-      final w = wersja(ChangeType.rzutUczucia, const <String, String>{
-        'obiekt': 'Anna',
-        'kosc': 'k10',
-        'wynik': '10',
-        'efekt': 'jasnoscUmyslu',
-      });
-      expect(
-        describeChange(pl, w),
-        pl.histRzutUczucia('Anna', 'k10', '10', pl.efektJasnosc),
-      );
-    });
-
-    test('frenezja', () {
-      final w = wersja(ChangeType.rzutUczucia, const <String, String>{
-        'obiekt': 'Anna',
-        'kosc': 'k4',
-        'wynik': '1',
-        'efekt': 'frenezja',
-      });
-      expect(
-        describeChange(pl, w),
-        pl.histRzutUczucia('Anna', 'k4', '1', pl.efektFrenezja),
-      );
-      expect(
-        describeChange(en, w),
-        en.histRzutUczucia('Anna', 'k4', '1', en.efektFrenezja),
-      );
+    test('an unknown choice renders as unknown', () {
+      expect(icons(jasnosc('coś-nieznanego')).last, Icons.help_outline);
     });
   });
 
-  group('jasnoscUmyslu wybor', () {
-    test('zachowanie', () {
-      final w = wersja(ChangeType.jasnoscUmyslu, const <String, String>{
-        'obiekt': 'Anna',
-        'wybor': 'zachowanie',
-      });
-      expect(describeChange(pl, w), pl.histJasnosc('Anna', pl.wyborZachowanie));
-    });
-
-    test('oslabienie', () {
-      final w = wersja(ChangeType.jasnoscUmyslu, const <String, String>{
-        'obiekt': 'Anna',
-        'wybor': 'oslabienie',
-      });
-      expect(describeChange(pl, w), pl.histJasnosc('Anna', pl.wyborOslabienie));
-    });
-
-    test('zakonczenie', () {
-      final w = wersja(ChangeType.jasnoscUmyslu, const <String, String>{
-        'obiekt': 'Anna',
-        'wybor': 'zakonczenie',
-      });
-      expect(
-        describeChange(pl, w),
-        pl.histJasnosc('Anna', pl.wyborZakonczenie),
-      );
-    });
-
-    test('an unknown choice falls back to the raw value', () {
-      final w = wersja(ChangeType.jasnoscUmyslu, const <String, String>{
-        'obiekt': 'Anna',
-        'wybor': 'coś-nieznanego',
-      });
-      expect(describeChange(pl, w), pl.histJasnosc('Anna', 'coś-nieznanego'));
-    });
-  });
-
-  test('przywrocono', () {
+  test('przywrocono shows the restored timestamp', () {
     final czas = DateTime(2026, 8, 3, 12, 30);
-    final w = wersja(ChangeType.przywrocono, <String, String>{
-      'czas': czas.toIso8601String(),
-    });
-    expect(describeChange(pl, w), pl.histRestored(formatCzas(czas)));
+    final v = describeChange(
+      pl,
+      wersja(ChangeType.przywrocono, <String, String>{
+        'czas': czas.toIso8601String(),
+      }),
+    );
+    expect(icons(v), [Icons.restore]);
+    expect(v.detail, formatCzas(czas));
   });
 
-  group('new change types', () {
-    test('bronUstawiona names the die, or says it is not a weapon', () {
-      final w = wersja(ChangeType.bronUstawiona, const <String, String>{
-        'slot': '1',
-        'nazwa': 'Nóż carskiego',
-        'kosc': 'k6',
-      });
-      expect(describeChange(pl, w), pl.histBron('1', 'Nóż carskiego', 'k6'));
-      expect(describeChange(en, w), en.histBron('1', 'Nóż carskiego', 'd6'));
-
-      final zdjeta = wersja(ChangeType.bronUstawiona, const <String, String>{
-        'slot': '1',
-        'nazwa': 'Lina',
-        'kosc': '',
-      });
-      expect(describeChange(pl, zdjeta), pl.histBron('1', 'Lina', pl.nieBron));
+  group('weapons', () {
+    test('bronUstawiona shows slot, name and die, or a dash', () {
+      final v = describeChange(
+        pl,
+        wersja(ChangeType.bronUstawiona, const <String, String>{
+          'slot': '1',
+          'nazwa': 'Nóż carskiego',
+          'kosc': 'k6',
+        }),
+      );
+      expect(icons(v), [kRollGlyph]);
+      expect(v.detail, '1 · Nóż carskiego · ${koscLabel(pl, 6)}');
+      final zdjeta = describeChange(
+        pl,
+        wersja(ChangeType.bronUstawiona, const <String, String>{
+          'slot': '1',
+          'nazwa': 'Lina',
+          'kosc': '',
+        }),
+      );
+      expect(zdjeta.detail, '1 · Lina · $kPusto');
     });
 
     test('rzutObrazen records the roll', () {
-      final w = wersja(ChangeType.rzutObrazen, const <String, String>{
-        'nazwa': 'Nóż carskiego',
-        'kosc': 'k6',
-        'wynik': '4',
-      });
-      expect(
-        describeChange(pl, w),
-        pl.histRzutObrazen('Nóż carskiego', 'k6', '4'),
+      final v = describeChange(
+        pl,
+        wersja(ChangeType.rzutObrazen, const <String, String>{
+          'nazwa': 'Nóż carskiego',
+          'kosc': 'k6',
+          'wynik': '4',
+        }),
       );
+      expect(icons(v), [kRollGlyph]);
+      expect(v.detail, 'Nóż carskiego · k6 = 4');
+    });
+  });
+
+  group('wyborZTabeli', () {
+    ChangeView wybor(String pole, String id, String tekst) => describeChange(
+      pl,
+      wersja(ChangeType.wyborZTabeli, <String, String>{
+        'pole': pole,
+        'wybor': id,
+        'tekst': tekst,
+      }),
+    );
+
+    test('a rulebook pick renders its rulebook name', () {
+      final v = wybor('pochodzenie', 'lekarz', '');
+      expect(icons(v), [stringFieldGlyph(StringField.pochodzenie)]);
+      expect(v.detail, 'Lekarz');
+      expect(wybor('postawa', 'dandys', '').detail, 'Dandys');
     });
 
-    group('wyborZTabeli', () {
-      test('a Pochodzenie pick renders its localised name', () {
-        final w = wersja(ChangeType.wyborZTabeli, const <String, String>{
-          'pole': 'pochodzenie',
-          'wybor': 'lekarz',
-          'tekst': '',
-        });
-        expect(
-          describeChange(pl, w),
-          pl.histWybor(stringFieldLabel(pl, StringField.pochodzenie), 'Lekarz'),
-        );
-        expect(
-          describeChange(en, w),
-          en.histWybor(
-            stringFieldLabel(en, StringField.pochodzenie),
-            'Physician',
-          ),
-        );
-      });
-
-      test('a Postawa pick renders its localised name', () {
-        final w = wersja(ChangeType.wyborZTabeli, const <String, String>{
-          'pole': 'postawa',
-          'wybor': 'dandys',
-          'tekst': '',
-        });
-        expect(
-          describeChange(pl, w),
-          pl.histWybor(stringFieldLabel(pl, StringField.postawa), 'Dandys'),
-        );
-      });
-
-      test('custom text is shown when no table entry was picked', () {
-        final w = wersja(ChangeType.wyborZTabeli, const <String, String>{
-          'pole': 'pochodzenie',
-          'wybor': '',
-          'tekst': 'Bimbrownik',
-        });
-        expect(
-          describeChange(pl, w),
-          pl.histWybor(
-            stringFieldLabel(pl, StringField.pochodzenie),
-            'Bimbrownik',
-          ),
-        );
-      });
-
-      test('clearing both reads as "brak"', () {
-        final w = wersja(ChangeType.wyborZTabeli, const <String, String>{
-          'pole': 'postawa',
-          'wybor': '',
-          'tekst': '',
-        });
-        expect(
-          describeChange(pl, w),
-          pl.histWybor(stringFieldLabel(pl, StringField.postawa), pl.brak),
-        );
-      });
+    test('typed text shows when no rulebook entry was picked', () {
+      expect(wybor('pochodzenie', '', 'Bimbrownik').detail, 'Bimbrownik');
     });
 
-    test('an entry from a newer app version renders instead of throwing', () {
-      final w = wersja(ChangeType.nieznana, const <String, String>{});
-      expect(describeChange(pl, w), pl.histNieznana);
-      expect(describeChange(en, w), en.histNieznana);
+    test('clearing both shows a dash', () {
+      expect(wybor('postawa', '', '').detail, kPusto);
     });
+  });
+
+  test('an entry from a newer app version renders instead of throwing', () {
+    final v = describeChange(
+      pl,
+      wersja(ChangeType.nieznana, const <String, String>{}),
+    );
+    expect(icons(v), [Icons.help_outline]);
+    expect(v.detail, isEmpty);
   });
 }

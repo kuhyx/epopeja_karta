@@ -4,104 +4,131 @@ import 'package:epopeja_karta/models/format.dart';
 import 'package:epopeja_karta/models/history.dart';
 import 'package:epopeja_karta/models/rulebook.dart';
 import 'package:epopeja_karta/state/app_state.dart';
+import 'package:epopeja_karta/ui/glyphs.dart';
+import 'package:epopeja_karta/ui/icon_dialog.dart';
 import 'package:epopeja_karta/ui/labels.dart';
+import 'package:flutter/material.dart';
 
-/// Renders a single history entry [w] as a localised, human-readable line.
+/// One glyph of a history row and the name it is spoken as.
+typedef ChangeGlyph = ({IconData icon, String label});
+
+/// A history entry without words: what kind of change (glyphs) and the
+/// values involved (`detail`: numbers, dice and names the player typed).
+typedef ChangeView = ({List<ChangeGlyph> glyphs, String detail});
+
+ChangeView _v(List<ChangeGlyph> glyphs, [String detail = '']) =>
+    (glyphs: glyphs, detail: detail);
+
+/// Renders a single history entry [w] as glyphs plus values.
 ///
 /// Every lookup out of `w.args` is total: the log is persisted data, and a
 /// value written by a newer version of the app must render as *something*
 /// rather than throw inside a `ListView.builder`.
-String describeChange(AppLocalizations l, Wersja w) {
+ChangeView describeChange(AppLocalizations l, Wersja w) {
   final a = w.args;
   String arg(String k) => a[k] ?? '';
+  final dodano = (icon: Icons.add_circle_outline, label: l.histCreated);
+  final usunieto = (icon: Icons.remove_circle_outline, label: l.delete);
+  final rzut = (icon: kRollGlyph, label: l.rollFeeling);
+  final romans = (icon: kRomanseGlyph, label: l.sekcjaRomanse);
+  final usluga = (icon: kUslugiGlyph, label: l.sekcjaUslugi);
   return switch (w.typ) {
-    ChangeType.utworzono => l.histCreated,
-    ChangeType.liczba => l.histNumber(
-      _intFieldOr(l, arg('pole')),
-      arg('stare'),
-      arg('nowe'),
-    ),
-    ChangeType.tekst => l.histText(_stringFieldOr(l, arg('pole'))),
-    ChangeType.ekwipunekSlot => l.histSlot(arg('slot'), arg('nowe')),
-    ChangeType.bronUstawiona => l.histBron(
-      arg('slot'),
-      arg('nazwa'),
-      _koscOr(l, arg('kosc')),
-    ),
-    ChangeType.rzutObrazen => l.histRzutObrazen(
-      arg('nazwa'),
-      arg('kosc'),
-      arg('wynik'),
-    ),
-    ChangeType.wyborZTabeli => l.histWybor(
-      _stringFieldOr(l, arg('pole')),
-      _wyborZTabeliLabel(l, arg('pole'), arg('wybor'), arg('tekst')),
-    ),
-    ChangeType.stan =>
-      a['wlaczony'] == 'true'
-          ? l.histStanOn(_stanOr(l, arg('stan')))
-          : l.histStanOff(_stanOr(l, arg('stan'))),
-    ChangeType.uslugaDodana => l.histUslugaAdded(arg('nazwa'), arg('koszt')),
-    ChangeType.uslugaUsunieta => l.histUslugaRemoved(arg('nazwa')),
-    ChangeType.testWiarygodnosci => l.histTestWG(
-      arg('nazwa'),
-      arg('rzuty'),
-      arg('straty'),
-    ),
-    ChangeType.romansDodany => l.histRomansAdded(arg('obiekt')),
-    ChangeType.romansUsuniety => l.histRomansRemoved(arg('obiekt')),
-    ChangeType.uczucieObiektu => l.histUczucieObiektu(
-      arg('obiekt'),
-      _uczucieObiektuOr(l, arg('nowe')),
-    ),
-    ChangeType.rzutUczucia => l.histRzutUczucia(
-      arg('obiekt'),
-      arg('kosc'),
-      arg('wynik'),
-      _efektLabel(l, enumByName(EfektRzutu.values, arg('efekt'))),
-    ),
-    ChangeType.jasnoscUmyslu => l.histJasnosc(
-      arg('obiekt'),
-      _wyborLabel(l, arg('wybor')),
-    ),
-    ChangeType.przywrocono => l.histRestored(
+    ChangeType.utworzono => _v([
+      (icon: Icons.person_add_alt, label: l.histCreated),
+    ]),
+    ChangeType.liczba => _v([
+      _intField(l, arg('pole')),
+    ], '${arg('stare')} → ${arg('nowe')}'),
+    ChangeType.tekst => _v([_stringField(l, arg('pole'))]),
+    ChangeType.ekwipunekSlot => _v([
+      _stringField(l, StringField.ekwipunekNotes.name),
+    ], '${arg('slot')} · ${_lubPusto(arg('nowe'))}'),
+    ChangeType.bronUstawiona => _v([
+      (icon: kRollGlyph, label: l.koscObrazen),
+    ], '${arg('slot')} · ${arg('nazwa')} · ${_koscOr(l, arg('kosc'))}'),
+    ChangeType.rzutObrazen => _v([
+      (icon: kRollGlyph, label: l.rzutObrazen),
+    ], '${arg('nazwa')} · ${arg('kosc')} = ${arg('wynik')}'),
+    ChangeType.wyborZTabeli => _v([
+      _stringField(l, arg('pole')),
+    ], _wyborZTabeli(l, arg('pole'), arg('wybor'), arg('tekst'))),
+    ChangeType.stan => _v([
+      if (a['wlaczony'] == 'true') dodano else usunieto,
+      _stan(l, arg('stan')),
+    ]),
+    ChangeType.uslugaDodana => _v([
+      dodano,
+      usluga,
+    ], '${arg('nazwa')} · ${arg('koszt')}'),
+    ChangeType.uslugaUsunieta => _v([usunieto, usluga], arg('nazwa')),
+    ChangeType.testWiarygodnosci => _v([
+      (icon: kRollGlyph, label: l.testWG),
+      (icon: intFieldGlyph(IntField.wiarygodnosc), label: l.poleWiarygodnosc),
+    ], '${arg('nazwa')} · [${arg('rzuty')}] · −${arg('straty')}'),
+    ChangeType.romansDodany => _v([dodano, romans], arg('obiekt')),
+    ChangeType.romansUsuniety => _v([usunieto, romans], arg('obiekt')),
+    ChangeType.uczucieObiektu => _v([
+      romans,
+      (icon: Icons.favorite_border, label: l.romansObiekt),
+    ], '${arg('obiekt')} · ${_poziomObiektu(arg('nowe'))}'),
+    ChangeType.rzutUczucia => _v([
+      rzut,
+      _efekt(l, enumByName(EfektRzutu.values, arg('efekt'))),
+    ], '${arg('obiekt')} · ${arg('kosc')} = ${arg('wynik')}'),
+    ChangeType.jasnoscUmyslu => _v([
+      (icon: kJasnoscGlyph, label: l.efektJasnosc),
+      _wybor(l, arg('wybor')),
+    ], arg('obiekt')),
+    ChangeType.przywrocono => _v(
+      [(icon: Icons.restore, label: l.restore)],
       formatCzas(
         DateTime.tryParse(arg('czas')) ??
             DateTime.fromMillisecondsSinceEpoch(0),
       ),
     ),
-    ChangeType.nieznana => l.histNieznana,
+    ChangeType.nieznana => _v([
+      (icon: Icons.help_outline, label: l.histNieznana),
+    ]),
   };
 }
 
-String _intFieldOr(AppLocalizations l, String name) {
+const ChangeGlyph _nieznany = (icon: Icons.help_outline, label: '?');
+
+ChangeGlyph _intField(AppLocalizations l, String name) {
   final pole = enumByName(IntField.values, name);
-  return pole == null ? name : intFieldLabel(l, pole);
+  return pole == null
+      ? _nieznany
+      : (icon: intFieldGlyph(pole), label: intFieldLabel(l, pole));
 }
 
-String _stringFieldOr(AppLocalizations l, String name) {
+ChangeGlyph _stringField(AppLocalizations l, String name) {
   final pole = enumByName(StringField.values, name);
-  return pole == null ? name : stringFieldLabel(l, pole);
+  return pole == null
+      ? _nieznany
+      : (icon: stringFieldGlyph(pole), label: stringFieldLabel(l, pole));
 }
 
-String _stanOr(AppLocalizations l, String name) {
+ChangeGlyph _stan(AppLocalizations l, String name) {
   final stan = enumByName(Stan.values, name);
-  return stan == null ? name : stanLabel(l, stan);
+  return stan == null
+      ? _nieznany
+      : (icon: stanGlyph(stan), label: stanLabel(l, stan));
 }
 
-String _uczucieObiektuOr(AppLocalizations l, String name) {
+/// The Obiekt's feeling as a count of hearts (0–4), or the raw value.
+String _poziomObiektu(String name) {
   final u = enumByName(UczucieObiektu.values, name);
-  return u == null ? name : uczucieObiektuLabel(l, u);
+  return u == null ? name : '${u.index}/${UczucieObiektu.values.length - 1}';
 }
 
 String _koscOr(AppLocalizations l, String name) {
   final k = enumByName(KoscBroni.values, name);
-  return k == null ? l.nieBron : koscLabel(l, k.scianki);
+  return k == null ? kPusto : koscLabel(l, k.scianki);
 }
 
-/// Renders the value chosen in a Pochodzenie / Postawa picker: a rulebook
-/// id when one was picked, the typed text otherwise.
-String _wyborZTabeliLabel(
+/// The value chosen in a Pochodzenie / Postawa picker: a rulebook name
+/// when one was picked, the typed text otherwise.
+String _wyborZTabeli(
   AppLocalizations l,
   String pole,
   String wybor,
@@ -109,28 +136,33 @@ String _wyborZTabeliLabel(
 ) {
   if (pole == StringField.pochodzenie.name) {
     final id = enumByName(PochodzenieId.values, wybor);
-    return id == null ? _lubBrak(l, tekst) : pochodzenieNazwa(l, id);
+    return id == null ? _lubPusto(tekst) : pochodzenieNazwa(l, id);
   }
   final id = enumByName(PostawaId.values, wybor);
-  return id == null ? _lubBrak(l, tekst) : postawaNazwa(l, id);
+  return id == null ? _lubPusto(tekst) : postawaNazwa(l, id);
 }
 
-String _lubBrak(AppLocalizations l, String tekst) =>
-    tekst.isEmpty ? l.brak : tekst;
+String _lubPusto(String tekst) => tekst.isEmpty ? kPusto : tekst;
 
-String _efektLabel(AppLocalizations l, EfektRzutu? efekt) => switch (efekt) {
-  EfektRzutu.brak || null => l.efektBrak,
-  EfektRzutu.poglebienie => l.efektPoglebienie,
-  EfektRzutu.jasnoscUmyslu => l.efektJasnosc,
-  EfektRzutu.frenezja => l.efektFrenezja,
+/// Glyph of a feeling roll's outcome.
+ChangeGlyph efektGlyph(AppLocalizations l, EfektRzutu? efekt) =>
+    _efekt(l, efekt);
+
+ChangeGlyph _efekt(AppLocalizations l, EfektRzutu? efekt) => switch (efekt) {
+  EfektRzutu.brak || null => (icon: Icons.horizontal_rule, label: l.efektBrak),
+  EfektRzutu.poglebienie => (
+    icon: Icons.trending_up,
+    label: l.efektPoglebienie,
+  ),
+  EfektRzutu.jasnoscUmyslu => (icon: kJasnoscGlyph, label: l.efektJasnosc),
+  EfektRzutu.frenezja => (icon: Icons.warning_amber, label: l.efektFrenezja),
 };
 
-/// Falls back to the raw value for anything other than the three choices
-/// [AppStateRomance.applyJasnosc] ever records, so a manually edited save file
-/// still renders instead of throwing.
-String _wyborLabel(AppLocalizations l, String wybor) => switch (wybor) {
-  'zachowanie' => l.wyborZachowanie,
-  'oslabienie' => l.wyborOslabienie,
-  'zakonczenie' => l.wyborZakonczenie,
-  _ => wybor,
+/// Anything other than the three choices `AppStateRomance.applyJasnosc`
+/// ever records renders as unknown, so a hand-edited save still loads.
+ChangeGlyph _wybor(AppLocalizations l, String wybor) => switch (wybor) {
+  'zachowanie' => (icon: Icons.favorite, label: l.wyborZachowanie),
+  'oslabienie' => (icon: Icons.heart_broken_outlined, label: l.wyborOslabienie),
+  'zakonczenie' => (icon: Icons.close, label: l.wyborZakonczenie),
+  _ => _nieznany,
 };

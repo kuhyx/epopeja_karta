@@ -1,5 +1,10 @@
 part of 'character_screen.dart';
 
+/// What the sheet shows for a table pick: the rulebook entry, the typed
+/// text, or a dash.
+String _wybor(String? nazwa, String tekst) =>
+    nazwa ?? (tekst.isEmpty ? kPusto : tekst);
+
 /// Builders for the fixed-height blocks of the character sheet.
 extension _CharacterFields on CharacterScreen {
   Widget _tozsamosc(BuildContext context, AppLocalizations l, Character c) =>
@@ -8,16 +13,26 @@ extension _CharacterFields on CharacterScreen {
           Expanded(
             child: _chipPole(
               context,
+              stringFieldGlyph(StringField.pochodzenie),
               l.pochodzenie,
-              pochodzenieTekst(l, c),
+              _wybor(
+                c.pochodzenieId == null
+                    ? null
+                    : pochodzenieNazwa(l, c.pochodzenieId!),
+                c.pochodzenie,
+              ),
               () => unawaited(_editPochodzenie(context, l, c)),
             ),
           ),
           Expanded(
             child: _chipPole(
               context,
+              stringFieldGlyph(StringField.postawa),
               l.postawa,
-              postawaTekst(l, c),
+              _wybor(
+                c.postawaId == null ? null : postawaNazwa(l, c.postawaId!),
+                c.postawa,
+              ),
               () => unawaited(_editPostawa(context, l, c)),
             ),
           ),
@@ -26,6 +41,7 @@ extension _CharacterFields on CharacterScreen {
 
   Widget _chipPole(
     BuildContext context,
+    IconData icon,
     String label,
     String value,
     VoidCallback onTap,
@@ -34,21 +50,23 @@ extension _CharacterFields on CharacterScreen {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+        child: Row(
           children: <Widget>[
-            Text(
-              label,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+            Icon(
+              icon,
+              size: 20,
+              semanticLabel: label,
+              color: theme.colorScheme.primary,
             ),
-            Text(
-              value,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyMedium,
+            const SizedBox(width: 8),
+            Expanded(
+              child: ContentText(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium,
+              ),
             ),
           ],
         ),
@@ -56,52 +74,39 @@ extension _CharacterFields on CharacterScreen {
     );
   }
 
+  StatCell _cell(
+    AppLocalizations l,
+    IntField pole,
+    int value, {
+    String suffix = '',
+  }) => StatCell(
+    icon: intFieldGlyph(pole),
+    label: intFieldLabel(l, pole),
+    value: value,
+    suffix: suffix,
+    onMinus: () => unawaited(state.adjustInt(id, pole, -1)),
+    onPlus: () => unawaited(state.adjustInt(id, pole, 1)),
+  );
+
   Widget _wspolczynniki(AppLocalizations l, Character c) => Row(
     children: <Widget>[
-      for (final e in <IntField, int>{
-        IntField.cialo: c.cialo,
-        IntField.rozum: c.rozum,
-        IntField.wola: c.wola,
-        IntField.fama: c.fama,
-      }.entries)
-        StatCell(
-          label: intFieldLabel(l, e.key),
-          value: e.value,
-          onMinus: () => unawaited(state.adjustInt(id, e.key, -1)),
-          onPlus: () => unawaited(state.adjustInt(id, e.key, 1)),
-        ),
+      _cell(l, IntField.cialo, c.cialo),
+      _cell(l, IntField.rozum, c.rozum),
+      _cell(l, IntField.wola, c.wola),
+      _cell(l, IntField.fama, c.fama),
     ],
   );
 
   Widget _zasoby(AppLocalizations l, Character c) => Row(
     children: <Widget>[
-      StatCell(
-        label: intFieldLabel(l, IntField.ochr),
-        value: c.ochr,
-        suffix: '/${c.ochrMax}',
-        onMinus: () => unawaited(state.adjustInt(id, IntField.ochr, -1)),
-        onPlus: () => unawaited(state.adjustInt(id, IntField.ochr, 1)),
-      ),
-      StatCell(
-        label: intFieldLabel(l, IntField.ochrMax),
-        value: c.ochrMax,
-        onMinus: () => unawaited(state.adjustInt(id, IntField.ochrMax, -1)),
-        onPlus: () => unawaited(state.adjustInt(id, IntField.ochrMax, 1)),
-      ),
-      StatCell(
-        label: intFieldLabel(l, IntField.pp),
-        value: c.pp,
-        suffix: '/${Character.maxPP}',
-        onMinus: () => unawaited(state.adjustInt(id, IntField.pp, -1)),
-        onPlus: () => unawaited(state.adjustInt(id, IntField.pp, 1)),
-      ),
-      StatCell(
-        label: intFieldLabel(l, IntField.wiarygodnosc),
-        value: c.wiarygodnosc,
+      _cell(l, IntField.ochr, c.ochr, suffix: '/${c.ochrMax}'),
+      _cell(l, IntField.ochrMax, c.ochrMax),
+      _cell(l, IntField.pp, c.pp, suffix: '/${Character.maxPP}'),
+      _cell(
+        l,
+        IntField.wiarygodnosc,
+        c.wiarygodnosc,
         suffix: '/${Character.maxWiarygodnosc}',
-        onMinus: () =>
-            unawaited(state.adjustInt(id, IntField.wiarygodnosc, -1)),
-        onPlus: () => unawaited(state.adjustInt(id, IntField.wiarygodnosc, 1)),
       ),
     ],
   );
@@ -114,8 +119,8 @@ extension _CharacterFields on CharacterScreen {
     for (var i = 0; i < Character.slotyEkwipunku; i++)
       _slot(context, l, i, c.ekwipunek[i]),
     SummaryRow(
+      icon: stringFieldGlyph(StringField.ekwipunekNotes),
       label: l.pozaSlotami,
-      value: c.ekwipunekNotes.isEmpty ? l.brak : c.ekwipunekNotes,
       onTap: () => unawaited(
         _editText(
           context,
@@ -125,6 +130,7 @@ extension _CharacterFields on CharacterScreen {
           c.ekwipunekNotes,
         ),
       ),
+      child: ContentText(c.ekwipunekNotes.isEmpty ? kPusto : c.ekwipunekNotes),
     ),
   ];
 
@@ -143,7 +149,7 @@ extension _CharacterFields on CharacterScreen {
         child: Row(
           children: <Widget>[
             SizedBox(
-              width: 20,
+              width: 32,
               child: Text(
                 '${i + 1}',
                 style: theme.textTheme.labelSmall?.copyWith(
@@ -152,8 +158,8 @@ extension _CharacterFields on CharacterScreen {
               ),
             ),
             Expanded(
-              child: Text(
-                s.pusty ? l.pustySlot : s.nazwa,
+              child: ContentText(
+                s.pusty ? kPusto : s.nazwa,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodyMedium?.copyWith(
@@ -162,20 +168,32 @@ extension _CharacterFields on CharacterScreen {
               ),
             ),
             if (s.bron) ...<Widget>[
+              if (s.palna)
+                Icon(
+                  kPalnaGlyph,
+                  size: 16,
+                  semanticLabel: l.bronPalna,
+                  color: theme.colorScheme.primary,
+                ),
+              const SizedBox(width: 4),
               Text(
                 koscLabel(l, s.kosc!.scianki),
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: theme.colorScheme.primary,
                 ),
               ),
-              Tooltip(
-                message: l.rzutObrazen,
-                child: InkResponse(
-                  radius: 18,
-                  onTap: () => unawaited(_rollObrazenia(context, l, i)),
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                    child: Icon(Icons.casino_outlined, size: 18),
+              InkResponse(
+                radius: 18,
+                onTap: () => unawaited(_rollObrazenia(context, l, i)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 3,
+                  ),
+                  child: Icon(
+                    kRollGlyph,
+                    size: 18,
+                    semanticLabel: l.rzutObrazen,
                   ),
                 ),
               ),

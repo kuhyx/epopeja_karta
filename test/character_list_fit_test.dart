@@ -1,6 +1,7 @@
 import 'package:epopeja_karta/ui/character_list_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'label_finders.dart';
 import 'widget_helpers.dart';
 
 /// Pixel 6a: 1080x2400 physical px at 2.625 dpr, with the real status bar
@@ -66,17 +67,15 @@ void main() {
 
       await tester.longPress(find.text('Bogumił'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Usuń'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Usuń').last);
-      await tester.pumpAndSettle();
+      await tapLabel(tester, pl.delete);
+      await tapLabel(tester, pl.delete);
       expect(state.records, isEmpty);
 
       await state.addCharacter('Ewa');
       await tester.pumpAndSettle();
       await tester.tap(find.text('Ewa'));
       await tester.pumpAndSettle();
-      expect(find.text('Współczynniki'), findsOneWidget);
+      expect(byIconLabel(pl.printTooltip), findsOneWidget);
     });
   });
 }

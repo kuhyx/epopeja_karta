@@ -17,7 +17,9 @@ const List<String> kUiArguments = <String>[
 const List<String> kUiConstructors = <String>['Text(', 'pw.Text('];
 
 final RegExp _polishLetter = RegExp('[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]');
-final RegExp _stringLiteral = RegExp(r"'((?:[^'\\\n]|\\.)*)'");
+final RegExp _letter = RegExp(r'\p{L}', unicode: true);
+final RegExp _interpolation = RegExp(r'\$\{[^}]*\}|\$[A-Za-z_]\w*');
+final RegExp _stringLiteral =RegExp(r"'((?:[^'\\\n]|\\.)*)'");
 
 /// Strips comments so Polish prose in documentation never trips rule 2.
 ///
@@ -68,6 +70,10 @@ List<Violation> checkNoHardcodedStrings(Directory lib) {
           (a) => before.trimRight().endsWith('$a:'),
         );
         final isUiCtor = kUiConstructors.any(before.trimRight().endsWith);
+        // Numbers, signs and interpolated values carry no words to
+        // translate: `'${i + 1}'`, `'+1 '`, `'$value'`.
+        final words = value.replaceAll(_interpolation, '');
+        if (!_letter.hasMatch(words)) continue;
         if (_polishLetter.hasMatch(value)) {
           out.add(
             Violation(

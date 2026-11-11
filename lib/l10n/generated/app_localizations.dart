@@ -116,12 +116,6 @@ abstract class AppLocalizations {
   /// **'Dodaj postać'**
   String get addCharacter;
 
-  /// No description provided for @characterName.
-  ///
-  /// In pl, this message translates to:
-  /// **'Imię postaci'**
-  String get characterName;
-
   /// No description provided for @unnamed.
   ///
   /// In pl, this message translates to:
@@ -133,12 +127,6 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Usunąć postać?'**
   String get deleteCharacterTitle;
-
-  /// No description provided for @deleteCharacterBody.
-  ///
-  /// In pl, this message translates to:
-  /// **'{name} zostanie trwale usunięta wraz z historią.'**
-  String deleteCharacterBody(Object name);
 
   /// No description provided for @cancel.
   ///
@@ -163,12 +151,6 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'OK'**
   String get ok;
-
-  /// No description provided for @close.
-  ///
-  /// In pl, this message translates to:
-  /// **'Zamknij'**
-  String get close;
 
   /// No description provided for @undoTooltip.
   ///
@@ -211,18 +193,6 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Nie udało się otworzyć wydruku.'**
   String get printFailed;
-
-  /// No description provided for @sekcjaWspolczynniki.
-  ///
-  /// In pl, this message translates to:
-  /// **'Współczynniki'**
-  String get sekcjaWspolczynniki;
-
-  /// No description provided for @sekcjaZasoby.
-  ///
-  /// In pl, this message translates to:
-  /// **'Zasoby'**
-  String get sekcjaZasoby;
 
   /// No description provided for @sekcjaStany.
   ///
@@ -464,30 +434,6 @@ abstract class AppLocalizations {
   /// **'— puste —'**
   String get pustySlot;
 
-  /// No description provided for @slotTytul.
-  ///
-  /// In pl, this message translates to:
-  /// **'Ekwipunek {n}'**
-  String slotTytul(Object n);
-
-  /// No description provided for @uslugiPodsumowanie.
-  ///
-  /// In pl, this message translates to:
-  /// **'{ile} · zajęte {zajete} {skrot}'**
-  String uslugiPodsumowanie(Object ile, Object zajete, Object skrot);
-
-  /// No description provided for @romansePodsumowanie.
-  ///
-  /// In pl, this message translates to:
-  /// **'{ile} · {pierwszy}'**
-  String romansePodsumowanie(Object ile, Object pierwszy);
-
-  /// No description provided for @uslugaOpis.
-  ///
-  /// In pl, this message translates to:
-  /// **'{koszt} {skrot} · {okres}'**
-  String uslugaOpis(Object koszt, Object skrot, Object okres);
-
   /// No description provided for @addUsluga.
   ///
   /// In pl, this message translates to:
@@ -530,12 +476,6 @@ abstract class AppLocalizations {
   /// **'Rzut kością uczucia'**
   String get rollFeeling;
 
-  /// No description provided for @feelingRoll.
-  ///
-  /// In pl, this message translates to:
-  /// **'Rzut {kosc}: {wynik}'**
-  String feelingRoll(Object kosc, Object wynik);
-
   /// No description provided for @efektBrak.
   ///
   /// In pl, this message translates to:
@@ -560,12 +500,6 @@ abstract class AppLocalizations {
   /// **'Wynik 1 przy Obsesji — Tabela Frenezji (Wieszcz)!'**
   String get efektFrenezja;
 
-  /// No description provided for @jasnoscBody.
-  ///
-  /// In pl, this message translates to:
-  /// **'Zachowaj uczucie albo osłab je o jeden poziom (+1 PP). Osłabienie z poziomu Zainteresowania kończy romans.'**
-  String get jasnoscBody;
-
   /// No description provided for @jasnoscKeep.
   ///
   /// In pl, this message translates to:
@@ -577,18 +511,6 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Osłab (+1 PP)'**
   String get jasnoscWeaken;
-
-  /// No description provided for @testWGResult.
-  ///
-  /// In pl, this message translates to:
-  /// **'Rzuty: {rzuty}. Utracona Wiarygodność: {straty}.'**
-  String testWGResult(Object rzuty, Object straty);
-
-  /// No description provided for @bron.
-  ///
-  /// In pl, this message translates to:
-  /// **'Broń'**
-  String get bron;
 
   /// No description provided for @koscObrazen.
   ///
@@ -614,24 +536,6 @@ abstract class AppLocalizations {
   /// **'Rzut na obrażenia'**
   String get rzutObrazen;
 
-  /// No description provided for @obrazenia.
-  ///
-  /// In pl, this message translates to:
-  /// **'Obrażenia {kosc}: {wynik}'**
-  String obrazenia(Object kosc, Object wynik);
-
-  /// No description provided for @bronPalnaUwaga.
-  ///
-  /// In pl, this message translates to:
-  /// **'Broń palna: zależnie od stanu wynik 1 (dobrze utrzymana) do 3 (zaniedbana, brudna) nie zadaje obrażeń w ogóle.'**
-  String get bronPalnaUwaga;
-
-  /// No description provided for @wybierzZTabeli.
-  ///
-  /// In pl, this message translates to:
-  /// **'Wybierz z tabeli'**
-  String get wybierzZTabeli;
-
   /// No description provided for @wlasne.
   ///
   /// In pl, this message translates to:
@@ -644,24 +548,6 @@ abstract class AppLocalizations {
   /// **'Wpisz własne'**
   String get wlasneWpisz;
 
-  /// No description provided for @wgOchr.
-  ///
-  /// In pl, this message translates to:
-  /// **'WG {wg} · OCHR {ochr}'**
-  String wgOchr(Object wg, Object ochr);
-
-  /// No description provided for @startowePP.
-  ///
-  /// In pl, this message translates to:
-  /// **'startowe PP: {x}'**
-  String startowePP(Object x);
-
-  /// No description provided for @kostka.
-  ///
-  /// In pl, this message translates to:
-  /// **'k12: {x}'**
-  String kostka(Object x);
-
   /// No description provided for @pasujeDoPostaci.
   ///
   /// In pl, this message translates to:
@@ -673,107 +559,6 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'Utworzono postać'**
   String get histCreated;
-
-  /// No description provided for @histNumber.
-  ///
-  /// In pl, this message translates to:
-  /// **'{pole}: {stare} → {nowe}'**
-  String histNumber(Object pole, Object stare, Object nowe);
-
-  /// No description provided for @histText.
-  ///
-  /// In pl, this message translates to:
-  /// **'Zmieniono: {pole}'**
-  String histText(Object pole);
-
-  /// No description provided for @histSlot.
-  ///
-  /// In pl, this message translates to:
-  /// **'Ekwipunek {slot}: {nowe}'**
-  String histSlot(Object slot, Object nowe);
-
-  /// No description provided for @histBron.
-  ///
-  /// In pl, this message translates to:
-  /// **'Broń w slocie {slot} ({nazwa}): {kosc}'**
-  String histBron(Object slot, Object nazwa, Object kosc);
-
-  /// No description provided for @histRzutObrazen.
-  ///
-  /// In pl, this message translates to:
-  /// **'Rzut na obrażenia ({nazwa}): {kosc} = {wynik}'**
-  String histRzutObrazen(Object nazwa, Object kosc, Object wynik);
-
-  /// No description provided for @histWybor.
-  ///
-  /// In pl, this message translates to:
-  /// **'{pole}: {wartosc}'**
-  String histWybor(Object pole, Object wartosc);
-
-  /// No description provided for @histStanOn.
-  ///
-  /// In pl, this message translates to:
-  /// **'Stan nałożony: {stan}'**
-  String histStanOn(Object stan);
-
-  /// No description provided for @histStanOff.
-  ///
-  /// In pl, this message translates to:
-  /// **'Stan zdjęty: {stan}'**
-  String histStanOff(Object stan);
-
-  /// No description provided for @histUslugaAdded.
-  ///
-  /// In pl, this message translates to:
-  /// **'Usługa dodana: {nazwa} ({koszt})'**
-  String histUslugaAdded(Object nazwa, Object koszt);
-
-  /// No description provided for @histUslugaRemoved.
-  ///
-  /// In pl, this message translates to:
-  /// **'Usługa usunięta: {nazwa}'**
-  String histUslugaRemoved(Object nazwa);
-
-  /// No description provided for @histTestWG.
-  ///
-  /// In pl, this message translates to:
-  /// **'Test Wiarygodności ({nazwa}): [{rzuty}], straty: {straty}'**
-  String histTestWG(Object nazwa, Object rzuty, Object straty);
-
-  /// No description provided for @histRomansAdded.
-  ///
-  /// In pl, this message translates to:
-  /// **'Romans: {obiekt}'**
-  String histRomansAdded(Object obiekt);
-
-  /// No description provided for @histRomansRemoved.
-  ///
-  /// In pl, this message translates to:
-  /// **'Romans usunięty: {obiekt}'**
-  String histRomansRemoved(Object obiekt);
-
-  /// No description provided for @histUczucieObiektu.
-  ///
-  /// In pl, this message translates to:
-  /// **'Uczucie Obiektu ({obiekt}): {nowe}'**
-  String histUczucieObiektu(Object obiekt, Object nowe);
-
-  /// No description provided for @histRzutUczucia.
-  ///
-  /// In pl, this message translates to:
-  /// **'Rzut uczucia ({obiekt}): {kosc} = {wynik}, {efekt}'**
-  String histRzutUczucia(
-    Object obiekt,
-    Object kosc,
-    Object wynik,
-    Object efekt,
-  );
-
-  /// No description provided for @histJasnosc.
-  ///
-  /// In pl, this message translates to:
-  /// **'Jasność Umysłu ({obiekt}): {wybor}'**
-  String histJasnosc(Object obiekt, Object wybor);
 
   /// No description provided for @wyborZachowanie.
   ///
@@ -792,12 +577,6 @@ abstract class AppLocalizations {
   /// In pl, this message translates to:
   /// **'romans zakończony (+1 PP)'**
   String get wyborZakonczenie;
-
-  /// No description provided for @histRestored.
-  ///
-  /// In pl, this message translates to:
-  /// **'Przywrócono wersję z {czas}'**
-  String histRestored(Object czas);
 
   /// No description provided for @histNieznana.
   ///

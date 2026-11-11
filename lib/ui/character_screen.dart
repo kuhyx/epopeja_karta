@@ -2,11 +2,12 @@ import 'dart:async';
 
 import 'package:epopeja_karta/l10n/generated/app_localizations.dart';
 import 'package:epopeja_karta/models/character.dart';
-import 'package:epopeja_karta/models/format.dart';
 import 'package:epopeja_karta/models/history.dart';
 import 'package:epopeja_karta/state/app_state.dart';
-import 'package:epopeja_karta/ui/describe_change.dart';
+import 'package:epopeja_karta/ui/content_text.dart';
 import 'package:epopeja_karta/ui/dialogs.dart';
+import 'package:epopeja_karta/ui/glyphs.dart';
+import 'package:epopeja_karta/ui/history_sheet.dart';
 import 'package:epopeja_karta/ui/labels.dart';
 import 'package:epopeja_karta/ui/print_sheet.dart';
 import 'package:epopeja_karta/ui/widgets.dart';
@@ -52,26 +53,35 @@ class CharacterScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             titleSpacing: 8,
-            title: Text(c.name.isEmpty ? l.unnamed : c.name),
+            // The stock BackButton carries a tooltip ("Wstecz"), painted on
+            // long-press; the same arrow, spoken only.
+            leading: IconButton(
+              icon: Icon(
+                Icons.arrow_back,
+                semanticLabel: MaterialLocalizations.of(
+                  context,
+                ).backButtonTooltip,
+              ),
+              onPressed: () => Navigator.maybePop(context),
+            ),
+            title: c.name.isEmpty
+                ? Icon(Icons.person_outline, semanticLabel: l.unnamed)
+                : ContentText(c.name),
             actions: <Widget>[
               IconButton(
-                icon: const Icon(Icons.print_outlined),
-                tooltip: l.printTooltip,
+                icon: Icon(Icons.print_outlined, semanticLabel: l.printTooltip),
                 onPressed: () => unawaited(_print(context, l, c)),
               ),
               IconButton(
-                icon: const Icon(Icons.undo),
-                tooltip: l.undoTooltip,
+                icon: Icon(Icons.undo, semanticLabel: l.undoTooltip),
                 onPressed: r.canUndo ? () => unawaited(state.undo(id)) : null,
               ),
               IconButton(
-                icon: const Icon(Icons.redo),
-                tooltip: l.redoTooltip,
+                icon: Icon(Icons.redo, semanticLabel: l.redoTooltip),
                 onPressed: r.canRedo ? () => unawaited(state.redo(id)) : null,
               ),
               IconButton(
-                icon: const Icon(Icons.history),
-                tooltip: l.historyTooltip,
+                icon: Icon(Icons.history, semanticLabel: l.historyTooltip),
                 onPressed: () => unawaited(_showHistory(context, l, r)),
               ),
             ],
@@ -81,16 +91,15 @@ class CharacterScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 _tozsamosc(context, l, c),
-                SectionHeader(l.sekcjaWspolczynniki),
+                const Divider(height: 12),
                 _wspolczynniki(l, c),
-                SectionHeader(l.sekcjaZasoby),
+                const SizedBox(height: 8),
                 _zasoby(l, c),
-                SectionHeader(l.sekcjaEkwipunek),
+                const Divider(height: 12),
                 ..._ekwipunek(context, l, c),
                 const Divider(height: 8),
                 _podsumowania(context, l, c),
                 const Spacer(),
-                SectionHeader(l.sekcjaStany),
                 _stany(context, l, c),
                 const SizedBox(height: 8),
               ],

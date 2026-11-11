@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// One character on the list grid: name over the headline stats.
+/// One character on the list grid: name over the headline stats, each a
+/// glyph and its number.
 ///
 /// Fills the cell the grid hands it, so tiles share the leftover height
 /// instead of leaving a gap under the last row.
@@ -14,11 +15,11 @@ class CharacterTile extends StatelessWidget {
     super.key,
   });
 
-  /// Display name (already falling back to "Bez imienia").
-  final String name;
+  /// The name, or a glyph when the character has none.
+  final Widget name;
 
-  /// One-line summary of the main stats.
-  final String stats;
+  /// Headline stats: glyph, spoken name, value.
+  final List<(IconData, String, int)> stats;
 
   /// Opens the character sheet.
   final VoidCallback onTap;
@@ -28,7 +29,7 @@ class CharacterTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
@@ -41,18 +42,37 @@ class CharacterTile extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                name,
-                style: text.titleMedium,
+              DefaultTextStyle.merge(
+                style: theme.textTheme.titleMedium,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
+                child: name,
               ),
               const SizedBox(height: 4),
-              Text(
-                stats,
-                style: text.bodySmall,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              // One line that shrinks on a narrow tile, so a two-line name
+              // plus the stats still fit the cell height.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Row(
+                  spacing: 8,
+                  children: <Widget>[
+                    for (final (icon, label, value) in stats)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Icon(
+                            icon,
+                            size: 14,
+                            semanticLabel: label,
+                            color: theme.colorScheme.primary,
+                          ),
+                          const SizedBox(width: 2),
+                          Text('$value', style: theme.textTheme.bodySmall),
+                        ],
+                      ),
+                  ],
+                ),
               ),
             ],
           ),

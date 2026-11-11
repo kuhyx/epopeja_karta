@@ -3,31 +3,33 @@ import 'package:epopeja_karta/models/character.dart';
 import 'package:epopeja_karta/state/app_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'label_finders.dart';
 import 'widget_helpers.dart';
+
+/// The character sheet is open: its print button is on screen.
+Finder get _sheet => byIconLabel(pl.printTooltip);
 
 void main() {
   group('character list', () {
-    testWidgets('shows the empty state; Anuluj leaves it empty', (
+    testWidgets('shows the empty state; cancel leaves it empty', (
       tester,
     ) async {
       final state = await pumpApp(tester);
-      expect(find.text('Brak postaci. Dodaj pierwszą.'), findsOneWidget);
+      expect(byIconLabel(pl.charactersEmpty), findsOneWidget);
       await tester.tap(find.byType(FloatingActionButton));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Anuluj'));
-      await tester.pumpAndSettle();
+      await tapLabel(tester, pl.cancel);
       expect(state.records, isEmpty);
     });
 
-    testWidgets('adding with an empty name falls back to Bez imienia', (
+    testWidgets('adding with an empty name shows the unnamed glyph', (
       tester,
     ) async {
       await pumpApp(tester);
       await tester.tap(find.byType(FloatingActionButton));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Zapisz'));
-      await tester.pumpAndSettle();
-      expect(find.text('Bez imienia'), findsWidgets);
+      await tapLabel(tester, pl.save);
+      expect(byIconLabel(pl.unnamed), findsWidgets);
     });
 
     testWidgets('adding a named character opens its sheet; back shows it '
@@ -36,31 +38,27 @@ void main() {
       await tester.tap(find.byType(FloatingActionButton));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Bogumił');
-      await tester.tap(find.text('Zapisz'));
+      await tapLabel(tester, pl.save);
+      expect(_sheet, findsOneWidget);
+      await tester.tap(find.byIcon(Icons.arrow_back));
       await tester.pumpAndSettle();
-      expect(find.text('Współczynniki'), findsOneWidget);
-      await tester.tap(find.byType(BackButton));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('C 10'), findsOneWidget);
+      expect(byIconLabel(pl.poleCialo), findsOneWidget);
+      expect(find.text('10'), findsNWidgets(3));
     });
 
-    testWidgets('delete: Anuluj keeps it, Usuń removes it', (tester) async {
+    testWidgets('delete: cancel keeps it, the bin removes it', (tester) async {
       final state = await pumpApp(tester);
       await state.addCharacter('Bogumił');
       await tester.pumpAndSettle();
       await tester.longPress(find.text('Bogumił'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Usuń'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Anuluj'));
-      await tester.pumpAndSettle();
+      await tapLabel(tester, pl.delete);
+      await tapLabel(tester, pl.cancel);
       expect(state.records, hasLength(1));
       await tester.longPress(find.text('Bogumił'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Usuń'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Usuń').last);
-      await tester.pumpAndSettle();
+      await tapLabel(tester, pl.delete);
+      await tapLabel(tester, pl.delete);
       expect(state.records, isEmpty);
     });
   });
@@ -68,7 +66,7 @@ void main() {
   group('last used character', () {
     testWidgets('a fresh store opens on the list', (tester) async {
       await pumpApp(tester);
-      expect(find.text('Epopeja — Karta Postaci'), findsOneWidget);
+      expect(find.byType(FloatingActionButton), findsOneWidget);
     });
 
     testWidgets('reopening lands on the sheet, and back reaches the list', (
@@ -83,12 +81,12 @@ void main() {
         EpopejaApp(state: state, locale: const Locale('pl')),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Współczynniki'), findsOneWidget);
+      expect(_sheet, findsOneWidget);
 
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(find.byIcon(Icons.arrow_back));
       await tester.pumpAndSettle();
       expect(find.text('Bogumił'), findsOneWidget);
-      expect(find.text('Współczynniki'), findsNothing);
+      expect(_sheet, findsNothing);
     });
 
     testWidgets('an unknown route still lands on the list', (tester) async {
@@ -97,7 +95,7 @@ void main() {
           .state<NavigatorState>(find.byType(Navigator))
           .pushNamed<void>('/nie-ma-takiej');
       await tester.pumpAndSettle();
-      expect(find.text('Brak postaci. Dodaj pierwszą.'), findsWidgets);
+      expect(byIconLabel(pl.charactersEmpty), findsWidgets);
       expect(state.records, isEmpty);
     });
 
@@ -112,7 +110,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(state.lastCharacterId, isNull);
-      expect(find.text('Brak postaci. Dodaj pierwszą.'), findsOneWidget);
+      expect(byIconLabel(pl.charactersEmpty), findsOneWidget);
     });
   });
 

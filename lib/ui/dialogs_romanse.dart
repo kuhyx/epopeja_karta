@@ -3,9 +3,26 @@ import 'dart:async';
 import 'package:epopeja_karta/l10n/generated/app_localizations.dart';
 import 'package:epopeja_karta/models/character.dart';
 import 'package:epopeja_karta/state/app_state.dart';
-import 'package:epopeja_karta/ui/dialogs.dart';
+import 'package:epopeja_karta/ui/content_text.dart';
+import 'package:epopeja_karta/ui/describe_change.dart';
+import 'package:epopeja_karta/ui/glyphs.dart';
+import 'package:epopeja_karta/ui/icon_dialog.dart';
 import 'package:epopeja_karta/ui/labels.dart';
 import 'package:flutter/material.dart';
+
+/// The BG's feeling: hearts counting its level (1–4) and its die.
+Widget uczucieBadge(AppLocalizations l, Uczucie u) => Row(
+  mainAxisSize: MainAxisSize.min,
+  children: <Widget>[
+    HeartPips(
+      filled: u.index + 1,
+      max: Uczucie.values.length,
+      semanticLabel: uczucieLabel(l, u),
+    ),
+    const SizedBox(width: 6),
+    Text(koscLabel(l, u.kosc)),
+  ],
+);
 
 /// The Romanse section: feelings, the feeling die and Jasność Umysłu.
 class RomanseSheet extends StatelessWidget {
@@ -26,62 +43,13 @@ class RomanseSheet extends StatelessWidget {
       builder: (context, _) {
         final c = state.characterOf(id);
         return SectionSheet(
-          title: l.sekcjaRomanse,
+          icon: kRomanseGlyph,
+          label: l.sekcjaRomanse,
           child: ListView(
             children: <Widget>[
-              for (final r in c.romanse)
-                Card(
-                  margin: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 4,
-                  ),
-                  child: Column(
-                    children: <Widget>[
-                      ListTile(
-                        title: Text(r.obiekt),
-                        subtitle: Text(
-                          '${uczucieLabel(l, r.uczucieBG)} · '
-                          '${uczucieObiektuLabel(l, r.uczucieObiektu)}',
-                        ),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.delete_outline),
-                          onPressed: () =>
-                              unawaited(state.removeRomans(id, r.id)),
-                        ),
-                      ),
-                      Row(
-                        children: <Widget>[
-                          const SizedBox(width: 8),
-                          IconButton(
-                            icon: const Icon(Icons.remove),
-                            onPressed: () => unawaited(
-                              state.adjustUczucieObiektu(id, r.id, -1),
-                            ),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.add),
-                            onPressed: () => unawaited(
-                              state.adjustUczucieObiektu(id, r.id, 1),
-                            ),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.casino_outlined),
-                            tooltip: l.rollFeeling,
-                            onPressed: () => unawaited(_roll(context, l, r.id)),
-                          ),
-                          if (r.wzajemnosc)
-                            Padding(
-                              padding: const EdgeInsets.only(left: 4),
-                              child: Chip(label: Text(l.wzajemnosc)),
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
+              for (final r in c.romanse) _card(context, l, r),
               ListTile(
-                leading: const Icon(Icons.add),
-                title: Text(l.addRomans),
+                leading: Icon(Icons.add, semanticLabel: l.addRomans),
                 onTap: () => unawaited(_add(context, l)),
               ),
             ],
@@ -90,6 +58,55 @@ class RomanseSheet extends StatelessWidget {
       },
     );
   }
+
+  Widget _card(BuildContext context, AppLocalizations l, Romans r) => Card(
+    margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+    child: Column(
+      children: <Widget>[
+        ListTile(
+          title: ContentText(r.obiekt.isEmpty ? kPusto : r.obiekt),
+          subtitle: Align(
+            alignment: Alignment.centerLeft,
+            child: uczucieBadge(l, r.uczucieBG),
+          ),
+          trailing: IconButton(
+            icon: Icon(Icons.delete_outline, semanticLabel: l.delete),
+            onPressed: () => unawaited(state.removeRomans(id, r.id)),
+          ),
+        ),
+        Row(
+          children: <Widget>[
+            const SizedBox(width: 8),
+            IconButton(
+              icon: Icon(Icons.remove, semanticLabel: l.romansObiekt),
+              onPressed: () =>
+                  unawaited(state.adjustUczucieObiektu(id, r.id, -1)),
+            ),
+            HeartPips(
+              filled: r.uczucieObiektu.index,
+              max: UczucieObiektu.values.length - 1,
+              semanticLabel: uczucieObiektuLabel(l, r.uczucieObiektu),
+            ),
+            IconButton(
+              icon: Icon(Icons.add, semanticLabel: l.romansObiekt),
+              onPressed: () =>
+                  unawaited(state.adjustUczucieObiektu(id, r.id, 1)),
+            ),
+            IconButton(
+              icon: Icon(kRollGlyph, semanticLabel: l.rollFeeling),
+              onPressed: () => unawaited(_roll(context, l, r.id)),
+            ),
+            if (r.wzajemnosc)
+              Icon(
+                kWzajemnoscGlyph,
+                semanticLabel: l.wzajemnosc,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+          ],
+        ),
+      ],
+    ),
+  );
 
   Future<void> _add(BuildContext context, AppLocalizations l) async {
     final result = await showDialog<(String, Uczucie)>(
@@ -110,39 +127,61 @@ class RomanseSheet extends StatelessWidget {
     if (result.efekt == EfektRzutu.jasnoscUmyslu) {
       final oslabienie = await showDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: Text(l.efektJasnosc),
-          content: Text(l.jasnoscBody),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l.jasnoscKeep),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: Text(l.jasnoscWeaken),
-            ),
-          ],
-        ),
+        builder: (context) => _JasnoscDialog(l: l),
       );
       await state.applyJasnosc(id, romansId, oslabienie: oslabienie ?? false);
       return;
     }
+    final efekt = efektGlyph(l, result.efekt);
     await showInfoDialog(
       context,
       l,
-      title: efektTitle(l, result.efekt),
-      body: l.feelingRoll(koscLabel(l, result.kosc), '${result.wynik}'),
+      icon: efekt.icon,
+      label: efekt.label,
+      iconColor: result.efekt == EfektRzutu.frenezja
+          ? Theme.of(context).colorScheme.error
+          : null,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(koscLabel(l, result.kosc)),
+          bigNumber(context, '${result.wynik}'),
+        ],
+      ),
     );
   }
 }
 
-/// Title shown for the outcome of a feeling roll.
-String efektTitle(AppLocalizations l, EfektRzutu efekt) => switch (efekt) {
-  EfektRzutu.poglebienie => l.efektPoglebienie,
-  EfektRzutu.frenezja => l.efektFrenezja,
-  EfektRzutu.brak || EfektRzutu.jasnoscUmyslu => l.efektBrak,
-};
+/// Jasność Umysłu: keep the feeling (heart) or weaken it for +1 PP
+/// (broken heart, `+1` beside the PP glyph).
+class _JasnoscDialog extends StatelessWidget {
+  const _JasnoscDialog({required this.l});
+
+  final AppLocalizations l;
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    icon: dialogGlyph(context, kJasnoscGlyph, l.efektJasnosc),
+    actionsAlignment: MainAxisAlignment.spaceEvenly,
+    actions: <Widget>[
+      IconButton.outlined(
+        onPressed: () => Navigator.pop(context, false),
+        icon: Icon(Icons.favorite, semanticLabel: l.jasnoscKeep),
+      ),
+      FilledButton.icon(
+        onPressed: () => Navigator.pop(context, true),
+        icon: Icon(Icons.heart_broken_outlined, semanticLabel: l.jasnoscWeaken),
+        label: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            const Text('+1 '),
+            Icon(intFieldGlyph(IntField.pp), size: 16),
+          ],
+        ),
+      ),
+    ],
+  );
+}
 
 class _AddRomansDialog extends StatefulWidget {
   const _AddRomansDialog({required this.l});
@@ -161,41 +200,35 @@ class _AddRomansDialogState extends State<_AddRomansDialog> {
   Widget build(BuildContext context) {
     final l = widget.l;
     return AlertDialog(
-      title: Text(l.addRomans),
+      icon: dialogGlyph(context, kRomanseGlyph, l.addRomans),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           TextField(
             controller: _obiekt,
             autofocus: true,
-            decoration: InputDecoration(labelText: l.romansObiekt),
+            decoration: InputDecoration(
+              prefixIcon: Icon(
+                Icons.person_outline,
+                semanticLabel: l.romansObiekt,
+              ),
+            ),
           ),
           DropdownButtonFormField<Uczucie>(
             initialValue: _uczucie,
             items: <DropdownMenuItem<Uczucie>>[
               for (final u in Uczucie.values)
-                DropdownMenuItem(value: u, child: Text(uczucieLabel(l, u))),
+                DropdownMenuItem(value: u, child: uczucieBadge(l, u)),
             ],
             onChanged: (v) => setState(() => _uczucie = v ?? _uczucie),
           ),
         ],
       ),
-      actions: <Widget>[
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l.cancel),
-        ),
-        FilledButton(
-          onPressed: () {
-            final obiekt = _obiekt.text.trim();
-            Navigator.pop(context, (
-              obiekt.isEmpty ? l.romansObiekt : obiekt,
-              _uczucie,
-            ));
-          },
-          child: Text(l.save),
-        ),
-      ],
+      actions: iconActions(
+        context,
+        l,
+        onSave: () => Navigator.pop(context, (_obiekt.text.trim(), _uczucie)),
+      ),
     );
   }
 }

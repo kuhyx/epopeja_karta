@@ -2,9 +2,13 @@ import 'dart:async';
 
 import 'package:design_system/design_system.dart';
 import 'package:epopeja_karta/l10n/generated/app_localizations.dart';
+import 'package:epopeja_karta/models/character.dart';
 import 'package:epopeja_karta/state/app_state.dart';
 import 'package:epopeja_karta/ui/character_screen.dart';
 import 'package:epopeja_karta/ui/character_tile.dart';
+import 'package:epopeja_karta/ui/content_text.dart';
+import 'package:epopeja_karta/ui/glyphs.dart';
+import 'package:epopeja_karta/ui/labels.dart';
 import 'package:epopeja_karta/ui/widgets.dart';
 import 'package:flutter/material.dart';
 
@@ -19,13 +23,13 @@ class CharacterListScreen extends StatelessWidget {
   Future<void> _add(BuildContext context, AppLocalizations l) async {
     final name = await showTextEditDialog(
       context,
-      title: l.addCharacter,
+      l,
+      icon: Icons.person_add_alt,
+      label: l.addCharacter,
       initial: '',
-      cancelLabel: l.cancel,
-      saveLabel: l.save,
     );
     if (name == null) return;
-    final c = await state.addCharacter(name.isEmpty ? l.unnamed : name);
+    final c = await state.addCharacter(name);
     if (!context.mounted) return;
     await Navigator.push<void>(
       context,
@@ -35,6 +39,12 @@ class CharacterListScreen extends StatelessWidget {
     );
   }
 
+  /// A name, or the person glyph for a character without one.
+  static Widget _imie(AppLocalizations l, String name) => name.isEmpty
+      ? Icon(Icons.person_outline, semanticLabel: l.unnamed)
+      : ContentText(name);
+
+  /// Asks once more, by glyph: the name, a cross and a red bin.
   Future<void> _delete(
     BuildContext context,
     AppLocalizations l,
@@ -44,18 +54,19 @@ class CharacterListScreen extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(l.deleteCharacterTitle),
-        content: Text(l.deleteCharacterBody(name)),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l.delete),
-          ),
-        ],
+        icon: Icon(
+          Icons.delete_forever_outlined,
+          semanticLabel: l.deleteCharacterTitle,
+          color: Theme.of(context).colorScheme.error,
+        ),
+        content: _imie(l, name),
+        actions: iconActions(
+          context,
+          l,
+          saveIcon: Icons.delete_forever_outlined,
+          saveLabel: l.delete,
+          onSave: () => Navigator.pop(context, true),
+        ),
       ),
     );
     if (ok ?? false) await state.deleteCharacter(id);
@@ -73,9 +84,8 @@ class CharacterListScreen extends StatelessWidget {
       context: context,
       builder: (context) => SafeArea(
         child: ListTile(
-          leading: const Icon(Icons.delete_outline),
-          title: Text(l.delete),
-          subtitle: Text(name),
+          leading: Icon(Icons.delete_outline, semanticLabel: l.delete),
+          title: _imie(l, name),
           onTap: () => Navigator.pop(context, true),
         ),
       ),
@@ -88,13 +98,20 @@ class CharacterListScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l.appTitle)),
+      appBar: AppBar(),
       body: AnimatedBuilder(
         animation: state,
         builder: (context, _) {
           final records = state.records;
           if (records.isEmpty) {
-            return Center(child: Text(l.charactersEmpty));
+            return Center(
+              child: Icon(
+                Icons.group_add_outlined,
+                size: 64,
+                semanticLabel: l.charactersEmpty,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            );
           }
           // Tiles in a paged grid, so the screen never scrolls vertically no
           // matter how many characters there are; the per-character delete
@@ -105,17 +122,25 @@ class CharacterListScreen extends StatelessWidget {
             itemCount: records.length,
             itemBuilder: (context, i) {
               final c = records[i].current;
-              final name = c.name.isEmpty ? l.unnamed : c.name;
               return CharacterTile(
-                name: name,
-                stats: 'C ${c.cialo} · R ${c.rozum} · W ${c.wola} · PP ${c.pp}',
+                name: _imie(l, c.name),
+                stats: <(IconData, String, int)>[
+                  for (final (f, v) in <(IntField, int)>[
+                    (IntField.cialo, c.cialo),
+                    (IntField.rozum, c.rozum),
+                    (IntField.wola, c.wola),
+                    (IntField.pp, c.pp),
+                  ])
+                    (intFieldGlyph(f), intFieldLabel(l, f), v),
+                ],
                 onTap: () => Navigator.push<void>(
                   context,
                   MaterialPageRoute<void>(
                     builder: (_) => CharacterScreen(state: state, id: c.id),
                   ),
                 ),
-                onLongPress: () => unawaited(_actions(context, l, c.id, name)),
+                onLongPress: () =>
+                    unawaited(_actions(context, l, c.id, c.name)),
               );
             },
           );
@@ -123,8 +148,7 @@ class CharacterListScreen extends StatelessWidget {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => unawaited(_add(context, l)),
-        tooltip: l.addCharacter,
-        child: const Icon(Icons.add),
+        child: Icon(Icons.add, semanticLabel: l.addCharacter),
       ),
     );
   }

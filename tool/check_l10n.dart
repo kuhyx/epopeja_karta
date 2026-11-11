@@ -25,10 +25,6 @@ const Set<String> kSameInBothLocales = <String>{
   // Abbreviations and pure punctuation layouts, with no words to translate.
   'ok',
   'polePP',
-  'histNumber',
-  'histWybor',
-  'uslugaOpis',
-  'romansePodsumowanie',
   // Rulebook proper nouns: Latin or French loans an English edition of the
   // starter would keep verbatim.
   'pochNazwaInfamis',
