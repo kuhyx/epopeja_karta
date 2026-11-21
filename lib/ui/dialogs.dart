@@ -7,7 +7,7 @@ import 'package:epopeja_karta/ui/content_text.dart';
 import 'package:epopeja_karta/ui/glyphs.dart';
 import 'package:epopeja_karta/ui/labels.dart';
 import 'package:epopeja_karta/ui/widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 export 'package:epopeja_karta/ui/dialogs_romanse.dart';
 export 'package:epopeja_karta/ui/dialogs_uslugi.dart';

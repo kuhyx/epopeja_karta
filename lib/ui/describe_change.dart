@@ -7,7 +7,7 @@ import 'package:epopeja_karta/state/app_state.dart';
 import 'package:epopeja_karta/ui/glyphs.dart';
 import 'package:epopeja_karta/ui/icon_dialog.dart';
 import 'package:epopeja_karta/ui/labels.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One glyph of a history row and the name it is spoken as.
 typedef ChangeGlyph = ({IconData icon, String label});

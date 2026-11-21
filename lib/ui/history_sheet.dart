@@ -4,7 +4,7 @@ import 'package:epopeja_karta/models/history.dart';
 import 'package:epopeja_karta/ui/content_text.dart';
 import 'package:epopeja_karta/ui/describe_change.dart';
 import 'package:epopeja_karta/ui/icon_dialog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Every version of one character, newest first: glyphs say what changed,
 /// numbers and names say to what. A restore arrow sits on every version

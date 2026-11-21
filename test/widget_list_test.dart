@@ -1,8 +1,9 @@
 import 'package:epopeja_karta/app.dart';
 import 'package:epopeja_karta/models/character.dart';
 import 'package:epopeja_karta/state/app_state.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'label_finders.dart';
 import 'widget_helpers.dart';
 

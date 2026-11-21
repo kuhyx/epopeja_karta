@@ -7,7 +7,7 @@ import 'package:epopeja_karta/ui/content_text.dart';
 import 'package:epopeja_karta/ui/glyphs.dart';
 import 'package:epopeja_karta/ui/icon_dialog.dart';
 import 'package:epopeja_karta/ui/labels.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The Usługi section: the list, the Test Wiarygodności roll and adding.
 class UslugiSheet extends StatelessWidget {

@@ -3,7 +3,7 @@ import 'package:epopeja_karta/l10n/generated/app_localizations.dart';
 import 'package:epopeja_karta/state/app_state.dart';
 import 'package:epopeja_karta/ui/character_list_screen.dart';
 import 'package:epopeja_karta/ui/character_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Motyw ze wspólnego `unified-design-system` — ta sama paleta co w
 /// pozostałych aplikacjach i ten sam akcent co glif ikony (`#B8862E`).
@@ -50,12 +50,20 @@ class EpopejaApp extends StatelessWidget {
   /// dostępny, ale to polska wersja jest tą, którą się gra.
   static const Locale domyslnyJezyk = Locale('pl');
 
+  /// material_ui ships its own MaterialLocalizations type, so its delegates
+  /// replace the flutter_localizations ones that the generated
+  /// `AppLocalizations.localizationsDelegates` lists.
+  static const List<LocalizationsDelegate<dynamic>> delegaty = [
+    AppLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
+  ];
+
   @override
   Widget build(BuildContext context) => MaterialApp(
     onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
     theme: ThemeData(useMaterial3: true, colorScheme: _scheme),
     locale: locale ?? domyslnyJezyk,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: delegaty,
     supportedLocales: AppLocalizations.supportedLocales,
     // No `home:` — WidgetsApp asserts that it cannot coexist with
     // onGenerateInitialRoutes, and the initial *stack* is the whole point.

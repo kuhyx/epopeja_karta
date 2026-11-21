@@ -4,8 +4,9 @@ import 'package:epopeja_karta/app.dart';
 import 'package:epopeja_karta/l10n/generated/app_localizations.dart';
 import 'package:epopeja_karta/l10n/generated/app_localizations_en.dart';
 import 'package:epopeja_karta/ui/character_screen.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'label_finders.dart';
 import 'widget_helpers.dart';
 
@@ -55,7 +56,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           locale: const Locale('pl'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: EpopejaApp.delegaty,
           supportedLocales: AppLocalizations.supportedLocales,
           home: CharacterScreen(
             state: state,
@@ -82,7 +83,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           locale: const Locale('pl'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: EpopejaApp.delegaty,
           supportedLocales: AppLocalizations.supportedLocales,
           home: CharacterScreen(
             state: state,

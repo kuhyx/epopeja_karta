@@ -4,7 +4,7 @@
 library;
 
 import 'package:epopeja_karta/models/character.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Glyph of a numeric field.
 IconData intFieldGlyph(IntField pole) => switch (pole) {

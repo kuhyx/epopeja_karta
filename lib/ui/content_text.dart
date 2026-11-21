@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Text the app only displays: names the player typed and rulebook
 /// entries. Everything the app itself says is a glyph or a number; this

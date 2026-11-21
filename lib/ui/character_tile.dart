@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One character on the list grid: name over the headline stats, each a
 /// glyph and its number.

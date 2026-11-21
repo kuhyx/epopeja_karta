@@ -1,7 +1,7 @@
 import 'package:epopeja_karta/l10n/generated/app_localizations_pl.dart';
 import 'package:epopeja_karta/ui/content_text.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Polish messages, the language the app pins; tests look controls up by
 /// the spoken label they carry instead of by painted text.

@@ -11,7 +11,7 @@ import 'package:epopeja_karta/ui/history_sheet.dart';
 import 'package:epopeja_karta/ui/labels.dart';
 import 'package:epopeja_karta/ui/print_sheet.dart';
 import 'package:epopeja_karta/ui/widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'character_screen_actions.dart';
 part 'character_screen_fields.dart';

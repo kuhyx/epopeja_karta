@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:epopeja_karta/app.dart';
 import 'package:epopeja_karta/state/app_state.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Application entry point: loads persisted characters, then runs the app.

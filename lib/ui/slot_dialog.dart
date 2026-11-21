@@ -3,7 +3,7 @@ import 'package:epopeja_karta/models/character.dart';
 import 'package:epopeja_karta/ui/glyphs.dart';
 import 'package:epopeja_karta/ui/icon_dialog.dart';
 import 'package:epopeja_karta/ui/labels.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Edits one equipment slot: its name and, per the starter, the damage die
 /// it deals when the item is a weapon.

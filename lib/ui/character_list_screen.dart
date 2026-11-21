@@ -10,7 +10,8 @@ import 'package:epopeja_karta/ui/content_text.dart';
 import 'package:epopeja_karta/ui/glyphs.dart';
 import 'package:epopeja_karta/ui/labels.dart';
 import 'package:epopeja_karta/ui/widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:kuhy_credit/kuhy_credit.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Lists every character and lets the user open, add or delete one.
 class CharacterListScreen extends StatelessWidget {
@@ -98,7 +99,11 @@ class CharacterListScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(),
+      // The shared "Created by kuhy" logo; its panel opens downward from the
+      // bar's end corner.
+      appBar: AppBar(
+        actions: const [KuhyCredit(size: 40, below: true), SizedBox(width: 8)],
+      ),
       body: AnimatedBuilder(
         animation: state,
         builder: (context, _) {

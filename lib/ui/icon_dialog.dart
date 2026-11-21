@@ -1,5 +1,5 @@
 import 'package:epopeja_karta/l10n/generated/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shown where a value is empty: a dash instead of a word like "brak".
 const String kPusto = '—';
