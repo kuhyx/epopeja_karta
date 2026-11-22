@@ -23,6 +23,9 @@ Future<void> tapLabel(WidgetTester tester, String label) async {
 /// arrows and dashes are not words.
 final RegExp _word = RegExp(r'\p{L}{2,}', unicode: true);
 
+/// One tooltip word: no whitespace or sentence punctuation, 20 chars max.
+final RegExp _oneWord = RegExp(r'^[^\s.!?,;:]{1,20}$');
+
 /// Every painted string on screen that holds a word and is not marked as
 /// content ([ContentText]) or typed by the user ([EditableText]).
 List<String> wordsOnScreen() {
@@ -38,9 +41,13 @@ List<String> wordsOnScreen() {
     final text = (e.widget as RichText).text.toPlainText();
     if (_word.hasMatch(text)) out.add(text);
   }
+  // textgate's one-word tooltip exception: a single word naming a glyph
+  // is allowed; anything longer still counts as painted text.
   for (final e in find.byType(Tooltip).evaluate()) {
     final message = (e.widget as Tooltip).message ?? '';
-    if (_word.hasMatch(message)) out.add('tooltip: $message');
+    if (_word.hasMatch(message) && !_oneWord.hasMatch(message)) {
+      out.add('tooltip: $message');
+    }
   }
   return out;
 }

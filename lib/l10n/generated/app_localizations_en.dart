@@ -45,6 +45,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get historyTooltip => 'History';
 
   @override
+  String get tooltip_history => 'History';
+
+  @override
+  String get tooltip_restore => 'Restore';
+
+  @override
+  String get tooltip_roll => 'Roll';
+
+  @override
+  String get tooltip_firearm => 'Firearm';
+
+  @override
+  String get tooltip_keep => 'Keep';
+
+  @override
+  String get tooltip_weaken => 'Weaken';
+
+  @override
   String get historyTitle => 'Change history';
 
   @override

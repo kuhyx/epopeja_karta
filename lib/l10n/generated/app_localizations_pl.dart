@@ -45,6 +45,24 @@ class AppLocalizationsPl extends AppLocalizations {
   String get historyTooltip => 'Historia';
 
   @override
+  String get tooltip_history => 'Historia';
+
+  @override
+  String get tooltip_restore => 'Przywróć';
+
+  @override
+  String get tooltip_roll => 'Rzut';
+
+  @override
+  String get tooltip_firearm => 'Palna';
+
+  @override
+  String get tooltip_keep => 'Zachowaj';
+
+  @override
+  String get tooltip_weaken => 'Osłab';
+
+  @override
   String get historyTitle => 'Historia zmian';
 
   @override

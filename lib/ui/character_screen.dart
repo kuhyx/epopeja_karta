@@ -81,6 +81,7 @@ class CharacterScreen extends StatelessWidget {
                 onPressed: r.canRedo ? () => unawaited(state.redo(id)) : null,
               ),
               IconButton(
+                tooltip: l.tooltip_history,
                 icon: Icon(Icons.history, semanticLabel: l.historyTooltip),
                 onPressed: () => unawaited(_showHistory(context, l, r)),
               ),

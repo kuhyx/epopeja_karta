@@ -62,6 +62,7 @@ class UslugiSheet extends StatelessWidget {
                     children: <Widget>[
                       if (u.okres != OkresUslugi.stala)
                         IconButton(
+                          tooltip: l.tooltip_roll,
                           icon: Icon(kRollGlyph, semanticLabel: l.testWG),
                           onPressed: () => unawaited(_testWG(context, l, u)),
                         ),

@@ -73,6 +73,7 @@ class HistorySheet extends StatelessWidget {
             trailing: isCurrent
                 ? null
                 : IconButton(
+                    tooltip: l.tooltip_restore,
                     icon: Icon(Icons.restore, semanticLabel: l.restore),
                     onPressed: () {
                       Navigator.pop(context);

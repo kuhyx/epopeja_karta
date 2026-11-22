@@ -169,11 +169,14 @@ extension _CharacterFields on CharacterScreen {
             ),
             if (s.bron) ...<Widget>[
               if (s.palna)
-                Icon(
-                  kPalnaGlyph,
-                  size: 16,
-                  semanticLabel: l.bronPalna,
-                  color: theme.colorScheme.primary,
+                Tooltip(
+                  message: l.tooltip_firearm,
+                  child: Icon(
+                    kPalnaGlyph,
+                    size: 16,
+                    semanticLabel: l.bronPalna,
+                    color: theme.colorScheme.primary,
+                  ),
                 ),
               const SizedBox(width: 4),
               Text(
@@ -182,18 +185,21 @@ extension _CharacterFields on CharacterScreen {
                   color: theme.colorScheme.primary,
                 ),
               ),
-              InkResponse(
-                radius: 18,
-                onTap: () => unawaited(_rollObrazenia(context, l, i)),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 3,
-                  ),
-                  child: Icon(
-                    kRollGlyph,
-                    size: 18,
-                    semanticLabel: l.rzutObrazen,
+              Tooltip(
+                message: l.tooltip_roll,
+                child: InkResponse(
+                  radius: 18,
+                  onTap: () => unawaited(_rollObrazenia(context, l, i)),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 3,
+                    ),
+                    child: Icon(
+                      kRollGlyph,
+                      size: 18,
+                      semanticLabel: l.rzutObrazen,
+                    ),
                   ),
                 ),
               ),

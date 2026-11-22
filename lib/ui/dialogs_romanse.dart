@@ -93,6 +93,7 @@ class RomanseSheet extends StatelessWidget {
                   unawaited(state.adjustUczucieObiektu(id, r.id, 1)),
             ),
             IconButton(
+              tooltip: l.tooltip_roll,
               icon: Icon(kRollGlyph, semanticLabel: l.rollFeeling),
               onPressed: () => unawaited(_roll(context, l, r.id)),
             ),
@@ -165,18 +166,25 @@ class _JasnoscDialog extends StatelessWidget {
     actionsAlignment: MainAxisAlignment.spaceEvenly,
     actions: <Widget>[
       IconButton.outlined(
+        tooltip: l.tooltip_keep,
         onPressed: () => Navigator.pop(context, false),
         icon: Icon(Icons.favorite, semanticLabel: l.jasnoscKeep),
       ),
-      FilledButton.icon(
-        onPressed: () => Navigator.pop(context, true),
-        icon: Icon(Icons.heart_broken_outlined, semanticLabel: l.jasnoscWeaken),
-        label: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            const Text('+1 '),
-            Icon(intFieldGlyph(IntField.pp), size: 16),
-          ],
+      Tooltip(
+        message: l.tooltip_weaken,
+        child: FilledButton.icon(
+          onPressed: () => Navigator.pop(context, true),
+          icon: Icon(
+            Icons.heart_broken_outlined,
+            semanticLabel: l.jasnoscWeaken,
+          ),
+          label: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              const Text('+1 '),
+              Icon(intFieldGlyph(IntField.pp), size: 16),
+            ],
+          ),
         ),
       ),
     ],

@@ -170,6 +170,42 @@ abstract class AppLocalizations {
   /// **'Historia'**
   String get historyTooltip;
 
+  /// No description provided for @tooltip_history.
+  ///
+  /// In pl, this message translates to:
+  /// **'Historia'**
+  String get tooltip_history;
+
+  /// No description provided for @tooltip_restore.
+  ///
+  /// In pl, this message translates to:
+  /// **'Przywróć'**
+  String get tooltip_restore;
+
+  /// No description provided for @tooltip_roll.
+  ///
+  /// In pl, this message translates to:
+  /// **'Rzut'**
+  String get tooltip_roll;
+
+  /// No description provided for @tooltip_firearm.
+  ///
+  /// In pl, this message translates to:
+  /// **'Palna'**
+  String get tooltip_firearm;
+
+  /// No description provided for @tooltip_keep.
+  ///
+  /// In pl, this message translates to:
+  /// **'Zachowaj'**
+  String get tooltip_keep;
+
+  /// No description provided for @tooltip_weaken.
+  ///
+  /// In pl, this message translates to:
+  /// **'Osłab'**
+  String get tooltip_weaken;
+
   /// No description provided for @historyTitle.
   ///
   /// In pl, this message translates to:
