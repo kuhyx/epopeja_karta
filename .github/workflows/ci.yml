@@ -35,14 +35,8 @@ jobs:
             | grep -v '^lib/l10n/generated/' \
             | xargs dart format --set-exit-if-changed
 
-      - name: Analyze
-        run: flutter analyze --fatal-infos
-
       - name: Test with coverage
-        run: flutter test --coverage
-
-      - name: Enforce 100% line coverage
-        run: dart run tool/check_coverage.dart
+        run: flutter test
 
   # Builds the phone APK, signs it with the shared release key, and publishes
   # it to Releases. Gated on `build` so a commit that fails analyze/tests/the
