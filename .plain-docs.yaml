@@ -1,0 +1,49 @@
+# Game words from the Epopeja rule book. Each keeps the rule book's sense.
+lang: pl
+names:
+  Epopeja: Epopeja daje graczom świat, a każdy gracz ma w nim postać.
+  Starter: Starter daje graczom tabele na start gry.
+  OCHR: OCHR mówi, ile ran zniesie postać.
+  PP: PP liczy punkty pasji postaci.
+  Android: Telefon ma w sobie system Android.
+  PDF: PDF trzyma stronę tak, jak ją widać na kartce.
+  A4: A4 mówi, jak duża jest kartka.
+terms:
+  postać:
+    means: Każdy gracz ma w grze swoją postać.
+  karta:
+    means: Karta trzyma dane jednej postaci.
+  wiarygodność:
+    means: Wiarygodność mówi, ile usług postać może mieć w tym samym czasie.
+  usługa:
+    means: Usługa daje postaci pomoc za punkty.
+  romans:
+    means: Romans łączy postać z kimś z gry.
+  zasób:
+    forms: [zasób, zasoby, zasobów, zasobu]
+    means: Zasób trzyma punkty, które postać traci w grze.
+  pochodzenie:
+    means: Pochodzenie mówi, skąd postać przyszła do gry.
+  uczucie:
+    means: Uczucie mówi, jak mocno postać kocha drugą stronę.
+  cofnąć:
+    forms: [cofnąć, cofać, cofa, cofasz, cofnij, cofnięciu, cofnięcie]
+    means: Cofnąć znaczy wrócić do wersji tuż przed nową zmianą.
+  przywrócić:
+    forms: [przywrócić, przywraca, przywróć, przywrócenie]
+    means: Przycisk Przywróć stawia starą wersję na końcu listy.
+  druk:
+    forms: [druk, wydruk, drukować, drukarka]
+    means: Druk daje kartę na papierze.
+  tłumaczenie:
+    forms: [tłumaczenie, tłumaczyć]
+    means: Tłumaczenie daje ten sam tekst w innym języku.
+  pokrycie:
+    forms: [pokrycie, pokrywać]
+    means: Pokrycie mówi, ile linii kodu sprawdzają testy.
+  analiza:
+    means: Analiza czyta kod i szuka w nim błędów.
+  ikona:
+    means: Ikona daje aplikacji mały obraz na ekranie telefonu.
+  ołówek:
+    means: Gracz pisze ołówkiem na karcie, a potem może to zmienić.
