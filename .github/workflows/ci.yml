@@ -53,8 +53,11 @@ jobs:
   release:
     name: release (APK)
     needs: build
-    # Publishes on a push to main, or on a manual rebuild. Never on a PR.
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    # Manual only. The repo was created anew on 2026-12-23: it has no signing
+    # secrets, and github.run_number starts at 1 again while phones already
+    # have build 43, so an APK from here would be refused as a downgrade.
+    # Before running it: set the four ANDROID_* secrets and raise the number.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # A cold runner builds this in ~7 minutes. The cap exists because R8 once
     # OOM'd and Gradle then sat there for 32 minutes without exiting, which a
