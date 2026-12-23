@@ -411,10 +411,10 @@ packages:
     dependency: "direct main"
     description:
       name: pdf
-      sha256: "6e40827f370d196e97c6611724d923a3d86c431ce8e2ce1e59edd03a67a1a6e6"
+      sha256: dbd5790e1fd15aec61fa92583db8957511f16f761c3f57c1908a7b9b43ef0f2d
       url: "https://pub.dev"
     source: hosted
-    version: "3.13.1"
+    version: "3.14.0"
   pdf_widget_wrapper:
     dependency: transitive
     description:
@@ -459,10 +459,10 @@ packages:
     dependency: "direct main"
     description:
       name: printing
-      sha256: "0f72f29f2e08b8453b7a45b6c7781eb792b1da3468bf0910be0eb3b1d6781f49"
+      sha256: a9be3bc01583678c41d7fdae3e2158fa8c30cad18eff497cf2615e71b55c262b
       url: "https://pub.dev"
     source: hosted
-    version: "5.15.1"
+    version: "6.0.0"
   pub_semver:
     dependency: transitive
     description:
@@ -661,13 +661,13 @@ packages:
     source: hosted
     version: "15.2.0"
   web:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: web
-      sha256: "868d88a33d8a87b18ffc05f9f030ba328ffefba92d6c127917a2ba740f9cfe4a"
+      sha256: e119e82ac4795c7925103b7cf3768191f33941b99e7ccffbd6c645201d9f606b
       url: "https://pub.dev"
     source: hosted
-    version: "1.1.1"
+    version: "1.1.2"
   xdg_directories:
     dependency: transitive
     description:

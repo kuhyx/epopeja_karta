@@ -1,11 +1,11 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:epopeja_karta/models/character.dart';
 import 'package:epopeja_karta/models/history.dart';
 import 'package:epopeja_karta/models/rulebook.dart';
 import 'package:epopeja_karta/state/app_state_results.dart';
+import 'package:epopeja_karta/store/character_store.dart';
 import 'package:flutter/foundation.dart';
 
 export 'app_state_results.dart';
@@ -17,18 +17,18 @@ part 'app_state_romance.dart';
 typedef Clock = DateTime Function();
 
 /// Root application state: owns all character records, persists them as
-/// a single JSON file and applies every mutation as a new [Wersja].
+/// a single JSON text and applies every mutation as a new [Wersja].
 ///
 /// New edits truncate any redo tail (standard undo semantics); restoring
 /// from history appends a fresh version instead of rewriting the log.
 class AppState extends ChangeNotifier {
-  /// Creates the state persisting into [_dir]; [random] and [clock] are
+  /// Creates the state persisting into [_store]; [random] and [clock] are
   /// injectable for deterministic tests.
-  AppState({required this._dir, Random? random, Clock? clock})
+  AppState({required this._store, Random? random, Clock? clock})
     : _random = random ?? Random(),
       _clock = clock ?? DateTime.now;
 
-  final Directory _dir;
+  final CharacterStore _store;
   final Random _random;
   final Clock _clock;
   final List<CharacterRecord> _records = <CharacterRecord>[];
@@ -44,8 +44,6 @@ class AppState extends ChangeNotifier {
   String? get lastCharacterId =>
       _records.any((r) => r.id == _lastCharacterId) ? _lastCharacterId : null;
 
-  File get _file => File('${_dir.path}/characters.json');
-
   /// Loads the store from disk; a missing or corrupt file yields an
   /// empty store.
   ///
@@ -54,8 +52,10 @@ class AppState extends ChangeNotifier {
   /// `testWidgets`' fake-async zone, which would make the UI untestable.
   Future<void> load() async {
     try {
-      final raw = _file.readAsStringSync();
-      final data = jsonDecode(raw) as Map<String, Object?>;
+      final raw = _store.read();
+      final data = raw == null
+          ? const <String, Object?>{}
+          : jsonDecode(raw) as Map<String, Object?>;
       final list = <CharacterRecord>[
         for (final e
             in (data['characters'] as List<Object?>?) ?? const <Object?>[])
@@ -78,7 +78,7 @@ class AppState extends ChangeNotifier {
       'lastCharacterId': _lastCharacterId,
       'characters': _records.map((r) => r.toJson()).toList(),
     };
-    _file.writeAsStringSync(jsonEncode(data));
+    _store.write(jsonEncode(data));
   }
 
   /// Records [id] as the character to open on the next start.

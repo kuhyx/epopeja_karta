@@ -19,7 +19,7 @@ const List<String> kUiConstructors = <String>['Text(', 'pw.Text('];
 final RegExp _polishLetter = RegExp('[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]');
 final RegExp _letter = RegExp(r'\p{L}', unicode: true);
 final RegExp _interpolation = RegExp(r'\$\{[^}]*\}|\$[A-Za-z_]\w*');
-final RegExp _stringLiteral =RegExp(r"'((?:[^'\\\n]|\\.)*)'");
+final RegExp _stringLiteral = RegExp(r"'((?:[^'\\\n]|\\.)*)'");
 
 /// Strips comments so Polish prose in documentation never trips rule 2.
 ///

@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:epopeja_karta/app.dart';
 import 'package:epopeja_karta/models/character.dart';
 import 'package:epopeja_karta/state/app_state.dart';
+import 'package:epopeja_karta/store/file_store.dart';
 import 'package:epopeja_karta/ui/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,7 +17,7 @@ AppState freshState({Random? random, Clock? clock}) {
   final dir = Directory.systemTemp.createTempSync('epopeja_widget_');
   addTearDown(() => dir.deleteSync(recursive: true));
   return AppState(
-    dir: dir,
+    store: FileStore(dir),
     random: random,
     clock: clock ?? tickingClock(DateTime(2026, 8, 3, 12)),
   );

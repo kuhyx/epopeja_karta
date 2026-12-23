@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:epopeja_karta/models/character.dart';
 import 'package:epopeja_karta/models/history.dart';
 import 'package:epopeja_karta/state/app_state.dart';
+import 'package:epopeja_karta/store/file_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'app_state_helpers.dart';
 import 'support.dart';
@@ -45,7 +46,7 @@ void main() {
     test('a missing file yields an empty store', () async {
       final dir = Directory.systemTemp.createTempSync('epopeja_test_');
       addTearDown(() => dir.deleteSync(recursive: true));
-      final fresh = AppState(dir: dir);
+      final fresh = AppState(store: FileStore(dir));
       await fresh.load();
       expect(fresh.records, isEmpty);
     });
@@ -54,7 +55,7 @@ void main() {
       final dir = Directory.systemTemp.createTempSync('epopeja_test_');
       addTearDown(() => dir.deleteSync(recursive: true));
       File('${dir.path}/characters.json').writeAsStringSync('{not valid');
-      final fresh = AppState(dir: dir);
+      final fresh = AppState(store: FileStore(dir));
       await fresh.load();
       expect(fresh.records, isEmpty);
     });
@@ -63,13 +64,13 @@ void main() {
       final dir = Directory.systemTemp.createTempSync('epopeja_test_');
       addTearDown(() => dir.deleteSync(recursive: true));
       final first = AppState(
-        dir: dir,
+        store: FileStore(dir),
         clock: tickingClock(DateTime(2026, 8, 3, 12)),
       );
       final c = await first.addCharacter('Bogumił');
       await first.adjustInt(c.id, IntField.cialo, 2);
 
-      final second = AppState(dir: dir);
+      final second = AppState(store: FileStore(dir));
       await second.load();
       expect(second.records, hasLength(1));
       expect(second.characterOf(c.id).name, 'Bogumił');
@@ -161,14 +162,14 @@ void main() {
       addTearDown(() => dir.deleteSync(recursive: true));
 
       final first = AppState(
-        dir: dir,
+        store: FileStore(dir),
         clock: tickingClock(DateTime(2026, 8, 3)),
       );
       await first.load();
       final c = await first.addCharacter(nazwa);
       await first.setText(c.id, StringField.pochodzenie, wszystkie);
 
-      final second = AppState(dir: dir);
+      final second = AppState(store: FileStore(dir));
       await second.load();
       final reloaded = second.characterOf(c.id);
       expect(reloaded.name, nazwa);
@@ -185,14 +186,14 @@ void main() {
         addTearDown(() => dir.deleteSync(recursive: true));
 
         final first = AppState(
-          dir: dir,
+          store: FileStore(dir),
           clock: tickingClock(DateTime(2026, 8, 3)),
         );
         await first.load();
         final c = await first.addCharacter('Test');
         await first.setText(c.id, StringField.name, nazwa);
 
-        final second = AppState(dir: dir);
+        final second = AppState(store: FileStore(dir));
         await second.load();
         // A text change records only which field moved (`histText` takes just
         // `pole`); the value itself lives in the snapshot, so that is where

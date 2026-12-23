@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:epopeja_karta/state/app_state.dart';
+import 'package:epopeja_karta/store/file_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
@@ -16,7 +17,7 @@ Future<(AppState, String)> freshState({
   final dir = Directory.systemTemp.createTempSync('epopeja_test_');
   addTearDown(() => dir.deleteSync(recursive: true));
   final state = AppState(
-    dir: dir,
+    store: FileStore(dir),
     random: random,
     clock: tickingClock(DateTime(2026, 8, 3, 12)),
   );

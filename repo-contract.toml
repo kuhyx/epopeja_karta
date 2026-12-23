@@ -1,0 +1,11 @@
+# [site_app]: the browser version served at kuhy.duckdns.org/apps
+# (rules: ~/src/utils/site_app/CLAUDE.md).
+
+[site_app]
+name = "epopeja-karta"
+title = "Epopeja: karta postaci"
+summary = "Character sheets for the Polish RPG Epopeja, kept in your browser. The app is in Polish."
+kind = "tool"
+build = "scripts/build_site_app.sh"
+dist = "build/site"
+limits = "Your characters stay in this one browser; there is no sync or export of saves."
