@@ -7,33 +7,38 @@ String _wybor(String? nazwa, String tekst) =>
 
 /// Builders for the fixed-height blocks of the character sheet.
 extension _CharacterFields on CharacterScreen {
+  /// Pochodzenie and Poziom share a row; the Postawy get a whole one, as an
+  /// advanced character has several.
   Widget _tozsamosc(BuildContext context, AppLocalizations l, Character c) =>
-      Row(
+      Column(
         children: <Widget>[
-          Expanded(
-            child: _chipPole(
-              context,
-              stringFieldGlyph(StringField.pochodzenie),
-              l.pochodzenie,
-              _wybor(
-                c.pochodzenieId == null
-                    ? null
-                    : pochodzenieNazwa(l, c.pochodzenieId!),
-                c.pochodzenie,
+          Row(
+            children: <Widget>[
+              Expanded(
+                flex: 3,
+                child: _chipPole(
+                  context,
+                  stringFieldGlyph(StringField.pochodzenie),
+                  l.pochodzenie,
+                  _wybor(
+                    c.pochodzenieId == null
+                        ? null
+                        : pochodzenieNazwa(l, c.pochodzenieId!),
+                    c.pochodzenie,
+                  ),
+                  () => unawaited(_editPochodzenie(context, l, c)),
+                ),
               ),
-              () => unawaited(_editPochodzenie(context, l, c)),
-            ),
+              _cell(l, IntField.poziom, c.poziom),
+            ],
           ),
-          Expanded(
-            child: _chipPole(
-              context,
-              stringFieldGlyph(StringField.postawa),
-              l.postawa,
-              _wybor(
-                c.postawaId == null ? null : postawaNazwa(l, c.postawaId!),
-                c.postawa,
-              ),
-              () => unawaited(_editPostawa(context, l, c)),
+          _chipPole(
+            context,
+            stringFieldGlyph(StringField.postawa),
+            l.postawy,
+            _wybor(null, postawyNazwy(l, c.postawyId, c.postawa).join(', ')),
+            () => unawaited(
+              _showSheet(context, PostawySheet(state: state, id: id)),
             ),
           ),
         ],
@@ -167,6 +172,22 @@ extension _CharacterFields on CharacterScreen {
                 ),
               ),
             ),
+            if (s.pancerz > 0) ...<Widget>[
+              Icon(
+                kPancerzGlyph,
+                size: 16,
+                semanticLabel: l.pancerz,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                pancerzLabel(s.pancerz),
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+              const SizedBox(width: 6),
+            ],
             if (s.bron) ...<Widget>[
               if (s.palna)
                 Tooltip(

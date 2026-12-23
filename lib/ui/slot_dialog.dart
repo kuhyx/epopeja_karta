@@ -5,8 +5,10 @@ import 'package:epopeja_karta/ui/icon_dialog.dart';
 import 'package:epopeja_karta/ui/labels.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Edits one equipment slot: its name and, per the starter, the damage die
-/// it deals when the item is a weapon.
+/// Edits one equipment slot: its name, the damage die it deals when the item
+/// is a weapon, and how much damage it takes off a hit when it is armour.
+///
+/// Pops the edited [EkwipunekSlot], or nothing when cancelled.
 class EkwipunekSlotDialog extends StatefulWidget {
   /// Creates the editor for [slot] (0-based) holding [wartosc].
   const EkwipunekSlotDialog({
@@ -35,11 +37,14 @@ class _EkwipunekSlotDialogState extends State<EkwipunekSlotDialog> {
   );
   late KoscBroni? _kosc = widget.wartosc.kosc;
   late bool _palna = widget.wartosc.palna;
+  late int _pancerz = widget.wartosc.pancerz;
 
   @override
   Widget build(BuildContext context) {
     final l = widget.l;
     return AlertDialog(
+      // Four rows plus the keyboard do not fit a small phone.
+      scrollable: true,
       icon: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
@@ -88,16 +93,35 @@ class _EkwipunekSlotDialogState extends State<EkwipunekSlotDialog> {
               value: _palna,
               onChanged: (v) => setState(() => _palna = v),
             ),
+          DropdownButtonFormField<int>(
+            initialValue: _pancerz.clamp(0, EkwipunekSlot.maxPancerz),
+            decoration: InputDecoration(
+              prefixIcon: Icon(kPancerzGlyph, semanticLabel: l.pancerz),
+            ),
+            items: <DropdownMenuItem<int>>[
+              DropdownMenuItem<int>(
+                value: 0,
+                child: Icon(Icons.block, semanticLabel: l.niePancerz),
+              ),
+              for (var p = 1; p <= EkwipunekSlot.maxPancerz; p++)
+                DropdownMenuItem<int>(value: p, child: Text(pancerzLabel(p))),
+            ],
+            onChanged: (v) => setState(() => _pancerz = v ?? 0),
+          ),
         ],
       ),
       actions: iconActions(
         context,
         l,
-        onSave: () => Navigator.pop(context, (
-          _nazwa.text.trim(),
-          _kosc,
-          _kosc != null && _palna,
-        )),
+        onSave: () => Navigator.pop(
+          context,
+          EkwipunekSlot(
+            nazwa: _nazwa.text.trim(),
+            kosc: _kosc,
+            palna: _kosc != null && _palna,
+            pancerz: _pancerz,
+          ),
+        ),
       ),
     );
   }

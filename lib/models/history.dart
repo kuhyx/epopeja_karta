@@ -17,6 +17,9 @@ enum ChangeType {
   /// Ustawienie lub zdjęcie kości obrażeń w slocie ekwipunku.
   bronUstawiona,
 
+  /// Ustawienie wartości Pancerza w slocie ekwipunku.
+  pancerzUstawiony,
+
   /// Rzut na obrażenia bronią ze slotu.
   rzutObrazen,
 

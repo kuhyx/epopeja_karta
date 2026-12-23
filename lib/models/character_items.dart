@@ -8,7 +8,13 @@ import 'package:flutter/foundation.dart' show immutable;
 @immutable
 class EkwipunekSlot {
   /// Creates a slot holding [nazwa], optionally a weapon dealing [kosc].
-  const EkwipunekSlot({this.nazwa = '', this.kosc, this.palna = false});
+  /// An item with [pancerz] above 0 is armour.
+  const EkwipunekSlot({
+    this.nazwa = '',
+    this.kosc,
+    this.palna = false,
+    this.pancerz = 0,
+  });
 
   /// Restores a slot from JSON.
   ///
@@ -21,6 +27,7 @@ class EkwipunekSlot {
       nazwa: json['nazwa'] as String? ?? '',
       kosc: enumByName(KoscBroni.values, json['kosc']),
       palna: json['palna'] as bool? ?? false,
+      pancerz: json['pancerz'] as int? ?? 0,
     );
   }
 
@@ -32,6 +39,13 @@ class EkwipunekSlot {
 
   /// Broń palna — przy niskim wyniku nie zadaje obrażeń (stan broni).
   final bool palna;
+
+  /// Największa wartość Pancerza, jaką da się ustawić.
+  static const int maxPancerz = 6;
+
+  /// Wartość Pancerza: o tyle mniejszy jest rzut na obrażenia (s. 22).
+  /// 0 = przedmiot nie jest pancerzem.
+  final int pancerz;
 
   /// Czy slot jest pusty.
   bool get pusty => nazwa.isEmpty;
@@ -46,10 +60,12 @@ class EkwipunekSlot {
     KoscBroni? kosc,
     bool? palna,
     bool usunKosc = false,
+    int? pancerz,
   }) => EkwipunekSlot(
     nazwa: nazwa ?? this.nazwa,
     kosc: usunKosc ? null : (kosc ?? this.kosc),
     palna: palna ?? this.palna,
+    pancerz: pancerz ?? this.pancerz,
   );
 
   /// Serialises this slot to a JSON map.
@@ -57,6 +73,7 @@ class EkwipunekSlot {
     'nazwa': nazwa,
     'kosc': kosc?.name,
     'palna': palna,
+    'pancerz': pancerz,
   };
 
   /// Slots compare by value: the sheet rebuilds them constantly and the
@@ -66,10 +83,11 @@ class EkwipunekSlot {
       other is EkwipunekSlot &&
       other.nazwa == nazwa &&
       other.kosc == kosc &&
-      other.palna == palna;
+      other.palna == palna &&
+      other.pancerz == pancerz;
 
   @override
-  int get hashCode => Object.hash(nazwa, kosc, palna);
+  int get hashCode => Object.hash(nazwa, kosc, palna, pancerz);
 }
 
 /// Usługa, przedmiot lub Pomocnik zajmujący punkty Wiarygodności.

@@ -133,30 +133,21 @@ extension _CharacterActions on CharacterScreen {
     await state.setPochodzenie(id, result.$1, result.$2);
   }
 
-  Future<void> _editPostawa(
-    BuildContext context,
-    AppLocalizations l,
-    Character c,
-  ) async {
-    final result = await showPostawaPicker(context, l, c);
-    if (result == null) return;
-    await state.setPostawa(id, result.$1, result.$2);
-  }
-
   Future<void> _editSlot(
     BuildContext context,
     AppLocalizations l,
     int slot,
     EkwipunekSlot wartosc,
   ) async {
-    final result = await showDialog<(String, KoscBroni?, bool)>(
+    final result = await showDialog<EkwipunekSlot>(
       context: context,
       builder: (context) =>
           EkwipunekSlotDialog(l: l, slot: slot, wartosc: wartosc),
     );
     if (result == null) return;
-    await state.setEkwipunekSlot(id, slot, result.$1);
-    await state.setBron(id, slot, kosc: result.$2, palna: result.$3);
+    await state.setEkwipunekSlot(id, slot, result.nazwa);
+    await state.setBron(id, slot, kosc: result.kosc, palna: result.palna);
+    await state.setPancerz(id, slot, result.pancerz);
   }
 
   Future<void> _rollObrazenia(

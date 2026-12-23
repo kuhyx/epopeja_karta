@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:epopeja_karta/l10n/generated/app_localizations_en.dart';
@@ -24,11 +25,13 @@ Character maximalny() {
     wiarygodnosc: 9,
     pp: 3,
     pochodzenieId: PochodzenieId.lekarz,
-    postawaId: PostawaId.dandys,
+    poziom: 3,
+    postawyId: <PostawaId>{PostawaId.dandys, PostawaId.medium},
+    postawa: 'Zawsze o krok za bratem',
     ekwipunek: <EkwipunekSlot>[
       EkwipunekSlot(nazwa: 'Nóż carskiego', kosc: KoscBroni.k6),
       EkwipunekSlot(nazwa: 'Muszkiet', kosc: KoscBroni.k12, palna: true),
-      EkwipunekSlot(nazwa: 'Lampa naftowa i zapasowy knot'),
+      EkwipunekSlot(nazwa: 'Pancerz, spowalnia', pancerz: 1),
       EkwipunekSlot(),
     ],
     ekwipunekNotes: 'różne leki uspokajające, zeszyt, ołówek, świeca',
@@ -64,6 +67,29 @@ Character maximalny() {
 /// is asserted rather than assumed.
 int pageCount(Uint8List bytes) =>
     RegExp('/Type ?/Page[^s]').allMatches(String.fromCharCodes(bytes)).length;
+
+/// Why the tests that read the printed words are skipped, or `null`.
+String? get bezPdftotext => File('/usr/bin/pdftotext').existsSync()
+    ? null
+    : 'pdftotext (poppler) is not installed';
+
+/// The words on the Polish sheet of [c], as a PDF reader sees them.
+Future<String> wydrukowanyTekst(Character c, PdfFonts fonts) async {
+  final bytes = await buildCharacterPdf(
+    c: c,
+    l: AppLocalizationsPl(),
+    fonts: fonts,
+  );
+  final dir = Directory.systemTemp.createTempSync('epopeja_pdf_');
+  addTearDown(() => dir.deleteSync(recursive: true));
+  final pdf = File('${dir.path}/karta.pdf')..writeAsBytesSync(bytes);
+  final wynik = Process.runSync('/usr/bin/pdftotext', <String>[
+    '-layout',
+    pdf.path,
+    '-',
+  ], stdoutEncoding: const Utf8Codec());
+  return wynik.stdout as String;
+}
 
 /// The channel the `printing` plugin talks to the platform over.
 const MethodChannel _printingChannel = MethodChannel('net.nfet.printing');
@@ -119,6 +145,44 @@ void main() {
       expect(c.uslugi.length, greaterThan(kMaxWierszy));
       expect(c.romanse.length, greaterThan(kMaxWierszy));
     });
+
+    test('nothing on an empty sheet says that it is empty', () async {
+      final tekst = await wydrukowanyTekst(
+        const Character(id: 'x', name: ''),
+        fonts,
+      );
+      expect(tekst, contains('Imię'));
+      expect(tekst, contains('Poziom'));
+      for (final slowo in <String>['brak', 'puste', 'Bez imienia', '—  —']) {
+        expect(tekst, isNot(contains(slowo)));
+      }
+    }, skip: bezPdftotext);
+
+    test('level, every Postawa and armour are printed', () async {
+      final tekst = await wydrukowanyTekst(maximalny(), fonts);
+      // The number stands under its label, above the row starting with Ciało.
+      expect(tekst, matches(RegExp(r'Poziom[^C]*\b3\b')));
+      expect(tekst, contains('Dandys'));
+      expect(tekst, contains('Medium'));
+      expect(tekst, contains('Zawsze o krok za bratem'));
+      expect(tekst, contains('−1'));
+      // 12 services and 10 romances; what does not fit is counted.
+      expect(tekst, contains('+4'));
+      expect(tekst, contains('+2'));
+      expect(tekst, contains('pojedynku w Płocku.'));
+    }, skip: bezPdftotext);
+
+    test('notes too long for the page end with a mark', () async {
+      final c = maximalny().copyWith(notatki: 'Długa notatka. ' * 400);
+      final tekst = await wydrukowanyTekst(c, fonts);
+      expect(tekst.trimRight(), endsWith('…'));
+      final bytes = await buildCharacterPdf(
+        c: c,
+        l: AppLocalizationsPl(),
+        fonts: fonts,
+      );
+      expect(pageCount(bytes), 1);
+    }, skip: bezPdftotext);
 
     test('writes a file a PDF reader accepts', () async {
       final bytes = await buildCharacterPdf(

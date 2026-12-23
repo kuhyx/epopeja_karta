@@ -16,6 +16,7 @@ IconData intFieldGlyph(IntField pole) => switch (pole) {
   IntField.ochrMax => Icons.shield_outlined,
   IntField.wiarygodnosc => Icons.handshake_outlined,
   IntField.pp => Icons.favorite,
+  IntField.poziom => Icons.military_tech_outlined,
 };
 
 /// Glyph of a text field.
@@ -53,6 +54,9 @@ const IconData kRollGlyph = Icons.casino_outlined;
 
 /// Firearm marker on a weapon slot.
 const IconData kPalnaGlyph = Icons.gps_fixed;
+
+/// Armour value on an equipment slot.
+const IconData kPancerzGlyph = Icons.security;
 
 /// Wzajemność: the feeling is returned.
 const IconData kWzajemnoscGlyph = Icons.sync_alt;

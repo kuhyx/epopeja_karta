@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:epopeja_karta/models/character.dart';
 import 'package:epopeja_karta/models/history.dart';
+import 'package:epopeja_karta/models/rulebook.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'legacy_load_helpers.dart';
@@ -146,6 +147,48 @@ void main() {
     test('has no last character, so the app opens on the list', () async {
       final state = await loadFrom(_legacyStore());
       expect(state.lastCharacterId, isNull);
+    });
+  });
+
+  group('saves from before level, several Postawy and armour', () {
+    Character load(Map<String, Object?> extra) =>
+        Character.fromJson(<String, Object?>{
+          ..._legacySnapshot(name: 'B', pp: 0, ekwipunek: <String>['Kirys']),
+          ...extra,
+        });
+
+    test('level is 1 and nothing is armour', () {
+      final c = load(const <String, Object?>{});
+      expect(c.poziom, 1);
+      expect(c.ekwipunek.first.nazwa, 'Kirys');
+      expect(c.ekwipunek.first.pancerz, 0);
+      expect(c.postawyId, isEmpty);
+      expect(c.postawa, 'Dandys');
+    });
+
+    test('the one chosen Postawa becomes the first of several', () {
+      // The free text was hidden behind a chosen entry; it stays hidden.
+      final c = load(const <String, Object?>{'postawaId': 'medium'});
+      expect(c.postawyId, {PostawaId.medium});
+      expect(c.postawa, isEmpty);
+    });
+
+    test('the new fields survive a round trip', () {
+      final c = load(const <String, Object?>{}).copyWith(
+        poziom: 4,
+        postawa: 'Ponury',
+        postawyId: const <PostawaId>{PostawaId.dandys, PostawaId.medium},
+        ekwipunek: const <EkwipunekSlot>[
+          EkwipunekSlot(nazwa: 'Kirys', pancerz: 2),
+        ],
+      );
+      final z = Character.fromJson(
+        jsonDecode(jsonEncode(c.toJson())) as Map<String, Object?>,
+      );
+      expect(z.poziom, 4);
+      expect(z.postawa, 'Ponury');
+      expect(z.postawyId, c.postawyId);
+      expect(z.ekwipunek.first, c.ekwipunek.first);
     });
   });
 }

@@ -42,6 +42,8 @@ void main() {
       await state.addRomans(id, 'Maria', Uczucie.zauroczenie);
       await state.toggleStan(id, Stan.zmeczenie);
       await state.setPochodzenie(id, PochodzenieId.lekarz, '');
+      await state.setPostawy(id, <PostawaId>{PostawaId.dandys}, 'Ponury');
+      await state.setPancerz(id, 1, 1);
       await tester.pumpAndSettle();
       expectNoWords();
     });
@@ -52,7 +54,7 @@ void main() {
       expectNoWords();
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
-      await tapLabel(tester, pl.postawa);
+      await tapLabel(tester, pl.postawy);
       expectNoWords();
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();

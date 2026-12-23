@@ -46,12 +46,18 @@ ChangeView describeChange(AppLocalizations l, Wersja w) {
     ChangeType.bronUstawiona => _v([
       (icon: kRollGlyph, label: l.koscObrazen),
     ], '${arg('slot')} · ${arg('nazwa')} · ${_koscOr(l, arg('kosc'))}'),
+    ChangeType.pancerzUstawiony => _v([
+      (icon: kPancerzGlyph, label: l.pancerz),
+    ], '${arg('slot')} · ${arg('nazwa')} · ${_pancerzOr(arg('wartosc'))}'),
     ChangeType.rzutObrazen => _v([
       (icon: kRollGlyph, label: l.rzutObrazen),
     ], '${arg('nazwa')} · ${arg('kosc')} = ${arg('wynik')}'),
-    ChangeType.wyborZTabeli => _v([
-      _stringField(l, arg('pole')),
-    ], _wyborZTabeli(l, arg('pole'), arg('wybor'), arg('tekst'))),
+    ChangeType.wyborZTabeli => _v(
+      [_stringField(l, arg('pole'))],
+      a.containsKey('wybory')
+          ? _wyboryPostaw(l, arg('wybory'), arg('tekst'))
+          : _wyborZTabeli(l, arg('pole'), arg('wybor'), arg('tekst')),
+    ),
     ChangeType.stan => _v([
       if (a['wlaczony'] == 'true') dodano else usunieto,
       _stan(l, arg('stan')),
@@ -125,6 +131,20 @@ String _koscOr(AppLocalizations l, String name) {
   final k = enumByName(KoscBroni.values, name);
   return k == null ? kPusto : koscLabel(l, k.scianki);
 }
+
+String _pancerzOr(String wartosc) {
+  final p = int.tryParse(wartosc) ?? 0;
+  return p == 0 ? kPusto : pancerzLabel(p);
+}
+
+/// Every Postawa held after the change; names this version does not know
+/// are left out.
+String _wyboryPostaw(AppLocalizations l, String wybory, String tekst) =>
+    _lubPusto(
+      postawyNazwy(l, <PostawaId>[
+        for (final n in wybory.split(',')) ?enumByName(PostawaId.values, n),
+      ], tekst).join(', '),
+    );
 
 /// The value chosen in a Pochodzenie / Postawa picker: a rulebook name
 /// when one was picked, the typed text otherwise.

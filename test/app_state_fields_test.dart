@@ -1,5 +1,6 @@
 import 'package:epopeja_karta/models/character.dart';
 import 'package:epopeja_karta/models/history.dart';
+import 'package:epopeja_karta/models/rulebook.dart';
 import 'package:epopeja_karta/state/app_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'app_state_helpers.dart';
@@ -133,6 +134,45 @@ void main() {
       await state.setEkwipunekSlot(id, 0, '');
       expect(state.recordOf(id).wersje.length, before);
     });
+  });
+
+  test('poziom starts at 1 and clamps to 1..20', () async {
+    expect(state.characterOf(id).poziom, 1);
+    await state.adjustInt(id, IntField.poziom, 100);
+    expect(state.characterOf(id).poziom, 20);
+    await state.adjustInt(id, IntField.poziom, -100);
+    expect(state.characterOf(id).poziom, 1);
+  });
+
+  test('setPostawy keeps table order and skips a non-change', () async {
+    const wybor = <PostawaId>{PostawaId.medium, PostawaId.dandys};
+    await state.setPostawy(id, wybor, 'Ponury');
+    expect(
+      state.characterOf(id).postawyId.toList(),
+      kPostawy.where(wybor.contains).toList(),
+    );
+    expect(state.characterOf(id).postawa, 'Ponury');
+    final before = state.recordOf(id).wersje.length;
+    await state.setPostawy(id, wybor.toList().reversed.toSet(), 'Ponury');
+    expect(state.recordOf(id).wersje.length, before);
+  });
+
+  test('setPancerz clamps, records and leaves the weapon die alone', () async {
+    await state.setEkwipunekSlot(id, 0, 'Tarcza');
+    await state.setBron(id, 0, kosc: KoscBroni.k4, palna: false);
+    await state.setPancerz(id, 0, 1);
+    expect(state.characterOf(id).ekwipunek[0].pancerz, 1);
+    expect(state.characterOf(id).ekwipunek[0].kosc, KoscBroni.k4);
+    final w = state.recordOf(id).wersje.last;
+    expect(w.typ, ChangeType.pancerzUstawiony);
+    expect(w.args, {'slot': '1', 'nazwa': 'Tarcza', 'wartosc': '1'});
+    await state.setPancerz(id, 0, 1);
+    expect(state.recordOf(id).wersje.last, same(w));
+    await state.setPancerz(id, 0, 99);
+    expect(
+      state.characterOf(id).ekwipunek[0].pancerz,
+      EkwipunekSlot.maxPancerz,
+    );
   });
 
   group('toggleStan', () {

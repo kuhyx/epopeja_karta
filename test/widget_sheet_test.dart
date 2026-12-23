@@ -2,6 +2,7 @@ import 'package:epopeja_karta/models/character.dart';
 import 'package:epopeja_karta/models/rulebook.dart';
 import 'package:epopeja_karta/state/app_state.dart';
 import 'package:epopeja_karta/ui/glyphs.dart';
+import 'package:epopeja_karta/ui/labels.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -61,7 +62,7 @@ void main() {
       tester,
     ) async {
       final state = await pumpCharacterScreen(tester);
-      await tapLabel(tester, pl.postawa);
+      await tapLabel(tester, pl.postawy);
       await tapVisible(tester, byIconLabel(pl.wlasne));
       await tapVisible(tester, byIconLabel(pl.cancel));
       expect(state.records.single.current.postawa, isEmpty);
@@ -69,9 +70,43 @@ void main() {
 
     testWidgets('Postawa picker stores the k12 entry', (tester) async {
       final state = await pumpCharacterScreen(tester);
-      await tapLabel(tester, pl.postawa);
+      await tapLabel(tester, pl.postawy);
       await tapVisible(tester, find.text('Dandys'));
-      expect(state.records.single.current.postawaId, PostawaId.dandys);
+      expect(state.records.single.current.postawyId, {PostawaId.dandys});
+    });
+
+    testWidgets('several Postawy can be ticked, with an own one too', (
+      tester,
+    ) async {
+      final state = await pumpCharacterScreen(tester);
+      final id = state.records.single.id;
+      await tapLabel(tester, pl.postawy);
+      await tapVisible(tester, find.text('Medium'));
+      await tapVisible(tester, find.text('Dandys'));
+      await tapVisible(tester, byIconLabel(pl.wlasne));
+      await enterTextVisible(tester, find.byType(TextField), 'Ponury');
+      await tapVisible(tester, byIconLabel(pl.save));
+      final ticked = <PostawaId>{PostawaId.dandys, PostawaId.medium};
+      expect(state.characterOf(id).postawyId, ticked);
+      expect(state.characterOf(id).postawa, 'Ponury');
+
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      final nazwy = postawyNazwy(pl, state.characterOf(id).postawyId, 'Ponury');
+      expect(find.text(nazwy.join(', ')), findsOneWidget);
+
+      // A second tap takes one away and leaves the rest.
+      await tapLabel(tester, pl.postawy);
+      await tapVisible(tester, find.text('Medium'));
+      expect(state.characterOf(id).postawyId, {PostawaId.dandys});
+      expect(state.characterOf(id).postawa, 'Ponury');
+    });
+
+    testWidgets('Poziom goes up with its stepper', (tester) async {
+      final state = await pumpCharacterScreen(tester);
+      await tester.tap(statCellPlus(pl.polePoziom));
+      await tester.pumpAndSettle();
+      expect(state.records.single.current.poziom, 2);
     });
 
     testWidgets('dismissing a picker changes nothing', (tester) async {
@@ -169,6 +204,23 @@ void main() {
       await tapVisible(tester, byIconLabel(pl.nieBron).last);
       await tapVisible(tester, byIconLabel(pl.save));
       expect(state.characterOf(id).ekwipunek[0].kosc, isNull);
+    });
+
+    testWidgets('an item can be armour that takes 1 off the damage', (
+      tester,
+    ) async {
+      final state = await pumpCharacterScreen(tester);
+      final id = state.records.single.id;
+      await tapVisible(tester, find.byKey(const ValueKey<String>('slot-1')));
+      await enterTextVisible(tester, find.byType(TextField), 'Pancerz');
+      await tapVisible(tester, find.byType(DropdownButtonFormField<int>));
+      await tapVisible(tester, find.text(pancerzLabel(1)).last);
+      await tapVisible(tester, byIconLabel(pl.save));
+      expect(
+        state.characterOf(id).ekwipunek[1],
+        const EkwipunekSlot(nazwa: 'Pancerz', pancerz: 1),
+      );
+      expect(find.text(pancerzLabel(1)), findsOneWidget);
     });
 
     testWidgets('a firearm roll adds the condition caveat', (tester) async {

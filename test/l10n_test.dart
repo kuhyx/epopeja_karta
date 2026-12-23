@@ -11,7 +11,7 @@ import 'l10n_messages.dart';
 const List<String> _placeholders = <String>['3'];
 
 /// Number of messages declared in `lib/l10n/app_pl.arb`.
-const int _messageCount = 183;
+const int _messageCount = 187;
 
 /// Asserts every placeholder value appears somewhere in [messages], which
 /// fails if a generated interpolation ever drops an argument.

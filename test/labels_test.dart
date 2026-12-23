@@ -131,23 +131,25 @@ void main() {
       final c = blank.copyWith(
         pochodzenie: 'ignorowane',
         pochodzenieId: PochodzenieId.szlachcic,
-        postawa: 'ignorowane',
-        postawaId: PostawaId.medium,
       );
       expect(pochodzenieTekst(pl, c), 'Szlachcic');
       expect(pochodzenieTekst(en, c), 'Nobleman');
-      expect(postawaTekst(pl, c), 'Medium');
     });
 
     test('free text is shown when no table entry is picked', () {
-      final c = blank.copyWith(pochodzenie: 'Bimbrownik', postawa: 'Ponury');
+      final c = blank.copyWith(pochodzenie: 'Bimbrownik');
       expect(pochodzenieTekst(pl, c), 'Bimbrownik');
-      expect(postawaTekst(pl, c), 'Ponury');
     });
 
-    test('an empty field reads as "brak"', () {
-      expect(pochodzenieTekst(pl, blank), pl.brak);
-      expect(postawaTekst(en, blank), en.brak);
+    test('an empty field is empty, not a word', () {
+      expect(pochodzenieTekst(pl, blank), isEmpty);
+    });
+
+    test('every Postawa is named, the own one after the table ones', () {
+      const wybor = <PostawaId>{PostawaId.dandys, PostawaId.medium};
+      expect(postawyNazwy(pl, wybor, 'Ponury'), ['Dandys', 'Medium', 'Ponury']);
+      expect(postawyNazwy(en, wybor, '').first, 'Dandy');
+      expect(postawyNazwy(pl, const <PostawaId>{}, ''), isEmpty);
     });
   });
 

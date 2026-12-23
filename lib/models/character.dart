@@ -19,10 +19,11 @@ class Character {
     this.ochrMax = 1,
     this.wiarygodnosc = 1,
     this.pp = 0,
+    this.poziom = 1,
     this.pochodzenie = '',
     this.pochodzenieId,
     this.postawa = '',
-    this.postawaId,
+    this.postawyId = const <PostawaId>{},
     this.ekwipunek = const <EkwipunekSlot>[
       EkwipunekSlot(),
       EkwipunekSlot(),
@@ -52,10 +53,11 @@ class Character {
     ochrMax: json['ochrMax'] as int? ?? 1,
     wiarygodnosc: json['wiarygodnosc'] as int? ?? 1,
     pp: json['pp'] as int? ?? 0,
+    poziom: json['poziom'] as int? ?? 1,
     pochodzenie: json['pochodzenie'] as String? ?? '',
     pochodzenieId: enumByName(PochodzenieId.values, json['pochodzenieId']),
-    postawa: json['postawa'] as String? ?? '',
-    postawaId: enumByName(PostawaId.values, json['postawaId']),
+    postawa: _postawaFromJson(json),
+    postawyId: _postawyFromJson(json),
     ekwipunek: _ekwipunekFromJson(json['ekwipunek']),
     ekwipunekNotes: json['ekwipunekNotes'] as String? ?? '',
     notatki: json['notatki'] as String? ?? '',
@@ -72,6 +74,33 @@ class Character {
         if (r is Map<String, Object?>) Romans.fromJson(r),
     ],
   );
+
+  /// Reads the table stances, accepting the older shape with a single
+  /// `postawaId`.
+  static Set<PostawaId> _postawyFromJson(Map<String, Object?> json) {
+    final raw = json['postawyId'];
+    return wKolejnosciTabeli(<PostawaId>{
+      for (final p in raw is List<Object?> ? raw : <Object?>[json['postawaId']])
+        ?enumByName(PostawaId.values, p),
+    });
+  }
+
+  /// Reads the hand-written stance.
+  ///
+  /// Before `postawyId` existed this text was hidden whenever a table entry
+  /// was chosen, so in such a save it is a leftover and stays out.
+  static String _postawaFromJson(Map<String, Object?> json) {
+    final ukryta =
+        json['postawyId'] == null &&
+        enumByName(PostawaId.values, json['postawaId']) != null;
+    return ukryta ? '' : json['postawa'] as String? ?? '';
+  }
+
+  /// [wybor] in the order of the k12 table, whatever order it was picked in.
+  static Set<PostawaId> wKolejnosciTabeli(Set<PostawaId> wybor) => <PostawaId>{
+    for (final p in kPostawy)
+      if (wybor.contains(p)) p,
+  };
 
   /// Reads the four equipment slots, padding or trimming to [slotyEkwipunku]
   /// so a truncated or over-long save can never break the sheet layout.
@@ -91,6 +120,9 @@ class Character {
 
   /// Maksimum Wiarygodności zgodnie z zasadami startera.
   static const int maxWiarygodnosc = 12;
+
+  /// Najwyższy Poziom, jaki da się ustawić.
+  static const int maxPoziom = 20;
 
   /// Liczba slotów istotnych przedmiotów w ekwipunku.
   static const int slotyEkwipunku = 4;
@@ -125,6 +157,9 @@ class Character {
   /// Aktualne Punkty Pasji.
   final int pp;
 
+  /// Poziom postaci.
+  final int poziom;
+
   /// Pochodzenie wpisane ręcznie; używane tylko gdy [pochodzenieId] jest
   /// puste.
   final String pochodzenie;
@@ -135,11 +170,13 @@ class Character {
   /// za językiem interfejsu także po zmianie języka.
   final PochodzenieId? pochodzenieId;
 
-  /// Postawa wpisana ręcznie; używana tylko gdy [postawaId] jest puste.
+  /// Postawa wpisana ręcznie (uzgodniona z Wieszczem), obok [postawyId].
   final String postawa;
 
-  /// Postawa wybrana z tabeli startera.
-  final PostawaId? postawaId;
+  /// Postawy wybrane z tabeli startera, w kolejności tabeli.
+  ///
+  /// Awans może dać dodatkową Postawę (s. 25), więc bywa ich kilka.
+  final Set<PostawaId> postawyId;
 
   /// Cztery sloty istotnych przedmiotów.
   final List<EkwipunekSlot> ekwipunek;
@@ -164,9 +201,9 @@ class Character {
 
   /// Returns a copy with the given fields replaced.
   ///
-  /// [usunPochodzenieId] / [usunPostawaId] clear the rulebook selection,
-  /// which a `null` argument cannot express — the pickers use them when the
-  /// player switches to custom text.
+  /// [usunPochodzenieId] clears the rulebook selection, which a `null`
+  /// argument cannot express — the picker uses it when the player switches
+  /// to custom text.
   Character copyWith({
     String? name,
     int? cialo,
@@ -177,12 +214,12 @@ class Character {
     int? ochrMax,
     int? wiarygodnosc,
     int? pp,
+    int? poziom,
     String? pochodzenie,
     PochodzenieId? pochodzenieId,
     bool usunPochodzenieId = false,
     String? postawa,
-    PostawaId? postawaId,
-    bool usunPostawaId = false,
+    Set<PostawaId>? postawyId,
     List<EkwipunekSlot>? ekwipunek,
     String? ekwipunekNotes,
     String? notatki,
@@ -200,12 +237,13 @@ class Character {
     ochrMax: ochrMax ?? this.ochrMax,
     wiarygodnosc: wiarygodnosc ?? this.wiarygodnosc,
     pp: pp ?? this.pp,
+    poziom: poziom ?? this.poziom,
     pochodzenie: pochodzenie ?? this.pochodzenie,
     pochodzenieId: usunPochodzenieId
         ? null
         : (pochodzenieId ?? this.pochodzenieId),
     postawa: postawa ?? this.postawa,
-    postawaId: usunPostawaId ? null : (postawaId ?? this.postawaId),
+    postawyId: postawyId ?? this.postawyId,
     ekwipunek: ekwipunek ?? this.ekwipunek,
     ekwipunekNotes: ekwipunekNotes ?? this.ekwipunekNotes,
     notatki: notatki ?? this.notatki,
@@ -226,10 +264,11 @@ class Character {
     'ochrMax': ochrMax,
     'wiarygodnosc': wiarygodnosc,
     'pp': pp,
+    'poziom': poziom,
     'pochodzenie': pochodzenie,
     'pochodzenieId': pochodzenieId?.name,
     'postawa': postawa,
-    'postawaId': postawaId?.name,
+    'postawyId': postawyId.map((p) => p.name).toList(),
     'ekwipunek': ekwipunek.map((e) => e.toJson()).toList(),
     'ekwipunekNotes': ekwipunekNotes,
     'notatki': notatki,

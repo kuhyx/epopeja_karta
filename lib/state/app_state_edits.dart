@@ -41,6 +41,10 @@ extension AppStateSheetEdits on AppState {
         stare = c.pp;
         nowe = _cl(stare + delta, 0, Character.maxPP);
         next = c.copyWith(pp: nowe);
+      case IntField.poziom:
+        stare = c.poziom;
+        nowe = _cl(stare + delta, 1, Character.maxPoziom);
+        next = c.copyWith(poziom: nowe);
     }
     if (nowe == stare) return;
     await _commit(id, next, ChangeType.liczba, <String, String>{
@@ -116,6 +120,22 @@ extension AppStateSheetEdits on AppState {
     });
   }
 
+  /// Sets how much damage the item in [slot] takes off a hit; 0 makes it an
+  /// ordinary item again.
+  Future<void> setPancerz(String id, int slot, int wartosc) async {
+    final c = characterOf(id);
+    final stary = c.ekwipunek[slot];
+    final nowa = _cl(wartosc, 0, EkwipunekSlot.maxPancerz);
+    if (stary.pancerz == nowa) return;
+    final e = <EkwipunekSlot>[...c.ekwipunek]
+      ..[slot] = stary.copyWith(pancerz: nowa);
+    await _commit(id, c.copyWith(ekwipunek: e), ChangeType.pancerzUstawiony, {
+      'slot': '${slot + 1}',
+      'nazwa': stary.nazwa,
+      'wartosc': '$nowa',
+    });
+  }
+
   /// Rolls the damage die of the weapon in [slot].
   ///
   /// The roll is logged but nothing on the sheet changes: damage is applied
@@ -162,22 +182,19 @@ extension AppStateSheetEdits on AppState {
     );
   }
 
-  /// Sets Postawa from the starter table, or to free text when [wybor] is
-  /// `null`.
-  Future<void> setPostawa(String id, PostawaId? wybor, String tekst) async {
+  /// Sets the Postawy: any number from the starter table plus the player's
+  /// own [tekst] (empty = none).
+  Future<void> setPostawy(String id, Set<PostawaId> wybor, String tekst) async {
     final c = characterOf(id);
-    if (c.postawaId == wybor && c.postawa == tekst) return;
+    if (setEquals(c.postawyId, wybor) && c.postawa == tekst) return;
+    final wybrane = Character.wKolejnosciTabeli(wybor);
     await _commit(
       id,
-      c.copyWith(
-        postawa: tekst,
-        postawaId: wybor,
-        usunPostawaId: wybor == null,
-      ),
+      c.copyWith(postawa: tekst, postawyId: wybrane),
       ChangeType.wyborZTabeli,
       <String, String>{
         'pole': StringField.postawa.name,
-        'wybor': wybor?.name ?? '',
+        'wybory': wybrane.map((p) => p.name).join(','),
         'tekst': tekst,
       },
     );

@@ -27,6 +27,9 @@ enum IntField {
 
   /// Aktualne Punkty Pasji (0–6).
   pp,
+
+  /// Poziom postaci (Rozwój postaci, s. 25).
+  poziom,
 }
 
 /// Free-text character fields. The names are part of the save format; see

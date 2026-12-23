@@ -62,6 +62,41 @@ void main() {
     expect(v.detail, '2 · Nóż');
   });
 
+  test('pancerz set and taken off', () {
+    ChangeView pancerz(String ile) => describeChange(
+      pl,
+      wersja(ChangeType.pancerzUstawiony, <String, String>{
+        'slot': '2',
+        'nazwa': 'Kirys',
+        'wartosc': ile,
+      }),
+    );
+    expect(icons(pancerz('1')), [kPancerzGlyph]);
+    expect(pancerz('1').detail, '2 · Kirys · −1');
+    expect(pancerz('0').detail, '2 · Kirys · —');
+  });
+
+  test('several Postawy, and the single one older saves recorded', () {
+    String detail(Map<String, String> args) =>
+        describeChange(pl, wersja(ChangeType.wyborZTabeli, args)).detail;
+    expect(
+      detail(const <String, String>{
+        'pole': 'postawa',
+        'wybory': 'dandys,medium,zNowszejWersji',
+        'tekst': 'Ponury',
+      }),
+      'Dandys, Medium, Ponury',
+    );
+    expect(
+      detail(const <String, String>{
+        'pole': 'postawa',
+        'wybor': 'dandys',
+        'tekst': '',
+      }),
+      'Dandys',
+    );
+  });
+
   test('stan on and off', () {
     ChangeView stan(String on) => describeChange(
       pl,

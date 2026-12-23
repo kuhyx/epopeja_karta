@@ -9,6 +9,7 @@ import 'package:epopeja_karta/ui/labels.dart';
 import 'package:epopeja_karta/ui/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
+export 'package:epopeja_karta/ui/dialogs_postawy.dart';
 export 'package:epopeja_karta/ui/dialogs_romanse.dart';
 export 'package:epopeja_karta/ui/dialogs_uslugi.dart';
 export 'package:epopeja_karta/ui/slot_dialog.dart';
@@ -104,31 +105,3 @@ Future<void> _pickCustom(
   if (text == null || !context.mounted) return;
   Navigator.pop(context, (null, text));
 }
-
-/// Picks a Postawa from the k12 table, or falls back to free text.
-Future<(PostawaId?, String)?> showPostawaPicker(
-  BuildContext context,
-  AppLocalizations l,
-  Character c,
-) => showModalBottomSheet<(PostawaId?, String)>(
-  context: context,
-  isScrollControlled: true,
-  builder: (context) => SectionSheet(
-    icon: stringFieldGlyph(StringField.postawa),
-    label: l.postawa,
-    child: ListView(
-      children: <Widget>[
-        _customTile(context, l, c.postawa),
-        const Divider(height: 1),
-        for (var i = 0; i < kPostawy.length; i++)
-          ListTile(
-            selected: c.postawaId == kPostawy[i],
-            leading: Text('${i + 1}'),
-            title: ContentText(postawaNazwa(l, kPostawy[i])),
-            subtitle: ContentText(postawaPytanie(l, kPostawy[i])),
-            onTap: () => Navigator.pop(context, (kPostawy[i], c.postawa)),
-          ),
-      ],
-    ),
-  ),
-);

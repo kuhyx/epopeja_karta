@@ -22,6 +22,7 @@ Aplikacja trzyma wszystkie dane tylko na twoim telefonie.
 - Postać ma cztery cechy: `Ciało`, `Rozum`, `Wola` i `Fama`.
 - Postać ma trzy zasoby: `OCHR`, `PP` (od 0 do 6) i wiarygodność (od 0 do 12).
 - Karta pokazuje dwie liczby dla `OCHR`: obecną i największą.
+- Postać ma też poziom, od 1 do 20.
 - Karta liczy też punkty, które zajmują usługi.
 - Karta ma 36 pochodzeń i 12 postaw z tabel `Starter`.
 - Tabela pochodzeń ma dwa wymiary: `WG × OCHR`.
@@ -29,10 +30,13 @@ Aplikacja trzyma wszystkie dane tylko na twoim telefonie.
 - Karta znaczy pochodzenie, które pasuje do obecnych `WG` i `OCHR`.
 - Gracz rzuca kością `k12` na tabelę postaw.
 - Każda postawa stawia jedno pytanie, a karta je pokazuje.
-- Gracz może też wpisać swoje pochodzenie albo postawę.
+- Postać może mieć kilka postaw naraz.
+- Gracz może też wpisać swoje pochodzenie albo swoją postawę.
 - Karta ma 4 miejsca na ważne rzeczy, a każda rzecz może być bronią.
 - Broń bierze kość ran z tabeli broni, od `1k3` do `1k20`.
 - Broń ma też znak, czy strzela.
+- Każda rzecz może też być pancerzem.
+- Pancerz ma liczbę od 1 do 6 i tyle zdejmuje z rzutu na rany.
 - Przycisk rzuca kością ran.
 - Według `Starter` broń zajmuje miejsce na rzecz, a nie osobną listę.
 - Osobna notatka trzyma rzeczy poza tymi czterema miejscami.
@@ -78,13 +82,18 @@ Wydruk pasuje do taniej drukarki, która drukuje tylko na czarno.
 
 - Strona ma czysty czarny tekst na białym tle.
 - Strona ma tylko dwa kolory: czarny i biały.
-- Strona nie ma też pełnych pól.
 - Bardzo drobne linie mają grubość `0,8 pt`.
 - Strona ma same linie i kształty, bez obrazów z punktów.
 - Druk w `300 dpi` i wyżej daje więc zawsze ostry obraz.
 - `PP` (od 0 do 6) i wiarygodność (od 0 do 12) mają puste kółka.
+- Obok kółek stoi liczba z chwili druku.
 - Gracz wypełnia te kółka przy grze.
-- Stany mają małe puste pola.
+- Kółka są puste, bo gumka nie zmaże druku.
+- Stany mają małe puste pola, a obecny stan ma w polu kropkę.
+- Każda liczba stoi po lewej stronie pola, a obok jest miejsce na nową.
+- Puste miejsce na rzecz jest na wydruku pustą linią, bez słowa.
+- Tabele usług i romansów mają na końcu wolny wiersz, gdy starcza miejsca.
+- Notatki mają linie do końca strony.
 - Gracz może więc pisać na karcie ołówkiem przy stole.
 - Wydruk ma zawsze dokładnie jedną stronę.
 - Kod używa jednej strony `pw.Page` zamiast `MultiPage`.
@@ -92,6 +101,7 @@ Wydruk pasuje do taniej drukarki, która drukuje tylko na czarno.
 - Tabela pokazuje wtedy resztę wierszy jako `+N`.
 - Dzięki temu gracz widzi, że postać ma więcej wierszy.
 - Kod nie ukrywa reszty po cichu.
+- Zbyt długie notatki kończą się znakiem `…`.
 
 Aplikacja drukuje kartę z pomocą liter `Noto Sans` (`OFL`) z `assets/fonts/`.
 Te pliki mają tylko znaki z `Latin` i `Latin Extended-A`.
@@ -154,7 +164,10 @@ Sama zgodność kluczy dawała więc czysty wynik.
 Plik z danymi ma wersję `2`.
 Aplikacja czyta też starsze pliki bez zmian.
 W starszych plikach pole `ekwipunek` trzyma listę napisów.
-Starsze pliki nie mają też pól `pochodzenieId`, `postawaId` i `lastCharacterId`.
+Najstarsze pliki nie mają też pól `pochodzenieId`, `postawaId` i `lastCharacterId`.
+Pole `postawyId` trzyma listę postaw.
+Pliki sprzed tej listy mają jedną postawę w polu `postawaId`.
+Te pliki nie mają też pól `poziom` i `pancerz`.
 Pierwszy zapis daje takiemu plikowi nowy kształt.
 
 Testy sprawdzają to, bo `AppState.load()` zmienia każdy wyjątek w pusty magazyn.
@@ -194,6 +207,9 @@ flutter gen-l10n          # ten krok ma sens po zmianie plików `lib/l10n/*.arb`
 flutter run
 flutter build apk --release
 ```
+
+Folder `lib/l10n/generated/` nie leży w `git`.
+Polecenie `flutter pub get` pisze ten folder na nowo.
 
 Aplikacja ma telefon jako główny cel.
 Repo ma też cel `linux/`.
@@ -290,12 +306,12 @@ lib/
     app_state.dart          zapis + historia; app_state_edits/_romance: mutacje
     app_state_results.dart  wyniki rzutów
   pdf/
-    character_pdf.dart      jednostronicowa karta A4 (+ _blocks, _tables)
+    character_pdf.dart      jednostronicowa karta A4 (+ _blocks, _tables, _pismo)
   ui/
     character_list_screen.dart  siatka postaci (FitGrid, bez przewijania)
     character_tile.dart
     character_screen.dart   karta na jednym ekranie (+ _fields, _actions)
-    dialogs.dart            wybieraki, slot broni; dialogs_uslugi/_romanse: arkusze
+    dialogs.dart            wybieraki, slot broni; dialogs_postawy/_uslugi/_romanse: arkusze
     labels.dart             enum → zlokalizowana etykieta (w tym tabele)
     describe_change.dart    wpis historii → tekst
     print_sheet.dart        PdfPrinter (wstrzykiwany) + oddanie do druku

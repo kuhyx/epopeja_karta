@@ -1,111 +1,162 @@
 part of 'character_pdf.dart';
 
-pw.Widget _ekwipunek(Character c, AppLocalizations l, PdfFonts f) {
-  final poza = c.ekwipunekNotes.isEmpty ? l.brak : c.ekwipunekNotes;
-  final pozaLabel = '${l.pozaSlotami}: ';
-  return _sekcja(
-    l.sekcjaEkwipunek,
-    pw.Column(
+/// Height of the small print above a table's columns.
+const double _kolumnyWys = 10;
+
+/// Room for the "+N" below a table that does not show all its rows.
+const double _ogonWys = 11;
+
+/// Rows no lower than this still take the 9-point text.
+const double _minWiersz = 13.5;
+const double _maxWiersz = 22;
+
+/// A table with [kolumny] named above it. Rows shorter than the columns, and
+/// the empty lists used for free rows, are filled up with blank cells.
+class _Tabela {
+  const _Tabela({
+    required this.tytul,
+    required this.kolumny,
+    required this.flexy,
+    required this.wiersze,
+    required this.minWierszy,
+  });
+
+  final String tytul;
+  final List<String> kolumny;
+  final List<int> flexy;
+  final List<List<String>> wiersze;
+
+  /// Rows drawn even for a character with none of these.
+  final int minWierszy;
+
+  /// Rows on paper: one more than needed, so there is always one to write
+  /// in, unless that would pass [limit].
+  int ile(int limit) => max(minWierszy, min(wiersze.length + 1, limit));
+
+  int ukryte(int limit) => max(0, wiersze.length - ile(limit));
+
+  /// Height without the rows.
+  double narzut(int limit) =>
+      _tytulWys + _kolumnyWys + (ukryte(limit) > 0 ? _ogonWys : 0);
+
+  /// The table with at most [limit] rows of height [wys].
+  ///
+  /// It states how many were dropped — silently truncating would make the
+  /// printed sheet quietly wrong.
+  pw.Widget rysuj(PdfFonts f, {required int limit, required double wys}) {
+    final ogon = '+${ukryte(limit)}';
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: <pw.Widget>[
-        for (var i = 0; i < Character.slotyEkwipunku; i++)
-          _wiersz(<pw.Widget>[
-            _komorka('${i + 1}', f, flex: 0),
-            _komorka(
-              c.ekwipunek[i].pusty ? l.pustySlot : c.ekwipunek[i].nazwa,
-              f,
-              flex: 8,
-            ),
-            _komorka(
-              c.ekwipunek[i].bron
-                  ? koscLabel(l, c.ekwipunek[i].kosc!.scianki)
-                  : '',
-              f,
-              flex: 2,
-              bold: true,
-            ),
-          ]),
-        pw.SizedBox(height: 3),
+        _tytul(tytul, f),
         pw.Row(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: <pw.Widget>[
-            pw.Text(pozaLabel, style: _s(f, size: 8, bold: true)),
-            pw.Expanded(
-              child: pw.Text(
-                poza,
-                maxLines: 2,
-                overflow: pw.TextOverflow.clip,
-                style: _s(f),
+            for (var i = 0; i < kolumny.length; i++)
+              pw.Expanded(
+                flex: flexy[i],
+                child: pw.Padding(
+                  padding: const pw.EdgeInsets.only(left: _pad),
+                  child: _tekst(kolumny[i], _kolumnyWys, _s(f, size: 7)),
+                ),
               ),
-            ),
           ],
         ),
+        for (var w = 0; w < ile(limit); w++)
+          pw.Row(
+            children: <pw.Widget>[
+              for (var i = 0; i < kolumny.length; i++)
+                pw.Expanded(
+                  flex: flexy[i],
+                  child: pw.Container(
+                    height: wys,
+                    padding: const pw.EdgeInsets.symmetric(horizontal: _pad),
+                    decoration: _box,
+                    child: _tekst(
+                      w < wiersze.length ? wiersze[w][i] : '',
+                      wys,
+                      _s(f),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        if (ukryte(limit) > 0) _tekst(ogon, _ogonWys, _s(f, size: 8)),
       ],
-    ),
-    f,
-  );
+    );
+  }
 }
 
-/// Renders at most [kMaxWierszy] rows and states how many were dropped —
-/// silently truncating would make the printed sheet quietly wrong.
-pw.Widget _tabela(
-  String tytul,
-  List<List<int>> flexy,
-  List<List<String>> wiersze,
+/// The four slots with their damage die and armour, then what is carried
+/// outside them and a blank line for more.
+pw.Widget _ekwipunek(
+  pw.Context context,
+  Character c,
   AppLocalizations l,
   PdfFonts f,
 ) {
-  final widoczne = wiersze.take(kMaxWierszy).toList();
-  final ukryte = wiersze.length - widoczne.length;
-  final ogon = '+$ukryte';
-  return _sekcja(
-    tytul,
-    pw.Column(
-      children: <pw.Widget>[
-        if (wiersze.isEmpty)
-          pw.Align(
-            alignment: pw.Alignment.centerLeft,
-            child: pw.Text(l.brak, style: _s(f)),
-          ),
-        for (final w in widoczne)
-          _wiersz(<pw.Widget>[
-            for (var i = 0; i < w.length; i++)
-              _komorka(w[i], f, flex: flexy.first[i]),
-          ]),
-        if (ukryte > 0)
-          pw.Align(
-            alignment: pw.Alignment.centerLeft,
-            child: pw.Text(ogon, style: _s(f, size: 8)),
-          ),
-      ],
-    ),
-    f,
+  const wys = 24.0;
+  final poza = c.ekwipunekNotes.trim();
+  final wersy = poza.isEmpty
+      ? const <String>[]
+      : _wersy(context, poza, 440, f, limit: 2);
+  return pw.Column(
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    children: <pw.Widget>[
+      _Tabela(
+        tytul: l.sekcjaEkwipunek,
+        kolumny: <String>['', l.uslugaNazwa, l.koscObrazen, l.pancerz],
+        flexy: const <int>[1, 18, 5, 4],
+        wiersze: <List<String>>[
+          for (var i = 0; i < Character.slotyEkwipunku; i++)
+            <String>[
+              '${i + 1}',
+              c.ekwipunek[i].nazwa,
+              if (c.ekwipunek[i].bron)
+                koscLabel(l, c.ekwipunek[i].kosc!.scianki)
+              else
+                '',
+              if (c.ekwipunek[i].pancerz > 0)
+                pancerzLabel(c.ekwipunek[i].pancerz)
+              else
+                '',
+            ],
+        ],
+        minWierszy: Character.slotyEkwipunku,
+      ).rysuj(f, limit: Character.slotyEkwipunku, wys: wys),
+      for (var i = 0; i < max(2, wersy.length + 1); i++)
+        _linijka(
+          i == 0 ? l.pozaSlotami : '',
+          <String>[if (i < wersy.length) wersy[i] else ''],
+          f,
+          size: 9,
+        ),
+    ],
   );
 }
 
-pw.Widget _uslugi(Character c, AppLocalizations l, PdfFonts f) {
-  final naglowek =
+_Tabela _uslugi(Character c, AppLocalizations l) => _Tabela(
+  tytul:
       '${l.sekcjaUslugi} — '
-      '${l.occupiedPoints('${c.zajetaWiarygodnosc}')}';
-  return _tabela(
-    naglowek,
-    <List<int>>[
-      <int>[6, 2, 3],
-    ],
-    <List<String>>[
-      for (final u in c.uslugi)
-        <String>[u.nazwa, '${u.koszt}', okresLabel(l, u.okres)],
-    ],
-    l,
-    f,
-  );
-}
-
-pw.Widget _romanse(Character c, AppLocalizations l, PdfFonts f) => _tabela(
-  l.sekcjaRomanse,
-  <List<int>>[
-    <int>[5, 4, 4, 2],
+      '${l.occupiedPoints('${c.zajetaWiarygodnosc}')}',
+  kolumny: <String>[l.uslugaNazwa, l.uslugaKoszt, l.uslugaOkres],
+  flexy: const <int>[7, 2, 3],
+  wiersze: <List<String>>[
+    for (final u in c.uslugi)
+      <String>[u.nazwa, '${u.koszt}', okresLabel(l, u.okres)],
   ],
-  <List<String>>[
+  minWierszy: 4,
+);
+
+_Tabela _romanse(Character c, AppLocalizations l) => _Tabela(
+  tytul: l.sekcjaRomanse,
+  kolumny: <String>[
+    l.romansObiekt,
+    l.kolUczucieBG,
+    l.kolUczucieObiektu,
+    l.wzajemnosc,
+  ],
+  flexy: const <int>[5, 5, 5, 3],
+  wiersze: <List<String>>[
     for (final r in c.romanse)
       <String>[
         r.obiekt,
@@ -114,23 +165,57 @@ pw.Widget _romanse(Character c, AppLocalizations l, PdfFonts f) => _tabela(
         if (r.wzajemnosc) l.wzajemnosc else '',
       ],
   ],
-  l,
-  f,
+  minWierszy: 3,
 );
 
-pw.Widget _notatki(Character c, AppLocalizations l, PdfFonts f) => _sekcja(
-  l.sekcjaNotatki,
-  pw.Container(
-    width: double.infinity,
-    height: 90,
-    padding: const pw.EdgeInsets.all(_pad),
-    decoration: _box,
-    child: pw.Text(
-      c.notatki,
-      maxLines: 8,
-      overflow: pw.TextOverflow.clip,
-      style: _s(f),
-    ),
-  ),
-  f,
-);
+/// Usługi, romanse and the notes share what is left of the page.
+///
+/// A roomy sheet gets tall rows; a crowded one first lowers them, then drops
+/// rows (counted by the "+N"), and only then cuts the notes with a "…".
+pw.Widget _dol(
+  pw.Context context,
+  PdfPoint miejsce,
+  Character c,
+  AppLocalizations l,
+  PdfFonts f,
+) {
+  const minLimit = 4;
+  final tabele = <_Tabela>[_uslugi(c, l), _romanse(c, l)];
+  final notatki = c.notatki.trim().isEmpty
+      ? const <String>[]
+      : _wersy(context, c.notatki, miejsce.x, f, limit: 1000);
+  final naNotatki = max(2 * _linia, notatki.length * _wersWys + _linia);
+
+  double wolne(int limit) =>
+      miejsce.y -
+      _tytulWys -
+      naNotatki -
+      tabele.fold<double>(0, (s, t) => s + t.narzut(limit) + _odstep);
+  int ile(int limit) => tabele.fold<int>(0, (s, t) => s + t.ile(limit));
+
+  var limit = kMaxWierszy;
+  while (limit > minLimit && wolne(limit) / ile(limit) < _minWiersz) {
+    limit--;
+  }
+  final wys = (wolne(limit) / ile(limit)).clamp(_minWiersz, _maxWiersz);
+  final zostaje = wolne(limit) + naNotatki - wys * ile(limit);
+  final widoczne = _wersy(
+    context,
+    c.notatki,
+    miejsce.x,
+    f,
+    limit: max(1, zostaje ~/ _wersWys),
+  );
+  return pw.Column(
+    crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+    children: <pw.Widget>[
+      for (final t in tabele) ...<pw.Widget>[
+        t.rysuj(f, limit: limit, wys: wys),
+        pw.SizedBox(height: _odstep),
+      ],
+      _tytul(l.sekcjaNotatki, f),
+      if (notatki.isNotEmpty) ..._akapit(widoczne, f),
+      pw.Expanded(child: _linie()),
+    ],
+  );
+}

@@ -19,6 +19,7 @@ String intFieldLabel(AppLocalizations l, IntField pole) => switch (pole) {
   IntField.ochrMax => l.poleOchrMax,
   IntField.wiarygodnosc => l.poleWiarygodnosc,
   IntField.pp => l.polePP,
+  IntField.poziom => l.polePoziom,
 };
 
 /// Localised label of a text field, as used by the history log.
@@ -179,14 +180,23 @@ String postawaPytanie(AppLocalizations l, PostawaId id) => switch (id) {
   PostawaId.zatrwozonyObserwator => l.postawaPytanieZatrwozonyObserwator,
 };
 
-/// What the sheet shows for Pochodzenie: the table entry when one is
-/// chosen, otherwise the free text, otherwise a dash.
+/// The character's Pochodzenie: the table entry when one is chosen,
+/// otherwise the free text, empty when there is neither.
 String pochodzenieTekst(AppLocalizations l, Character c) =>
     c.pochodzenieId != null
     ? pochodzenieNazwa(l, c.pochodzenieId!)
-    : (c.pochodzenie.isEmpty ? l.brak : c.pochodzenie);
+    : c.pochodzenie;
 
-/// What the sheet shows for Postawa; see [pochodzenieTekst].
-String postawaTekst(AppLocalizations l, Character c) => c.postawaId != null
-    ? postawaNazwa(l, c.postawaId!)
-    : (c.postawa.isEmpty ? l.brak : c.postawa);
+/// Names of every Postawa the character has: the table ones in table order,
+/// then the player's own. Empty when there are none.
+List<String> postawyNazwy(
+  AppLocalizations l,
+  Iterable<PostawaId> wybor,
+  String wlasna,
+) => <String>[
+  for (final p in wybor) postawaNazwa(l, p),
+  if (wlasna.isNotEmpty) wlasna,
+];
+
+/// How much [pancerz] takes off a damage roll, e.g. `−1`.
+String pancerzLabel(int pancerz) => '−$pancerz';

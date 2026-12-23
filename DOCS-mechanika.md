@@ -12,10 +12,13 @@ Szczegóły zasad zaszytych w aplikacji. Podsumowanie: [README.md](README.md).
 | Usługa „stała” | zajmuje punkty na stałe, **bez** testu (brak przycisku) |
 | Ekwipunek | dokładnie 4 sloty na przedmioty istotne |
 | Broń zajmuje slot | kość obrażeń jest atrybutem slotu, nie osobną listą (s. 19) |
+| Pancerz | 1–6 w slocie, niezależnie od kości; o tyle mniejszy rzut na obrażenia (s. 22) |
 | Tabela broni | 1k3 pięść … 1k20 broń oblężnicza (s. 24) |
 | Broń palna | wynik 1–3 zależnie od stanu broni = brak obrażeń (przypis do tabeli) |
 | Tabela pochodzenia | 36 pozycji indeksowanych WG × OCHR, ze startowymi PP (s. 13–15) |
 | Tabela postaw | 12 pozycji na k12 (s. 16) |
+| Kilka postaw | awans może dać dodatkową Postawę z listy lub uzgodnioną z Wieszczem (s. 25) |
+| Poziom | 1–20, `Character.maxPoziom`; karta go tylko zapisuje, awansu nie liczy |
 | Rzut uczucia | k10 / k8 / k6 / k4 zależnie od stopnia uczucia |
 | Wynik 1–2 | uczucie **pogłębia się** o jeden stopień |
 | Maksymalny wynik | **Jasność Umysłu** — wybór gracza |
