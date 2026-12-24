@@ -2,6 +2,7 @@
 
 - run: `flutter run`
 - test: `flutter test --reporter=failures-only`
+- nightly: `scripts/nightly.sh`
 - test-changed: `scripts/test_changed.sh`
 - lint: n/a: dropped (kuhy, 2026-11-27)
 - coverage: n/a: dropped (kuhy, 2026-11-27)

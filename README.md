@@ -251,15 +251,14 @@ Obie drogi tylko by ukryły brak testów.
 Kod daje do `AppState` źródło losu dla kości i źródło czasu.
 Testy rzutów i czasu dają więc zawsze ten sam wynik.
 
-## CI sprawdza każdą zmianę
+## Skrypt sprawdza kod co noc
 
-Plik `.github/workflows/ci.yml` sprawdza każdy `push` i `pull request`.
+Komputer puszcza co noc skrypt `scripts/nightly.sh`.
 
-- `CI` sprawdza, czy pliki tłumaczeń mają nowe zmiany.
-- `CI` sprawdza pełne tłumaczenie przez `tool/check_l10n.dart`.
-- `CI` sprawdza format kodu.
-- `CI` sprawdza analizę z `--fatal-infos`.
-- `CI` puszcza testy i sprawdza próg 100% pokrycia.
+- Skrypt sprawdza, czy pliki tłumaczeń mają nowe zmiany.
+- Skrypt sprawdza pełne tłumaczenie przez `tool/check_l10n.dart`.
+- Skrypt sprawdza format kodu.
+- Skrypt puszcza testy.
 
 ## Ta mapa pokazuje pliki w repo
 
