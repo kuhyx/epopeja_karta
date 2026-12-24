@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One character on the list grid: name over the headline stats, each a
@@ -30,53 +31,47 @@ class CharacterTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        onLongPress: onLongPress,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              DefaultTextStyle.merge(
-                style: theme.textTheme.titleMedium,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                child: name,
-              ),
-              const SizedBox(height: 4),
-              // One line that shrinks on a narrow tile, so a two-line name
-              // plus the stats still fit the cell height.
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Row(
-                  spacing: 8,
-                  children: <Widget>[
-                    for (final (icon, label, value) in stats)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          Icon(
-                            icon,
-                            size: 14,
-                            semanticLabel: label,
-                            color: theme.colorScheme.primary,
-                          ),
-                          const SizedBox(width: 2),
-                          Text('$value', style: theme.textTheme.bodySmall),
-                        ],
-                      ),
-                  ],
-                ),
-              ),
-            ],
+    return AppCard(
+      onTap: onTap,
+      onLongPress: onLongPress,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          DefaultTextStyle.merge(
+            style: theme.textTheme.titleMedium,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            child: name,
           ),
-        ),
+          const SizedBox(height: 4),
+          // One line that shrinks on a narrow tile, so a two-line name
+          // plus the stats still fit the cell height.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Row(
+              spacing: 8,
+              children: <Widget>[
+                for (final (icon, label, value) in stats)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Icon(
+                        icon,
+                        size: 14,
+                        semanticLabel: label,
+                        color: theme.colorScheme.primary,
+                      ),
+                      const SizedBox(width: 2),
+                      Text('$value', style: theme.textTheme.bodySmall),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

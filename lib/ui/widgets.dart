@@ -72,6 +72,7 @@ class StatCell extends StatelessWidget {
   }
 }
 
+// one-look: four steppers share one 320 px row; 48 px buttons do not fit
 /// A small square tap target; [IconButton]'s default 48dp padding is far
 /// too generous once four steppers share one row.
 class _Nudge extends StatelessWidget {
@@ -125,6 +126,7 @@ class SummaryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // one-look: a row of a sheet that must not scroll; no 56 px ListTile
     return InkWell(
       onTap: onTap,
       child: Padding(

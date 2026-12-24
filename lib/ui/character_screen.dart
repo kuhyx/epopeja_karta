@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:epopeja_karta/l10n/generated/app_localizations.dart';
 import 'package:epopeja_karta/models/character.dart';
 import 'package:epopeja_karta/models/history.dart';
@@ -94,7 +95,7 @@ class CharacterScreen extends StatelessWidget {
                 _tozsamosc(context, l, c),
                 const Divider(height: 12),
                 _wspolczynniki(l, c),
-                const SizedBox(height: 8),
+                const SizedBox(height: 4),
                 _zasoby(l, c),
                 const Divider(height: 12),
                 ..._ekwipunek(context, l, c),

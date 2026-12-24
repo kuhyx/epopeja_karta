@@ -180,14 +180,10 @@ extension _CharacterActions on CharacterScreen {
   ) async {
     final ok = await printSheet(l, c, printer: printer);
     if (ok || !context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Icon(
-          Icons.print_disabled_outlined,
-          semanticLabel: l.printFailed,
-          color: Theme.of(context).colorScheme.error,
-        ),
-      ),
+    showMark(
+      context,
+      Icon(Icons.print_disabled_outlined, semanticLabel: l.printFailed),
+      error: true,
     );
   }
 

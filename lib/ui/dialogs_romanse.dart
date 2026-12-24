@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:epopeja_karta/l10n/generated/app_localizations.dart';
 import 'package:epopeja_karta/models/character.dart';
 import 'package:epopeja_karta/state/app_state.dart';
@@ -59,8 +60,9 @@ class RomanseSheet extends StatelessWidget {
     );
   }
 
-  Widget _card(BuildContext context, AppLocalizations l, Romans r) => Card(
+  Widget _card(BuildContext context, AppLocalizations l, Romans r) => AppCard(
     margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+    padding: EdgeInsets.zero,
     child: Column(
       children: <Widget>[
         ListTile(
