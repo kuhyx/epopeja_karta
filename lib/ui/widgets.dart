@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 export 'package:epopeja_karta/ui/icon_dialog.dart';
@@ -72,7 +73,6 @@ class StatCell extends StatelessWidget {
   }
 }
 
-// one-look: four steppers share one 320 px row; 48 px buttons do not fit
 /// A small square tap target; [IconButton]'s default 48dp padding is far
 /// too generous once four steppers share one row.
 class _Nudge extends StatelessWidget {
@@ -82,9 +82,8 @@ class _Nudge extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => InkResponse(
+  Widget build(BuildContext context) => AppTap(
     onTap: onPressed,
-    radius: 18,
     child: Padding(
       padding: const EdgeInsets.all(3),
       child: Icon(
@@ -126,8 +125,7 @@ class SummaryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    // one-look: a row of a sheet that must not scroll; no 56 px ListTile
-    return InkWell(
+    return AppTap(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),

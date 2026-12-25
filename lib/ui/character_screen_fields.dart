@@ -52,8 +52,7 @@ extension _CharacterFields on CharacterScreen {
     VoidCallback onTap,
   ) {
     final theme = Theme.of(context);
-    // one-look: a row of a sheet that must not scroll; no 56 px ListTile
-    return InkWell(
+    return AppTap(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
@@ -147,8 +146,7 @@ extension _CharacterFields on CharacterScreen {
     EkwipunekSlot s,
   ) {
     final theme = Theme.of(context);
-    // one-look: a row of a sheet that must not scroll; no 56 px ListTile
-    return InkWell(
+    return AppTap(
       key: ValueKey<String>('slot-$i'),
       onTap: () => unawaited(_editSlot(context, l, i, s)),
       child: Padding(
@@ -208,11 +206,9 @@ extension _CharacterFields on CharacterScreen {
                   color: theme.colorScheme.primary,
                 ),
               ),
-              // one-look: a 30 px target inside a dense row; 48 px does not fit
               Tooltip(
                 message: l.tooltip_roll,
-                child: InkResponse(
-                  radius: 18,
+                child: AppTap(
                   onTap: () => unawaited(_rollObrazenia(context, l, i)),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
