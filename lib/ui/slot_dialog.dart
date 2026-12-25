@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:epopeja_karta/l10n/generated/app_localizations.dart';
 import 'package:epopeja_karta/models/character.dart';
 import 'package:epopeja_karta/ui/glyphs.dart';
@@ -66,7 +67,7 @@ class _EkwipunekSlotDialogState extends State<EkwipunekSlotDialog> {
               ),
             ),
           ),
-          DropdownButtonFormField<KoscBroni?>(
+          AppMenuField<KoscBroni?>(
             initialValue: _kosc,
             decoration: InputDecoration(
               prefixIcon: Icon(kRollGlyph, semanticLabel: l.koscObrazen),
@@ -93,7 +94,7 @@ class _EkwipunekSlotDialogState extends State<EkwipunekSlotDialog> {
               value: _palna,
               onChanged: (v) => setState(() => _palna = v),
             ),
-          DropdownButtonFormField<int>(
+          AppMenuField<int>(
             initialValue: _pancerz.clamp(0, EkwipunekSlot.maxPancerz),
             decoration: InputDecoration(
               prefixIcon: Icon(kPancerzGlyph, semanticLabel: l.pancerz),

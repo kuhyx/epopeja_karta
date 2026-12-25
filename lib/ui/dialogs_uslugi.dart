@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:epopeja_karta/l10n/generated/app_localizations.dart';
 import 'package:epopeja_karta/models/character.dart';
 import 'package:epopeja_karta/state/app_state.dart';
@@ -171,7 +172,7 @@ class _AddUslugaDialogState extends State<_AddUslugaDialog> {
               ),
             ),
           ),
-          DropdownButtonFormField<OkresUslugi>(
+          AppMenuField<OkresUslugi>(
             initialValue: _okres,
             decoration: InputDecoration(
               prefixIcon: Icon(
