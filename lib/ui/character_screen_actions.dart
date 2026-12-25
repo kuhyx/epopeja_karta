@@ -75,7 +75,6 @@ extension _CharacterActions on CharacterScreen {
                 child: Padding(
                   padding: const EdgeInsets.only(right: 4),
                   child: FilterChip(
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     label: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: <Widget>[

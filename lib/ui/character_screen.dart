@@ -93,7 +93,7 @@ class CharacterScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 _tozsamosc(context, l, c),
-                const Divider(height: 12),
+                const Divider(height: 8),
                 _wspolczynniki(l, c),
                 const SizedBox(height: 4),
                 _zasoby(l, c),
@@ -102,8 +102,8 @@ class CharacterScreen extends StatelessWidget {
                 const Divider(height: 8),
                 _podsumowania(context, l, c),
                 const Spacer(),
+                // the chips' own 48 px keeps them off the bottom edge
                 _stany(context, l, c),
-                const SizedBox(height: 8),
               ],
             ),
           ),

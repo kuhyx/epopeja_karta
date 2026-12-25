@@ -167,7 +167,7 @@ class _JasnoscDialog extends StatelessWidget {
     icon: dialogGlyph(context, kJasnoscGlyph, l.efektJasnosc),
     actionsAlignment: MainAxisAlignment.spaceEvenly,
     actions: <Widget>[
-      IconButton.outlined(
+      IconButton(
         tooltip: l.tooltip_keep,
         onPressed: () => Navigator.pop(context, false),
         icon: Icon(Icons.favorite, semanticLabel: l.jasnoscKeep),
