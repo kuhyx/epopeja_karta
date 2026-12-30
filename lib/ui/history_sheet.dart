@@ -42,11 +42,16 @@ class HistorySheet extends StatelessWidget {
           final j = r.wersje.length - 1 - i;
           final isCurrent = j == r.kursor;
           final view = describeChange(l, w);
+          void restore() {
+            Navigator.pop(context);
+            onRestore(j);
+          }
+
           return ListTile(
-            leading: Icon(
-              isCurrent
-                  ? Icons.radio_button_checked
-                  : Icons.radio_button_unchecked,
+            leading: Checkbox(
+              value: isCurrent,
+              semanticLabel: l.restore,
+              onChanged: (_) => isCurrent ? null : restore(),
             ),
             title: Row(
               children: <Widget>[
@@ -75,10 +80,7 @@ class HistorySheet extends StatelessWidget {
                 : IconButton(
                     tooltip: l.tooltip_restore,
                     icon: Icon(Icons.restore, semanticLabel: l.restore),
-                    onPressed: () {
-                      Navigator.pop(context);
-                      onRestore(j);
-                    },
+                    onPressed: restore,
                   ),
           );
         },
