@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:epopeja_karta/models/character.dart';
 import 'package:epopeja_karta/models/rulebook.dart';
 import 'package:epopeja_karta/state/app_state.dart';
@@ -197,10 +198,7 @@ void main() {
       await tapLabel(tester, pl.ok);
 
       await tapVisible(tester, find.byKey(const ValueKey<String>('slot-0')));
-      await tapVisible(
-        tester,
-        find.byType(DropdownButtonFormField<KoscBroni?>),
-      );
+      await tapVisible(tester, find.byType(AppMenuField<KoscBroni?>));
       await tapVisible(tester, byIconLabel(pl.nieBron).last);
       await tapVisible(tester, byIconLabel(pl.save));
       expect(state.characterOf(id).ekwipunek[0].kosc, isNull);
@@ -213,7 +211,7 @@ void main() {
       final id = state.records.single.id;
       await tapVisible(tester, find.byKey(const ValueKey<String>('slot-1')));
       await enterTextVisible(tester, find.byType(TextField), 'Pancerz');
-      await tapVisible(tester, find.byType(DropdownButtonFormField<int>));
+      await tapVisible(tester, find.byType(AppMenuField<int>));
       await tapVisible(tester, find.text(pancerzLabel(1)).last);
       await tapVisible(tester, byIconLabel(pl.save));
       expect(

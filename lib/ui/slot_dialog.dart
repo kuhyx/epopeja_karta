@@ -68,10 +68,9 @@ class _EkwipunekSlotDialogState extends State<EkwipunekSlotDialog> {
             ),
           ),
           AppMenuField<KoscBroni?>(
+            tooltip: l.kosc,
+            icon: Icon(kRollGlyph, semanticLabel: l.koscObrazen),
             initialValue: _kosc,
-            decoration: InputDecoration(
-              prefixIcon: Icon(kRollGlyph, semanticLabel: l.koscObrazen),
-            ),
             items: <DropdownMenuItem<KoscBroni?>>[
               DropdownMenuItem<KoscBroni?>(
                 child: Icon(Icons.block, semanticLabel: l.nieBron),
@@ -95,10 +94,9 @@ class _EkwipunekSlotDialogState extends State<EkwipunekSlotDialog> {
               onChanged: (v) => setState(() => _palna = v),
             ),
           AppMenuField<int>(
+            tooltip: l.pancerz,
+            icon: const Icon(kPancerzGlyph),
             initialValue: _pancerz.clamp(0, EkwipunekSlot.maxPancerz),
-            decoration: InputDecoration(
-              prefixIcon: Icon(kPancerzGlyph, semanticLabel: l.pancerz),
-            ),
             items: <DropdownMenuItem<int>>[
               DropdownMenuItem<int>(
                 value: 0,

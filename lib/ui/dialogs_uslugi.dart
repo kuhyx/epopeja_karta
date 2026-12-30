@@ -173,13 +173,9 @@ class _AddUslugaDialogState extends State<_AddUslugaDialog> {
             ),
           ),
           AppMenuField<OkresUslugi>(
+            tooltip: l.uslugaOkres,
+            icon: const Icon(Icons.event_repeat),
             initialValue: _okres,
-            decoration: InputDecoration(
-              prefixIcon: Icon(
-                Icons.event_repeat,
-                semanticLabel: l.uslugaOkres,
-              ),
-            ),
             items: <DropdownMenuItem<OkresUslugi>>[
               for (final o in OkresUslugi.values)
                 DropdownMenuItem(

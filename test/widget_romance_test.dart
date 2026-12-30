@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:epopeja_karta/models/character.dart';
 import 'package:epopeja_karta/ui/dialogs.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,10 +34,7 @@ void main() {
       // button, so only the weekly one can be rolled.
       await tapVisible(tester, byIconLabel(pl.addUsluga).first);
       await enterTextVisible(tester, find.byType(TextField).first, 'Dom');
-      await tapVisible(
-        tester,
-        find.byType(DropdownButtonFormField<OkresUslugi>),
-      );
+      await tapVisible(tester, find.byType(AppMenuField<OkresUslugi>));
       await tapVisible(tester, byIconLabel(pl.okresStala).last);
       await tapVisible(tester, byIconLabel(pl.save));
       expect(state.characterOf(id).uslugi, hasLength(2));

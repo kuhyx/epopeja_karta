@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:math';
 
+import 'package:design_system/design_system.dart';
 import 'package:epopeja_karta/app.dart';
 import 'package:epopeja_karta/models/character.dart';
 import 'package:epopeja_karta/state/app_state.dart';
@@ -122,7 +123,7 @@ Future<void> addRomansViaUi(
   await tapVisible(tester, byIconLabel(pl.addRomans).first);
   await enterTextVisible(tester, find.byType(TextField), obiekt);
   if (kosc != null) {
-    await tapVisible(tester, find.byType(DropdownButtonFormField<Uczucie>));
+    await tapVisible(tester, find.byType(AppMenuField<Uczucie>));
     await tapVisible(tester, find.text(kosc).last);
   }
   await tapVisible(tester, byIconLabel(pl.save));
@@ -139,7 +140,7 @@ Future<void> editSlotViaUi(
   await tapVisible(tester, find.byKey(ValueKey<String>('slot-$slot')));
   await enterTextVisible(tester, find.byType(TextField), nazwa);
   if (kosc != null) {
-    await tapVisible(tester, find.byType(DropdownButtonFormField<KoscBroni?>));
+    await tapVisible(tester, find.byType(AppMenuField<KoscBroni?>));
     await tapVisible(tester, find.text(kosc).last);
     if (palna) {
       await tapVisible(tester, find.byType(SwitchListTile));

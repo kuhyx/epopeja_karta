@@ -225,6 +225,7 @@ class _AddRomansDialogState extends State<_AddRomansDialog> {
             ),
           ),
           AppMenuField<Uczucie>(
+            tooltip: l.uczucie,
             initialValue: _uczucie,
             items: <DropdownMenuItem<Uczucie>>[
               for (final u in Uczucie.values)
