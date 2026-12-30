@@ -23,7 +23,7 @@ void main() {
       wersja(ChangeType.utworzono, const <String, String>{}),
     );
     expect(icons(v), [Icons.person_add_alt]);
-    expect(labels(v), [pl.histCreated]);
+    expect(labels(v), [pl.histCreatedSemantic]);
     expect(v.detail, isEmpty);
   });
 
@@ -207,7 +207,7 @@ void main() {
           'efekt': 'olsnienie',
         }),
       );
-      expect(labels(efekt).last, pl.efektBrak);
+      expect(labels(efekt).last, pl.efektBrakSemantic);
       expect(efekt.detail, 'Anna · k10 = 6');
     });
 

@@ -76,7 +76,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Ewa'));
       await tester.pumpAndSettle();
-      expect(byIconLabel(pl.printTooltip), findsOneWidget);
+      expect(byIconLabel(pl.printSemantic), findsOneWidget);
     });
   });
 }

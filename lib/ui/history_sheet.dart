@@ -34,7 +34,7 @@ class HistorySheet extends StatelessWidget {
     final entries = r.wersje.reversed.toList();
     return SectionSheet(
       icon: Icons.history,
-      label: l.historyTitle,
+      label: l.historySemantic,
       child: ListView.builder(
         itemCount: entries.length,
         itemBuilder: (context, i) {

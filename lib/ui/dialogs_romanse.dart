@@ -50,7 +50,7 @@ class RomanseSheet extends StatelessWidget {
             children: <Widget>[
               for (final r in c.romanse) _card(context, l, r),
               ListTile(
-                leading: Icon(Icons.add, semanticLabel: l.addRomans),
+                leading: Icon(Icons.add, semanticLabel: l.addRomansSemantic),
                 onTap: () => unawaited(_add(context, l)),
               ),
             ],
@@ -96,7 +96,7 @@ class RomanseSheet extends StatelessWidget {
             ),
             IconButton(
               tooltip: l.tooltip_roll,
-              icon: Icon(kRollGlyph, semanticLabel: l.rollFeeling),
+              icon: Icon(kRollGlyph, semanticLabel: l.rollFeelingSemantic),
               onPressed: () => unawaited(_roll(context, l, r.id)),
             ),
             if (r.wzajemnosc)
@@ -164,7 +164,7 @@ class _JasnoscDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    icon: dialogGlyph(context, kJasnoscGlyph, l.efektJasnosc),
+    icon: dialogGlyph(context, kJasnoscGlyph, l.efektJasnoscSemantic),
     actionsAlignment: MainAxisAlignment.spaceEvenly,
     actions: <Widget>[
       IconButton(
@@ -178,7 +178,7 @@ class _JasnoscDialog extends StatelessWidget {
           onPressed: () => Navigator.pop(context, true),
           icon: Icon(
             Icons.heart_broken_outlined,
-            semanticLabel: l.jasnoscWeaken,
+            semanticLabel: l.jasnoscWeakenSemantic,
           ),
           label: Row(
             mainAxisSize: MainAxisSize.min,
@@ -210,7 +210,7 @@ class _AddRomansDialogState extends State<_AddRomansDialog> {
   Widget build(BuildContext context) {
     final l = widget.l;
     return AlertDialog(
-      icon: dialogGlyph(context, kRomanseGlyph, l.addRomans),
+      icon: dialogGlyph(context, kRomanseGlyph, l.addRomansSemantic),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[

@@ -195,7 +195,7 @@ extension _CharacterFields on CharacterScreen {
                   child: Icon(
                     kPalnaGlyph,
                     size: 16,
-                    semanticLabel: l.bronPalna,
+                    semanticLabel: l.bronPalnaSemantic,
                     color: theme.colorScheme.primary,
                   ),
                 ),
@@ -218,7 +218,7 @@ extension _CharacterFields on CharacterScreen {
                     child: Icon(
                       kRollGlyph,
                       size: 18,
-                      semanticLabel: l.rzutObrazen,
+                      semanticLabel: l.rzutObrazenSemantic,
                     ),
                   ),
                 ),

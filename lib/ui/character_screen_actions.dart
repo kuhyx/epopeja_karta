@@ -160,13 +160,14 @@ extension _CharacterActions on CharacterScreen {
       context,
       l,
       icon: kRollGlyph,
-      label: l.rzutObrazen,
+      label: l.rzutObrazenSemantic,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Text(koscLabel(l, result.kosc.scianki)),
           bigNumber(context, '${result.wynik}'),
-          if (result.palna) Icon(kPalnaGlyph, semanticLabel: l.bronPalna),
+          if (result.palna)
+            Icon(kPalnaGlyph, semanticLabel: l.bronPalnaSemantic),
         ],
       ),
     );
@@ -181,7 +182,7 @@ extension _CharacterActions on CharacterScreen {
     if (ok || !context.mounted) return;
     showMark(
       context,
-      Icon(Icons.print_disabled_outlined, semanticLabel: l.printFailed),
+      Icon(Icons.print_disabled_outlined, semanticLabel: l.printFailedSemantic),
       error: true,
     );
   }

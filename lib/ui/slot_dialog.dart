@@ -73,7 +73,7 @@ class _EkwipunekSlotDialogState extends State<EkwipunekSlotDialog> {
             initialValue: _kosc,
             items: <DropdownMenuItem<KoscBroni?>>[
               DropdownMenuItem<KoscBroni?>(
-                child: Icon(Icons.block, semanticLabel: l.nieBron),
+                child: Icon(Icons.block, semanticLabel: l.nieBronSemantic),
               ),
               for (final k in KoscBroni.values)
                 DropdownMenuItem<KoscBroni?>(
@@ -88,7 +88,7 @@ class _EkwipunekSlotDialogState extends State<EkwipunekSlotDialog> {
               contentPadding: EdgeInsets.zero,
               title: Align(
                 alignment: Alignment.centerLeft,
-                child: Icon(kPalnaGlyph, semanticLabel: l.bronPalna),
+                child: Icon(kPalnaGlyph, semanticLabel: l.bronPalnaSemantic),
               ),
               value: _palna,
               onChanged: (v) => setState(() => _palna = v),
@@ -100,7 +100,7 @@ class _EkwipunekSlotDialogState extends State<EkwipunekSlotDialog> {
             items: <DropdownMenuItem<int>>[
               DropdownMenuItem<int>(
                 value: 0,
-                child: Icon(Icons.block, semanticLabel: l.niePancerz),
+                child: Icon(Icons.block, semanticLabel: l.niePancerzSemantic),
               ),
               for (var p = 1; p <= EkwipunekSlot.maxPancerz; p++)
                 DropdownMenuItem<int>(value: p, child: Text(pancerzLabel(p))),

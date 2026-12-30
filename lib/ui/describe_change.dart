@@ -27,14 +27,14 @@ ChangeView _v(List<ChangeGlyph> glyphs, [String detail = '']) =>
 ChangeView describeChange(AppLocalizations l, Wersja w) {
   final a = w.args;
   String arg(String k) => a[k] ?? '';
-  final dodano = (icon: Icons.add_circle_outline, label: l.histCreated);
+  final dodano = (icon: Icons.add_circle_outline, label: l.histCreatedSemantic);
   final usunieto = (icon: Icons.remove_circle_outline, label: l.delete);
-  final rzut = (icon: kRollGlyph, label: l.rollFeeling);
+  final rzut = (icon: kRollGlyph, label: l.rollFeelingSemantic);
   final romans = (icon: kRomanseGlyph, label: l.sekcjaRomanse);
   final usluga = (icon: kUslugiGlyph, label: l.sekcjaUslugi);
   return switch (w.typ) {
     ChangeType.utworzono => _v([
-      (icon: Icons.person_add_alt, label: l.histCreated),
+      (icon: Icons.person_add_alt, label: l.histCreatedSemantic),
     ]),
     ChangeType.liczba => _v([
       _intField(l, arg('pole')),
@@ -50,7 +50,7 @@ ChangeView describeChange(AppLocalizations l, Wersja w) {
       (icon: kPancerzGlyph, label: l.pancerz),
     ], '${arg('slot')} · ${arg('nazwa')} · ${_pancerzOr(arg('wartosc'))}'),
     ChangeType.rzutObrazen => _v([
-      (icon: kRollGlyph, label: l.rzutObrazen),
+      (icon: kRollGlyph, label: l.rzutObrazenSemantic),
     ], '${arg('nazwa')} · ${arg('kosc')} = ${arg('wynik')}'),
     ChangeType.wyborZTabeli => _v(
       [_stringField(l, arg('pole'))],
@@ -68,7 +68,7 @@ ChangeView describeChange(AppLocalizations l, Wersja w) {
     ], '${arg('nazwa')} · ${arg('koszt')}'),
     ChangeType.uslugaUsunieta => _v([usunieto, usluga], arg('nazwa')),
     ChangeType.testWiarygodnosci => _v([
-      (icon: kRollGlyph, label: l.testWG),
+      (icon: kRollGlyph, label: l.testWGSemantic),
       (icon: intFieldGlyph(IntField.wiarygodnosc), label: l.poleWiarygodnosc),
     ], '${arg('nazwa')} · [${arg('rzuty')}] · −${arg('straty')}'),
     ChangeType.romansDodany => _v([dodano, romans], arg('obiekt')),
@@ -82,7 +82,7 @@ ChangeView describeChange(AppLocalizations l, Wersja w) {
       _efekt(l, enumByName(EfektRzutu.values, arg('efekt'))),
     ], '${arg('obiekt')} · ${arg('kosc')} = ${arg('wynik')}'),
     ChangeType.jasnoscUmyslu => _v([
-      (icon: kJasnoscGlyph, label: l.efektJasnosc),
+      (icon: kJasnoscGlyph, label: l.efektJasnoscSemantic),
       _wybor(l, arg('wybor')),
     ], arg('obiekt')),
     ChangeType.przywrocono => _v(
@@ -93,7 +93,7 @@ ChangeView describeChange(AppLocalizations l, Wersja w) {
       ),
     ),
     ChangeType.nieznana => _v([
-      (icon: Icons.help_outline, label: l.histNieznana),
+      (icon: Icons.help_outline, label: l.histNieznanaSemantic),
     ]),
   };
 }
@@ -169,20 +169,30 @@ ChangeGlyph efektGlyph(AppLocalizations l, EfektRzutu? efekt) =>
     _efekt(l, efekt);
 
 ChangeGlyph _efekt(AppLocalizations l, EfektRzutu? efekt) => switch (efekt) {
-  EfektRzutu.brak || null => (icon: Icons.horizontal_rule, label: l.efektBrak),
+  EfektRzutu.brak ||
+  null => (icon: Icons.horizontal_rule, label: l.efektBrakSemantic),
   EfektRzutu.poglebienie => (
     icon: Icons.trending_up,
-    label: l.efektPoglebienie,
+    label: l.efektPoglebienieSemantic,
   ),
-  EfektRzutu.jasnoscUmyslu => (icon: kJasnoscGlyph, label: l.efektJasnosc),
-  EfektRzutu.frenezja => (icon: Icons.warning_amber, label: l.efektFrenezja),
+  EfektRzutu.jasnoscUmyslu => (
+    icon: kJasnoscGlyph,
+    label: l.efektJasnoscSemantic,
+  ),
+  EfektRzutu.frenezja => (
+    icon: Icons.warning_amber,
+    label: l.efektFrenezjaSemantic,
+  ),
 };
 
 /// Anything other than the three choices `AppStateRomance.applyJasnosc`
 /// ever records renders as unknown, so a hand-edited save still loads.
 ChangeGlyph _wybor(AppLocalizations l, String wybor) => switch (wybor) {
-  'zachowanie' => (icon: Icons.favorite, label: l.wyborZachowanie),
-  'oslabienie' => (icon: Icons.heart_broken_outlined, label: l.wyborOslabienie),
-  'zakonczenie' => (icon: Icons.close, label: l.wyborZakonczenie),
+  'zachowanie' => (icon: Icons.favorite, label: l.wyborZachowanieSemantic),
+  'oslabienie' => (
+    icon: Icons.heart_broken_outlined,
+    label: l.wyborOslabienieSemantic,
+  ),
+  'zakonczenie' => (icon: Icons.close, label: l.wyborZakonczenieSemantic),
   _ => _nieznany,
 };

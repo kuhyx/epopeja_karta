@@ -64,7 +64,10 @@ class UslugiSheet extends StatelessWidget {
                       if (u.okres != OkresUslugi.stala)
                         IconButton(
                           tooltip: l.tooltip_roll,
-                          icon: Icon(kRollGlyph, semanticLabel: l.testWG),
+                          icon: Icon(
+                            kRollGlyph,
+                            semanticLabel: l.testWGSemantic,
+                          ),
                           onPressed: () => unawaited(_testWG(context, l, u)),
                         ),
                       IconButton(
@@ -79,7 +82,7 @@ class UslugiSheet extends StatelessWidget {
                   ),
                 ),
               ListTile(
-                leading: Icon(Icons.add, semanticLabel: l.addUsluga),
+                leading: Icon(Icons.add, semanticLabel: l.addUslugaSemantic),
                 onTap: () => unawaited(_add(context, l)),
               ),
             ],
@@ -101,7 +104,7 @@ class UslugiSheet extends StatelessWidget {
       context,
       l,
       icon: kRollGlyph,
-      label: l.testWG,
+      label: l.testWGSemantic,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
@@ -148,7 +151,7 @@ class _AddUslugaDialogState extends State<_AddUslugaDialog> {
   Widget build(BuildContext context) {
     final l = widget.l;
     return AlertDialog(
-      icon: dialogGlyph(context, kUslugiGlyph, l.addUsluga),
+      icon: dialogGlyph(context, kUslugiGlyph, l.addUslugaSemantic),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[

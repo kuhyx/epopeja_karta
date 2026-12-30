@@ -153,7 +153,13 @@ void main() {
       );
       expect(tekst, contains('Imię'));
       expect(tekst, contains('Poziom'));
-      for (final slowo in <String>['brak', 'puste', 'Bez imienia', '—  —']) {
+      for (final slowo in <String>[
+        'brak',
+        'puste',
+        'Bez imienia',
+        'Bezimienny',
+        '—  —',
+      ]) {
         expect(tekst, isNot(contains(slowo)));
       }
     }, skip: bezPdftotext);

@@ -26,7 +26,7 @@ class CharacterListScreen extends StatelessWidget {
       context,
       l,
       icon: Icons.person_add_alt,
-      label: l.addCharacter,
+      label: l.addCharacterSemantic,
       initial: '',
     );
     if (name == null) return;
@@ -57,7 +57,7 @@ class CharacterListScreen extends StatelessWidget {
       builder: (context) => AlertDialog(
         icon: Icon(
           Icons.delete_forever_outlined,
-          semanticLabel: l.deleteCharacterTitle,
+          semanticLabel: l.deleteCharacterSemantic,
           color: Theme.of(context).colorScheme.error,
         ),
         content: _imie(l, name),
@@ -113,7 +113,7 @@ class CharacterListScreen extends StatelessWidget {
               child: Icon(
                 Icons.group_add_outlined,
                 size: 64,
-                semanticLabel: l.charactersEmpty,
+                semanticLabel: l.charactersEmptySemantic,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             );
@@ -153,7 +153,7 @@ class CharacterListScreen extends StatelessWidget {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => unawaited(_add(context, l)),
-        child: Icon(Icons.add, semanticLabel: l.addCharacter),
+        child: Icon(Icons.add, semanticLabel: l.addCharacterSemantic),
       ),
     );
   }

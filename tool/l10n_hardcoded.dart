@@ -17,6 +17,7 @@ const List<String> kUiArguments = <String>[
 const List<String> kUiConstructors = <String>['Text(', 'pw.Text('];
 
 final RegExp _polishLetter = RegExp('[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]');
+final RegExp _polishContent = RegExp(r'lib/content/\w+_pl\.dart$');
 final RegExp _letter = RegExp(r'\p{L}', unicode: true);
 final RegExp _interpolation = RegExp(r'\$\{[^}]*\}|\$[A-Za-z_]\w*');
 final RegExp _stringLiteral = RegExp(r"'((?:[^'\\\n]|\\.)*)'");
@@ -44,6 +45,10 @@ String stripComments(String line, {required bool inBlock}) {
 }
 
 /// Rule 2: no user-visible string literal outside the ARB files.
+///
+/// The Polish rule book texts in `lib/content/*_pl.dart` are skipped: each has
+/// an `_en.dart` twin, and `test/content_test.dart` fails when either language
+/// misses an entry. The twins stay checked, so Polish cannot slip into them.
 List<Violation> checkNoHardcodedStrings(Directory lib) {
   final out = <Violation>[];
   final files =
@@ -52,6 +57,7 @@ List<Violation> checkNoHardcodedStrings(Directory lib) {
           .whereType<File>()
           .where((f) => f.path.endsWith('.dart'))
           .where((f) => !f.path.contains('/l10n/generated/'))
+          .where((f) => !_polishContent.hasMatch(f.path))
           .toList()
         ..sort((a, b) => a.path.compareTo(b.path));
   for (final f in files) {

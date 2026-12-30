@@ -70,7 +70,10 @@ class CharacterScreen extends StatelessWidget {
                 : ContentText(c.name),
             actions: <Widget>[
               IconButton(
-                icon: Icon(Icons.print_outlined, semanticLabel: l.printTooltip),
+                icon: Icon(
+                  Icons.print_outlined,
+                  semanticLabel: l.printSemantic,
+                ),
                 onPressed: () => unawaited(_print(context, l, c)),
               ),
               IconButton(

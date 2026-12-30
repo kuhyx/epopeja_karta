@@ -51,7 +51,7 @@ Future<(PochodzenieId?, String)?> showPochodzeniePicker(
                   Icon(
                     Icons.check_circle_outline,
                     size: 18,
-                    semanticLabel: l.pasujeDoPostaci,
+                    semanticLabel: l.pasujeDoPostaciSemantic,
                   ),
               ],
             ),
@@ -99,7 +99,7 @@ Future<void> _pickCustom(
     context,
     l,
     icon: Icons.edit_outlined,
-    label: l.wlasneWpisz,
+    label: l.wlasneWpiszSemantic,
     initial: initial,
   );
   if (text == null || !context.mounted) return;

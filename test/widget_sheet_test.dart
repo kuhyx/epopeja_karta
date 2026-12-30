@@ -138,7 +138,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(state.characterOf(id).fama, 0);
 
-      await tester.tap(statCellPlus(pl.poleOchrMax));
+      await tester.tap(statCellPlus(pl.poleOchrMaxSemantic));
       await tester.pumpAndSettle();
       expect(state.characterOf(id).ochrMax, 2);
       await tester.tap(statCellPlus(pl.poleOchr));
@@ -162,7 +162,7 @@ void main() {
       await tester.tap(statCellMinus(pl.poleWiarygodnosc));
       await tester.pumpAndSettle();
       expect(state.characterOf(id).wiarygodnosc, 1);
-      await tester.tap(statCellMinus(pl.poleOchrMax));
+      await tester.tap(statCellMinus(pl.poleOchrMaxSemantic));
       await tester.pumpAndSettle();
       expect(state.characterOf(id).ochrMax, 1);
       expect(state.characterOf(id).ochr, 1);
@@ -191,15 +191,15 @@ void main() {
       expect(state.characterOf(id).ekwipunek[0].kosc, KoscBroni.k6);
       expect(find.text('k6'), findsOneWidget);
 
-      await tapLabel(tester, pl.rzutObrazen);
+      await tapLabel(tester, pl.rzutObrazenSemantic);
       expect(inDialog(find.text('k6')), findsOneWidget);
       expect(inDialog(find.text('4')), findsOneWidget);
-      expect(inDialog(byIconLabel(pl.rzutObrazen)), findsOneWidget);
+      expect(inDialog(byIconLabel(pl.rzutObrazenSemantic)), findsOneWidget);
       await tapLabel(tester, pl.ok);
 
       await tapVisible(tester, find.byKey(const ValueKey<String>('slot-0')));
       await tapVisible(tester, find.byType(AppMenuField<KoscBroni?>));
-      await tapVisible(tester, byIconLabel(pl.nieBron).last);
+      await tapVisible(tester, byIconLabel(pl.nieBronSemantic).last);
       await tapVisible(tester, byIconLabel(pl.save));
       expect(state.characterOf(id).ekwipunek[0].kosc, isNull);
     });
@@ -230,8 +230,8 @@ void main() {
         kosc: 'k10',
         palna: true,
       );
-      await tapLabel(tester, pl.rzutObrazen);
-      expect(inDialog(byIconLabel(pl.bronPalna)), findsOneWidget);
+      await tapLabel(tester, pl.rzutObrazenSemantic);
+      expect(inDialog(byIconLabel(pl.bronPalnaSemantic)), findsOneWidget);
       await tapLabel(tester, pl.ok);
     });
 

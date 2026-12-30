@@ -17,21 +17,10 @@ import 'l10n_hardcoded.dart';
 import 'l10n_violation.dart';
 
 /// Keys whose two translations are legitimately identical.
-///
-/// Rulebook proper nouns dominate: several Pochodzenia are Latin or French
-/// loans that an English edition would keep verbatim. Inventing a different
-/// English word purely to satisfy rule 3 would make the sheet worse.
 const Set<String> kSameInBothLocales = <String>{
   // Abbreviations and pure punctuation layouts, with no words to translate.
   'ok',
   'polePP',
-  // Rulebook proper nouns: Latin or French loans an English edition of the
-  // starter would keep verbatim.
-  'pochNazwaInfamis',
-  'pochNazwaAmant',
-  'pochNazwaPlenipotent',
-  'pochNazwaStudent',
-  'postawaNazwaMedium',
 };
 
 /// Reads an ARB file, returning only its messages — `@@locale` and the

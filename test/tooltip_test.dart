@@ -32,8 +32,8 @@ void main() {
       final id = state.records.single.id;
       await state.setBron(id, 0, kosc: KoscBroni.k8, palna: true);
       await tester.pumpAndSettle();
-      expect(await _tipOf(tester, pl.bronPalna), pl.tooltip_firearm);
-      expect(await _tipOf(tester, pl.rzutObrazen), pl.tooltip_roll);
+      expect(await _tipOf(tester, pl.bronPalnaSemantic), pl.tooltip_firearm);
+      expect(await _tipOf(tester, pl.rzutObrazenSemantic), pl.tooltip_roll);
     });
 
     testWidgets('every tooltip is one word', (tester) async {

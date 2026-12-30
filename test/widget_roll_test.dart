@@ -1,5 +1,6 @@
 import 'package:epopeja_karta/models/character.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'label_finders.dart';
 import 'support.dart';
 import 'widget_helpers.dart';
@@ -15,8 +16,8 @@ void main() {
       );
       await openSection(tester, pl.sekcjaRomanse);
       await addRomansViaUi(tester, 'Mercedes');
-      await tapVisible(tester, byIconLabel(pl.rollFeeling));
-      expect(byIconLabel(pl.efektBrak), findsOneWidget);
+      await tapVisible(tester, byIconLabel(pl.rollFeelingSemantic));
+      expect(byIconLabel(pl.efektBrakSemantic), findsOneWidget);
       await tapLabel(tester, pl.ok);
       expect(
         state.records.single.current.romanse.single.uczucieBG,
@@ -33,8 +34,8 @@ void main() {
       );
       await openSection(tester, pl.sekcjaRomanse);
       await addRomansViaUi(tester, 'Mercedes');
-      await tapVisible(tester, byIconLabel(pl.rollFeeling));
-      expect(byIconLabel(pl.efektPoglebienie), findsOneWidget);
+      await tapVisible(tester, byIconLabel(pl.rollFeelingSemantic));
+      expect(byIconLabel(pl.efektPoglebienieSemantic), findsOneWidget);
       await tapLabel(tester, pl.ok);
       expect(
         state.records.single.current.romanse.single.uczucieBG,
@@ -49,8 +50,8 @@ void main() {
       );
       await openSection(tester, pl.sekcjaRomanse);
       await addRomansViaUi(tester, 'Mercedes');
-      await tapVisible(tester, byIconLabel(pl.rollFeeling));
-      expect(byIconLabel(pl.efektJasnosc), findsOneWidget);
+      await tapVisible(tester, byIconLabel(pl.rollFeelingSemantic));
+      expect(byIconLabel(pl.efektJasnoscSemantic), findsOneWidget);
       await tapLabel(tester, pl.jasnoscKeep);
       expect(state.records.single.current.pp, 0);
       expect(state.records.single.current.romanse, hasLength(1));
@@ -65,8 +66,8 @@ void main() {
       );
       await openSection(tester, pl.sekcjaRomanse);
       await addRomansViaUi(tester, 'Mercedes');
-      await tapVisible(tester, byIconLabel(pl.rollFeeling));
-      await tapLabel(tester, pl.jasnoscWeaken);
+      await tapVisible(tester, byIconLabel(pl.rollFeelingSemantic));
+      await tapLabel(tester, pl.jasnoscWeakenSemantic);
       expect(state.records.single.current.romanse, isEmpty);
       expect(state.records.single.current.pp, 1);
     });
@@ -80,8 +81,8 @@ void main() {
       );
       await openSection(tester, pl.sekcjaRomanse);
       await addRomansViaUi(tester, 'Mercedes', kosc: 'k8');
-      await tapVisible(tester, byIconLabel(pl.rollFeeling));
-      expect(byIconLabel(pl.efektJasnosc), findsOneWidget);
+      await tapVisible(tester, byIconLabel(pl.rollFeelingSemantic));
+      expect(byIconLabel(pl.efektJasnoscSemantic), findsOneWidget);
       await tester.tapAt(const Offset(5, 5));
       await tester.pumpAndSettle();
       expect(state.records.single.current.romanse, hasLength(1));
@@ -95,8 +96,8 @@ void main() {
       );
       await openSection(tester, pl.sekcjaRomanse);
       await addRomansViaUi(tester, 'Mercedes', kosc: 'k4');
-      await tapVisible(tester, byIconLabel(pl.rollFeeling));
-      expect(byIconLabel(pl.efektFrenezja), findsOneWidget);
+      await tapVisible(tester, byIconLabel(pl.rollFeelingSemantic));
+      expect(byIconLabel(pl.efektFrenezjaSemantic), findsOneWidget);
       await tapLabel(tester, pl.ok);
       expect(
         state.records.single.current.romanse.single.uczucieBG,

@@ -9,3 +9,23 @@ kind = "tool"
 build = "scripts/build_site_app.sh"
 dist = "build/site"
 limits = "Your characters stay in this one browser; there is no sync or export of saves."
+
+[one_word]
+# App name, rule book states with their attribute (PDF rows) and the two
+# feeling tracks of the rules (PDF columns, one word cannot tell them apart).
+names = [
+  "Epopeja — Karta Postaci",
+  "Epopeja — Character Sheet",
+  "Zmęczenie (Ciało)",
+  "Rozkojarzenie (Rozum)",
+  "Poruszenie (Wola)",
+  "Fatigue (Body)",
+  "Distraction (Mind)",
+  "Agitation (Will)",
+  "Uczucie BG",
+  "Uczucie Obiektu",
+  "PC feeling",
+  "Their feeling",
+]
+content = ["lib/content/**"]
+reason = "rule book texts the player reads"

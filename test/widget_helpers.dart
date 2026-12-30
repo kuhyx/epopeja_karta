@@ -120,7 +120,7 @@ Future<void> addRomansViaUi(
   String obiekt, {
   String? kosc,
 }) async {
-  await tapVisible(tester, byIconLabel(pl.addRomans).first);
+  await tapVisible(tester, byIconLabel(pl.addRomansSemantic).first);
   await enterTextVisible(tester, find.byType(TextField), obiekt);
   if (kosc != null) {
     await tapVisible(tester, find.byType(AppMenuField<Uczucie>));

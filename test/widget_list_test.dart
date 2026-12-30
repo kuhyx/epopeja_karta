@@ -8,7 +8,7 @@ import 'label_finders.dart';
 import 'widget_helpers.dart';
 
 /// The character sheet is open: its print button is on screen.
-Finder get _sheet => byIconLabel(pl.printTooltip);
+Finder get _sheet => byIconLabel(pl.printSemantic);
 
 void main() {
   group('character list', () {
@@ -16,7 +16,7 @@ void main() {
       tester,
     ) async {
       final state = await pumpApp(tester);
-      expect(byIconLabel(pl.charactersEmpty), findsOneWidget);
+      expect(byIconLabel(pl.charactersEmptySemantic), findsOneWidget);
       await tester.tap(find.byType(FloatingActionButton));
       await tester.pumpAndSettle();
       await tapLabel(tester, pl.cancel);
@@ -96,7 +96,7 @@ void main() {
           .state<NavigatorState>(find.byType(Navigator))
           .pushNamed<void>('/nie-ma-takiej');
       await tester.pumpAndSettle();
-      expect(byIconLabel(pl.charactersEmpty), findsWidgets);
+      expect(byIconLabel(pl.charactersEmptySemantic), findsWidgets);
       expect(state.records, isEmpty);
     });
 
@@ -111,7 +111,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(state.lastCharacterId, isNull);
-      expect(byIconLabel(pl.charactersEmpty), findsOneWidget);
+      expect(byIconLabel(pl.charactersEmptySemantic), findsOneWidget);
     });
   });
 

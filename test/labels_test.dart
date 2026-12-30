@@ -42,7 +42,7 @@ void main() {
       expectTotalAndDistinct(StringField.values, stringFieldLabel);
       expect(
         stringFieldLabel(pl, StringField.ekwipunekNotes),
-        'Ekwipunek — Poza slotami',
+        'Ekwipunek — Dodatkowe',
       );
       expect(stringFieldLabel(en, StringField.notatki), 'Notes');
     });

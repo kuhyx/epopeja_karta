@@ -39,7 +39,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await tapLabel(tester, pl.historyTooltip);
-      expect(byIconLabel(pl.historyTitle), findsOneWidget);
+      expect(byIconLabel(pl.historySemantic), findsOneWidget);
       expect(find.byIcon(Icons.person_add_alt), findsOneWidget);
       expect(find.text('10 → 11'), findsOneWidget);
       await tapVisible(tester, byIconLabel(pl.restore).last);
@@ -69,7 +69,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tapLabel(tester, pl.printTooltip);
+      await tapLabel(tester, pl.printSemantic);
       expect(wydruk, isNotNull);
       expect(String.fromCharCodes(wydruk!.take(5)), '%PDF-');
     });
@@ -93,8 +93,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tapLabel(tester, pl.printTooltip);
-      expect(byIconLabel(pl.printFailed), findsOneWidget);
+      await tapLabel(tester, pl.printSemantic);
+      expect(byIconLabel(pl.printFailedSemantic), findsOneWidget);
     });
   });
 

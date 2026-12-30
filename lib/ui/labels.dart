@@ -5,6 +5,10 @@
 /// Stan cannot silently render as a blank label.
 library;
 
+import 'package:epopeja_karta/content/pochodzenia_en.dart';
+import 'package:epopeja_karta/content/pochodzenia_pl.dart';
+import 'package:epopeja_karta/content/postawy_en.dart';
+import 'package:epopeja_karta/content/postawy_pl.dart';
 import 'package:epopeja_karta/l10n/generated/app_localizations.dart';
 import 'package:epopeja_karta/models/character.dart';
 import 'package:epopeja_karta/models/rulebook.dart';
@@ -16,7 +20,7 @@ String intFieldLabel(AppLocalizations l, IntField pole) => switch (pole) {
   IntField.wola => l.poleWola,
   IntField.fama => l.poleFama,
   IntField.ochr => l.poleOchr,
-  IntField.ochrMax => l.poleOchrMax,
+  IntField.ochrMax => l.poleOchrMaxSemantic,
   IntField.wiarygodnosc => l.poleWiarygodnosc,
   IntField.pp => l.polePP,
   IntField.poziom => l.polePoziom,
@@ -68,117 +72,26 @@ String uczucieObiektuLabel(AppLocalizations l, UczucieObiektu uczucie) =>
 /// English) so a printed sheet matches the book the table is using.
 String koscLabel(AppLocalizations l, int scianki) => '${l.koscPrefiks}$scianki';
 
+/// Rule book texts are content, not UI: they live in `lib/content/`.
+(String, String) _pochodzenie(AppLocalizations l, PochodzenieId id) =>
+    (l.localeName == 'en' ? kPochodzeniaEn : kPochodzeniaPl)[id]!;
+
+(String, String) _postawa(AppLocalizations l, PostawaId id) =>
+    (l.localeName == 'en' ? kPostawyEn : kPostawyPl)[id]!;
+
 /// Localised name of a Pochodzenie from the starter table.
-String pochodzenieNazwa(AppLocalizations l, PochodzenieId id) => switch (id) {
-  PochodzenieId.suchotnik => l.pochNazwaSuchotnik,
-  PochodzenieId.utracjusz => l.pochNazwaUtracjusz,
-  PochodzenieId.plebejusz => l.pochNazwaPlebejusz,
-  PochodzenieId.wloczega => l.pochNazwaWloczega,
-  PochodzenieId.infamis => l.pochNazwaInfamis,
-  PochodzenieId.zeslaniec => l.pochNazwaZeslaniec,
-  PochodzenieId.poeta => l.pochNazwaPoeta,
-  PochodzenieId.student => l.pochNazwaStudent,
-  PochodzenieId.buchalter => l.pochNazwaBuchalter,
-  PochodzenieId.ogrodnik => l.pochNazwaOgrodnik,
-  PochodzenieId.robotnik => l.pochNazwaRobotnik,
-  PochodzenieId.dysydent => l.pochNazwaDysydent,
-  PochodzenieId.bajarz => l.pochNazwaBajarz,
-  PochodzenieId.dziennikarz => l.pochNazwaDziennikarz,
-  PochodzenieId.pocztylion => l.pochNazwaPocztylion,
-  PochodzenieId.etnograf => l.pochNazwaEtnograf,
-  PochodzenieId.pracownikFabryczny => l.pochNazwaPracownikFabryczny,
-  PochodzenieId.komiwojazer => l.pochNazwaKomiwojazer,
-  PochodzenieId.urzednik => l.pochNazwaUrzednik,
-  PochodzenieId.guwerner => l.pochNazwaGuwerner,
-  PochodzenieId.lowczy => l.pochNazwaLowczy,
-  PochodzenieId.kupiecKorzenny => l.pochNazwaKupiecKorzenny,
-  PochodzenieId.szarak => l.pochNazwaSzarak,
-  PochodzenieId.zolnierz => l.pochNazwaZolnierz,
-  PochodzenieId.duchowny => l.pochNazwaDuchowny,
-  PochodzenieId.prawnik => l.pochNazwaPrawnik,
-  PochodzenieId.amant => l.pochNazwaAmant,
-  PochodzenieId.przemyslowiec => l.pochNazwaPrzemyslowiec,
-  PochodzenieId.plenipotent => l.pochNazwaPlenipotent,
-  PochodzenieId.szlachcic => l.pochNazwaSzlachcic,
-  PochodzenieId.uczony => l.pochNazwaUczony,
-  PochodzenieId.lekarz => l.pochNazwaLekarz,
-  PochodzenieId.dziedzic => l.pochNazwaDziedzic,
-  PochodzenieId.polityk => l.pochNazwaPolityk,
-  PochodzenieId.oficer => l.pochNazwaOficer,
-  PochodzenieId.fuksiarz => l.pochNazwaFuksiarz,
-};
+String pochodzenieNazwa(AppLocalizations l, PochodzenieId id) =>
+    _pochodzenie(l, id).$1;
 
 /// Localised description of a Pochodzenie from the starter table.
-String pochodzenieOpis(AppLocalizations l, PochodzenieId id) => switch (id) {
-  PochodzenieId.suchotnik => l.pochOpisSuchotnik,
-  PochodzenieId.utracjusz => l.pochOpisUtracjusz,
-  PochodzenieId.plebejusz => l.pochOpisPlebejusz,
-  PochodzenieId.wloczega => l.pochOpisWloczega,
-  PochodzenieId.infamis => l.pochOpisInfamis,
-  PochodzenieId.zeslaniec => l.pochOpisZeslaniec,
-  PochodzenieId.poeta => l.pochOpisPoeta,
-  PochodzenieId.student => l.pochOpisStudent,
-  PochodzenieId.buchalter => l.pochOpisBuchalter,
-  PochodzenieId.ogrodnik => l.pochOpisOgrodnik,
-  PochodzenieId.robotnik => l.pochOpisRobotnik,
-  PochodzenieId.dysydent => l.pochOpisDysydent,
-  PochodzenieId.bajarz => l.pochOpisBajarz,
-  PochodzenieId.dziennikarz => l.pochOpisDziennikarz,
-  PochodzenieId.pocztylion => l.pochOpisPocztylion,
-  PochodzenieId.etnograf => l.pochOpisEtnograf,
-  PochodzenieId.pracownikFabryczny => l.pochOpisPracownikFabryczny,
-  PochodzenieId.komiwojazer => l.pochOpisKomiwojazer,
-  PochodzenieId.urzednik => l.pochOpisUrzednik,
-  PochodzenieId.guwerner => l.pochOpisGuwerner,
-  PochodzenieId.lowczy => l.pochOpisLowczy,
-  PochodzenieId.kupiecKorzenny => l.pochOpisKupiecKorzenny,
-  PochodzenieId.szarak => l.pochOpisSzarak,
-  PochodzenieId.zolnierz => l.pochOpisZolnierz,
-  PochodzenieId.duchowny => l.pochOpisDuchowny,
-  PochodzenieId.prawnik => l.pochOpisPrawnik,
-  PochodzenieId.amant => l.pochOpisAmant,
-  PochodzenieId.przemyslowiec => l.pochOpisPrzemyslowiec,
-  PochodzenieId.plenipotent => l.pochOpisPlenipotent,
-  PochodzenieId.szlachcic => l.pochOpisSzlachcic,
-  PochodzenieId.uczony => l.pochOpisUczony,
-  PochodzenieId.lekarz => l.pochOpisLekarz,
-  PochodzenieId.dziedzic => l.pochOpisDziedzic,
-  PochodzenieId.polityk => l.pochOpisPolityk,
-  PochodzenieId.oficer => l.pochOpisOficer,
-  PochodzenieId.fuksiarz => l.pochOpisFuksiarz,
-};
+String pochodzenieOpis(AppLocalizations l, PochodzenieId id) =>
+    _pochodzenie(l, id).$2;
 
 /// Localised name of a Postawa from the starter table.
-String postawaNazwa(AppLocalizations l, PostawaId id) => switch (id) {
-  PostawaId.nieszczesliwieZakochany => l.postawaNazwaNieszczesliwieZakochany,
-  PostawaId.spragnionyCzynu => l.postawaNazwaSpragnionyCzynu,
-  PostawaId.ufnyOpatrznosci => l.postawaNazwaUfnyOpatrznosci,
-  PostawaId.zdystansowanyTworca => l.postawaNazwaZdystansowanyTworca,
-  PostawaId.odkrywcaNieznanego => l.postawaNazwaOdkrywcaNieznanego,
-  PostawaId.zbiegZPrzeszlosci => l.postawaNazwaZbiegZPrzeszlosci,
-  PostawaId.odkrywcaTradycji => l.postawaNazwaOdkrywcaTradycji,
-  PostawaId.ezoteryk => l.postawaNazwaEzoteryk,
-  PostawaId.badaczNatury => l.postawaNazwaBadaczNatury,
-  PostawaId.dandys => l.postawaNazwaDandys,
-  PostawaId.medium => l.postawaNazwaMedium,
-  PostawaId.zatrwozonyObserwator => l.postawaNazwaZatrwozonyObserwator,
-};
+String postawaNazwa(AppLocalizations l, PostawaId id) => _postawa(l, id).$1;
 
 /// Localised question a Postawa poses about the character.
-String postawaPytanie(AppLocalizations l, PostawaId id) => switch (id) {
-  PostawaId.nieszczesliwieZakochany => l.postawaPytanieNieszczesliwieZakochany,
-  PostawaId.spragnionyCzynu => l.postawaPytanieSpragnionyCzynu,
-  PostawaId.ufnyOpatrznosci => l.postawaPytanieUfnyOpatrznosci,
-  PostawaId.zdystansowanyTworca => l.postawaPytanieZdystansowanyTworca,
-  PostawaId.odkrywcaNieznanego => l.postawaPytanieOdkrywcaNieznanego,
-  PostawaId.zbiegZPrzeszlosci => l.postawaPytanieZbiegZPrzeszlosci,
-  PostawaId.odkrywcaTradycji => l.postawaPytanieOdkrywcaTradycji,
-  PostawaId.ezoteryk => l.postawaPytanieEzoteryk,
-  PostawaId.badaczNatury => l.postawaPytanieBadaczNatury,
-  PostawaId.dandys => l.postawaPytanieDandys,
-  PostawaId.medium => l.postawaPytanieMedium,
-  PostawaId.zatrwozonyObserwator => l.postawaPytanieZatrwozonyObserwator,
-};
+String postawaPytanie(AppLocalizations l, PostawaId id) => _postawa(l, id).$2;
 
 /// The character's Pochodzenie: the table entry when one is chosen,
 /// otherwise the free text, empty when there is neither.

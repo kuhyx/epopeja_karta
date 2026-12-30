@@ -29,7 +29,7 @@ void main() {
       expectNoWords();
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
-      await tapLabel(tester, pl.addCharacter);
+      await tapLabel(tester, pl.addCharacterSemantic);
       expectNoWords();
     });
 
@@ -76,10 +76,10 @@ void main() {
       await tester.pumpAndSettle();
       await tapLabel(tester, pl.sekcjaUslugi);
       expectNoWords();
-      await tapLabel(tester, pl.testWG);
+      await tapLabel(tester, pl.testWGSemantic);
       expectNoWords();
       await tapLabel(tester, pl.ok);
-      await tapLabel(tester, pl.addUsluga);
+      await tapLabel(tester, pl.addUslugaSemantic);
       expectNoWords();
     });
 
@@ -93,14 +93,14 @@ void main() {
       await tester.pumpAndSettle();
       await tapLabel(tester, pl.sekcjaRomanse);
       expectNoWords();
-      await tapLabel(tester, pl.rollFeeling);
+      await tapLabel(tester, pl.rollFeelingSemantic);
       expectNoWords();
       await tapLabel(tester, pl.ok);
-      await tapLabel(tester, pl.rollFeeling);
+      await tapLabel(tester, pl.rollFeelingSemantic);
       expectNoWords();
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
-      await tapLabel(tester, pl.addRomans);
+      await tapLabel(tester, pl.addRomansSemantic);
       expectNoWords();
     });
 
@@ -115,7 +115,7 @@ void main() {
       await state.adjustInt(id, IntField.cialo, 1);
       await state.toggleStan(id, Stan.poruszenie);
       await tester.pumpAndSettle();
-      await tapLabel(tester, pl.rzutObrazen);
+      await tapLabel(tester, pl.rzutObrazenSemantic);
       expectNoWords();
       await tapLabel(tester, pl.ok);
       await tapLabel(tester, pl.historyTooltip);

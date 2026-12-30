@@ -73,7 +73,7 @@ class PostawySheet extends StatelessWidget {
       context,
       l,
       icon: Icons.edit_outlined,
-      label: l.wlasneWpisz,
+      label: l.wlasneWpiszSemantic,
       initial: c.postawa,
     );
     if (tekst == null) return;

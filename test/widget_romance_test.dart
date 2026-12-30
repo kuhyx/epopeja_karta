@@ -18,7 +18,7 @@ void main() {
       final id = state.records.single.id;
 
       await openSection(tester, pl.sekcjaUslugi);
-      await tapVisible(tester, byIconLabel(pl.addUsluga).first);
+      await tapVisible(tester, byIconLabel(pl.addUslugaSemantic).first);
       await enterTextVisible(tester, find.byType(TextField).first, 'Koń BENZ');
       await tapVisible(tester, byIconLabel(pl.save));
       expect(state.characterOf(id).uslugi.single.nazwa, 'Koń BENZ');
@@ -32,16 +32,16 @@ void main() {
 
       // A "stała" service occupies points permanently and gets no test
       // button, so only the weekly one can be rolled.
-      await tapVisible(tester, byIconLabel(pl.addUsluga).first);
+      await tapVisible(tester, byIconLabel(pl.addUslugaSemantic).first);
       await enterTextVisible(tester, find.byType(TextField).first, 'Dom');
       await tapVisible(tester, find.byType(AppMenuField<OkresUslugi>));
       await tapVisible(tester, byIconLabel(pl.okresStala).last);
       await tapVisible(tester, byIconLabel(pl.save));
       expect(state.characterOf(id).uslugi, hasLength(2));
-      expect(byIconLabel(pl.testWG), findsOneWidget);
+      expect(byIconLabel(pl.testWGSemantic), findsOneWidget);
 
-      await tapVisible(tester, byIconLabel(pl.testWG));
-      expect(byIconLabel(pl.testWG), findsNWidgets(2));
+      await tapVisible(tester, byIconLabel(pl.testWGSemantic));
+      expect(byIconLabel(pl.testWGSemantic), findsNWidgets(2));
       expect(find.text('−1'), findsOneWidget);
       await tapLabel(tester, pl.ok);
 
@@ -52,7 +52,7 @@ void main() {
     testWidgets('koszt above the maximum clamps to 12', (tester) async {
       final state = await pumpCharacterScreen(tester);
       await openSection(tester, pl.sekcjaUslugi);
-      await tapVisible(tester, byIconLabel(pl.addUsluga).first);
+      await tapVisible(tester, byIconLabel(pl.addUslugaSemantic).first);
       await enterTextVisible(tester, find.byType(TextField).at(1), '99');
       await tapVisible(tester, byIconLabel(pl.save));
       expect(state.records.single.current.uslugi.single.koszt, 12);
@@ -63,7 +63,7 @@ void main() {
     ) async {
       final state = await pumpCharacterScreen(tester);
       await openSection(tester, pl.sekcjaUslugi);
-      await tapVisible(tester, byIconLabel(pl.addUsluga).first);
+      await tapVisible(tester, byIconLabel(pl.addUslugaSemantic).first);
       await enterTextVisible(tester, find.byType(TextField).at(1), '0');
       await tapVisible(tester, byIconLabel(pl.save));
       final u = state.records.single.current.uslugi.single;
@@ -74,7 +74,7 @@ void main() {
     testWidgets('cancel in the add dialog adds nothing', (tester) async {
       final state = await pumpCharacterScreen(tester);
       await openSection(tester, pl.sekcjaUslugi);
-      await tapVisible(tester, byIconLabel(pl.addUsluga).first);
+      await tapVisible(tester, byIconLabel(pl.addUslugaSemantic).first);
       await tapVisible(tester, byIconLabel(pl.cancel));
       expect(state.records.single.current.uslugi, isEmpty);
     });
@@ -84,7 +84,7 @@ void main() {
     testWidgets('cancel in the add dialog adds nothing', (tester) async {
       final state = await pumpCharacterScreen(tester);
       await openSection(tester, pl.sekcjaRomanse);
-      await tapVisible(tester, byIconLabel(pl.addRomans).first);
+      await tapVisible(tester, byIconLabel(pl.addRomansSemantic).first);
       await tapVisible(tester, byIconLabel(pl.cancel));
       expect(state.records.single.current.romanse, isEmpty);
     });
