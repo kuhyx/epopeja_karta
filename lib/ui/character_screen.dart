@@ -12,6 +12,7 @@ import 'package:epopeja_karta/ui/history_sheet.dart';
 import 'package:epopeja_karta/ui/labels.dart';
 import 'package:epopeja_karta/ui/print_sheet.dart';
 import 'package:epopeja_karta/ui/widgets.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 part 'character_screen_actions.dart';
@@ -51,46 +52,8 @@ class CharacterScreen extends StatelessWidget {
       builder: (context, _) {
         final r = state.recordOf(id);
         final c = r.current;
-        return Scaffold(
-          appBar: AppBar(
-            titleSpacing: 8,
-            // The stock BackButton carries a tooltip ("Wstecz"), painted on
-            // long-press; the same arrow, spoken only.
-            leading: IconButton(
-              icon: Icon(
-                Icons.arrow_back,
-                semanticLabel: MaterialLocalizations.of(
-                  context,
-                ).backButtonTooltip,
-              ),
-              onPressed: () => Navigator.maybePop(context),
-            ),
-            title: c.name.isEmpty
-                ? Icon(Icons.person_outline, semanticLabel: l.unnamed)
-                : ContentText(c.name),
-            actions: <Widget>[
-              IconButton(
-                icon: Icon(
-                  Icons.print_outlined,
-                  semanticLabel: l.printSemantic,
-                ),
-                onPressed: () => unawaited(_print(context, l, c)),
-              ),
-              IconButton(
-                icon: Icon(Icons.undo, semanticLabel: l.undoTooltip),
-                onPressed: r.canUndo ? () => unawaited(state.undo(id)) : null,
-              ),
-              IconButton(
-                icon: Icon(Icons.redo, semanticLabel: l.redoTooltip),
-                onPressed: r.canRedo ? () => unawaited(state.redo(id)) : null,
-              ),
-              IconButton(
-                tooltip: l.tooltip_history,
-                icon: Icon(Icons.history, semanticLabel: l.historyTooltip),
-                onPressed: () => unawaited(_showHistory(context, l, r)),
-              ),
-            ],
-          ),
+        return AppPage(
+          name: c.name.isEmpty ? l.unnamed : c.name,
           body: SafeArea(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -98,15 +61,16 @@ class CharacterScreen extends StatelessWidget {
                 _tozsamosc(context, l, c),
                 const Divider(height: 8),
                 _wspolczynniki(l, c),
-                const SizedBox(height: 4),
                 _zasoby(l, c),
-                const Divider(height: 12),
+                const Divider(height: 8),
                 ..._ekwipunek(context, l, c),
                 const Divider(height: 8),
                 _podsumowania(context, l, c),
                 const Spacer(),
-                // the chips' own 48 px keeps them off the bottom edge
                 _stany(context, l, c),
+                // Start-aligned: the end corner is free for the back button
+                // that a window and the web get.
+                _przyciski(context, l, r),
               ],
             ),
           ),

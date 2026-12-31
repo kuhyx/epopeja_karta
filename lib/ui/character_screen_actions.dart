@@ -65,6 +65,41 @@ extension _CharacterActions on CharacterScreen {
     );
   }
 
+  /// What works on the whole sheet: print, undo, redo, history.
+  Widget _przyciski(
+    BuildContext context,
+    AppLocalizations l,
+    CharacterRecord r,
+  ) => Container(
+    // A window and the web get a back button floating in the end corner. There
+    // the row is as tall as it and its margin, so it covers no state chip.
+    height: kIsWeb || defaultTargetPlatform != TargetPlatform.android
+        ? kMinInteractiveDimension + kFloatingActionButtonMargin
+        : null,
+    padding: const EdgeInsets.symmetric(horizontal: 4),
+    child: Row(
+      children: <Widget>[
+        IconButton(
+          icon: Icon(Icons.print_outlined, semanticLabel: l.printSemantic),
+          onPressed: () => unawaited(_print(context, l, r.current)),
+        ),
+        IconButton(
+          icon: Icon(Icons.undo, semanticLabel: l.undoTooltip),
+          onPressed: r.canUndo ? () => unawaited(state.undo(id)) : null,
+        ),
+        IconButton(
+          icon: Icon(Icons.redo, semanticLabel: l.redoTooltip),
+          onPressed: r.canRedo ? () => unawaited(state.redo(id)) : null,
+        ),
+        IconButton(
+          tooltip: l.tooltip_history,
+          icon: Icon(Icons.history, semanticLabel: l.historyTooltip),
+          onPressed: () => unawaited(_showHistory(context, l, r)),
+        ),
+      ],
+    ),
+  );
+
   Widget _stany(BuildContext context, AppLocalizations l, Character c) =>
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),

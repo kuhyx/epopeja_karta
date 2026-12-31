@@ -16,17 +16,23 @@ extension _CharacterFields on CharacterScreen {
             children: <Widget>[
               Expanded(
                 flex: 3,
-                child: _chipPole(
-                  context,
-                  stringFieldGlyph(StringField.pochodzenie),
-                  l.pochodzenie,
-                  _wybor(
-                    c.pochodzenieId == null
-                        ? null
-                        : pochodzenieNazwa(l, c.pochodzenieId!),
-                    c.pochodzenie,
-                  ),
-                  () => unawaited(_editPochodzenie(context, l, c)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    _imie(context, l, c.name),
+                    _chipPole(
+                      context,
+                      stringFieldGlyph(StringField.pochodzenie),
+                      l.pochodzenie,
+                      _wybor(
+                        c.pochodzenieId == null
+                            ? null
+                            : pochodzenieNazwa(l, c.pochodzenieId!),
+                        c.pochodzenie,
+                      ),
+                      () => unawaited(_editPochodzenie(context, l, c)),
+                    ),
+                  ],
                 ),
               ),
               _cell(l, IntField.poziom, c.poziom),
@@ -42,6 +48,20 @@ extension _CharacterFields on CharacterScreen {
             ),
           ),
         ],
+      );
+
+  /// The name, or a glyph when the character has none.
+  Widget _imie(BuildContext context, AppLocalizations l, String name) =>
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: name.isEmpty
+            ? Icon(Icons.person_outline, semanticLabel: l.unnamed)
+            : ContentText(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
       );
 
   Widget _chipPole(

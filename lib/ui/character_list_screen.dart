@@ -45,6 +45,24 @@ class CharacterListScreen extends StatelessWidget {
       ? Icon(Icons.person_outline, semanticLabel: l.unnamed)
       : ContentText(name);
 
+  /// The add button and the shared "Created by kuhy" logo under it, both
+  /// shrunk when the grid's cell is low.
+  Widget _nowa(BuildContext context, AppLocalizations l) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: AppSpacing.sm,
+      children: <Widget>[
+        FloatingActionButton(
+          onPressed: () => unawaited(_add(context, l)),
+          child: Icon(Icons.add, semanticLabel: l.addCharacterSemantic),
+        ),
+        // The cell is at the top of the screen, so the panel opens downward.
+        const KuhyCredit(size: 40, below: true, alignStart: true),
+      ],
+    ),
+  );
+
   /// Asks once more, by glyph: the name, a cross and a red bin.
   Future<void> _delete(
     BuildContext context,
@@ -98,62 +116,66 @@ class CharacterListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Scaffold(
-      // The shared "Created by kuhy" logo; its panel opens downward from the
-      // bar's end corner.
-      appBar: AppBar(
-        actions: const [KuhyCredit(size: 40, below: true), SizedBox(width: 8)],
-      ),
-      body: AnimatedBuilder(
-        animation: state,
-        builder: (context, _) {
-          final records = state.records;
-          if (records.isEmpty) {
-            return Center(
-              child: Icon(
-                Icons.group_add_outlined,
-                size: 64,
-                semanticLabel: l.charactersEmptySemantic,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            );
-          }
-          // Tiles in a paged grid, so the screen never scrolls vertically no
-          // matter how many characters there are; the per-character delete
-          // action sits behind a long-press instead of on every row.
-          return FitGrid(
-            columns: 2,
-            minSquare: 0.6,
-            itemCount: records.length,
-            itemBuilder: (context, i) {
-              final c = records[i].current;
-              return CharacterTile(
-                name: _imie(l, c.name),
-                stats: <(IconData, String, int)>[
-                  for (final (f, v) in <(IntField, int)>[
-                    (IntField.cialo, c.cialo),
-                    (IntField.rozum, c.rozum),
-                    (IntField.wola, c.wola),
-                    (IntField.pp, c.pp),
-                  ])
-                    (intFieldGlyph(f), intFieldLabel(l, f), v),
-                ],
-                onTap: () => Navigator.push<void>(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => CharacterScreen(state: state, id: c.id),
-                  ),
+    return AppPage(
+      name: l.appTitle,
+      body: SafeArea(
+        top: false,
+        child: AnimatedBuilder(
+          animation: state,
+          builder: (context, _) {
+            final records = state.records;
+            if (records.isEmpty) {
+              return Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: AppSpacing.lg,
+                  children: <Widget>[
+                    Icon(
+                      Icons.group_add_outlined,
+                      size: 64,
+                      semanticLabel: l.charactersEmptySemantic,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                    _nowa(context, l),
+                  ],
                 ),
-                onLongPress: () =>
-                    unawaited(_actions(context, l, c.id, c.name)),
               );
-            },
-          );
-        },
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => unawaited(_add(context, l)),
-        child: Icon(Icons.add, semanticLabel: l.addCharacterSemantic),
+            }
+            // Tiles in a paged grid, so the screen never scrolls vertically no
+            // matter how many characters there are; the per-character delete
+            // action sits behind a long-press instead of on every row.
+            return FitGrid(
+              columns: 2,
+              minSquare: 0.65,
+              itemCount: records.length + 1,
+              itemBuilder: (context, i) {
+                // First, so that adding never takes a swipe.
+                if (i == 0) return Center(child: _nowa(context, l));
+                final c = records[i - 1].current;
+                return CharacterTile(
+                  name: _imie(l, c.name),
+                  stats: <(IconData, String, int)>[
+                    for (final (f, v) in <(IntField, int)>[
+                      (IntField.cialo, c.cialo),
+                      (IntField.rozum, c.rozum),
+                      (IntField.wola, c.wola),
+                      (IntField.pp, c.pp),
+                    ])
+                      (intFieldGlyph(f), intFieldLabel(l, f), v),
+                  ],
+                  onTap: () => Navigator.push<void>(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => CharacterScreen(state: state, id: c.id),
+                    ),
+                  ),
+                  onLongPress: () =>
+                      unawaited(_actions(context, l, c.id, c.name)),
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }

@@ -41,7 +41,7 @@ void main() {
       await tester.enterText(find.byType(TextField), 'Bogumił');
       await tapLabel(tester, pl.save);
       expect(_sheet, findsOneWidget);
-      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(byIconLabel(pl.poleCialo), findsOneWidget);
       expect(find.text('10'), findsNWidgets(3));
@@ -84,7 +84,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(_sheet, findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('Bogumił'), findsOneWidget);
       expect(_sheet, findsNothing);
@@ -114,6 +114,19 @@ void main() {
       expect(byIconLabel(pl.charactersEmptySemantic), findsOneWidget);
     });
   });
+
+  testWidgets(
+    'the floating back button of a window covers no state chip',
+    variant: TargetPlatformVariant.only(TargetPlatform.linux),
+    (tester) async {
+      await pumpCharacterScreen(tester);
+      final back = tester.getRect(find.byType(BackButton));
+      for (final chip in find.byType(FilterChip).evaluate()) {
+        final rect = tester.getRect(find.byWidget(chip.widget));
+        expect(rect.overlaps(back), isFalse);
+      }
+    },
+  );
 
   group('character screen: nothing scrolls', () {
     testWidgets('a maximal character fits a small phone without scrolling', (
