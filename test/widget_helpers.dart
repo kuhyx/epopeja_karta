@@ -143,7 +143,7 @@ Future<void> editSlotViaUi(
     await tapVisible(tester, find.byType(AppMenuField<KoscBroni?>));
     await tapVisible(tester, find.text(kosc).last);
     if (palna) {
-      await tapVisible(tester, find.byType(SwitchListTile));
+      await tapVisible(tester, find.byType(CheckboxListTile));
     }
   }
   await tapVisible(tester, byIconLabel(pl.save));

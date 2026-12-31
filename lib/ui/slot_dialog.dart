@@ -84,14 +84,14 @@ class _EkwipunekSlotDialogState extends State<EkwipunekSlotDialog> {
             onChanged: (v) => setState(() => _kosc = v),
           ),
           if (_kosc != null)
-            SwitchListTile(
+            CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               title: Align(
                 alignment: Alignment.centerLeft,
                 child: Icon(kPalnaGlyph, semanticLabel: l.bronPalnaSemantic),
               ),
               value: _palna,
-              onChanged: (v) => setState(() => _palna = v),
+              onChanged: (v) => setState(() => _palna = v!),
             ),
           AppMenuField<int>(
             tooltip: l.pancerz,
