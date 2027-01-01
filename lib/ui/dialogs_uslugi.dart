@@ -99,26 +99,34 @@ class UslugiSheet extends StatelessWidget {
   ) async {
     final result = await state.testWiarygodnosci(id, u.id);
     if (!context.mounted) return;
-    final theme = Theme.of(context);
     await showInfoDialog(
       context,
       l,
       icon: kRollGlyph,
       label: l.testWGSemantic,
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Text(result.rzuty.join('  '), style: theme.textTheme.headlineSmall),
-          const SizedBox(height: 12),
-          GlyphValue(
-            icon: intFieldGlyph(IntField.wiarygodnosc),
-            semanticLabel: l.poleWiarygodnosc,
-            value: '−${result.straty}',
-            style: theme.textTheme.headlineSmall?.copyWith(
-              color: result.straty > 0 ? theme.colorScheme.error : null,
-            ),
-          ),
-        ],
+      content: Builder(
+        // The dialog's own theme, which can change while it is open.
+        builder: (context) {
+          final theme = Theme.of(context);
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                result.rzuty.join('  '),
+                style: theme.textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 12),
+              GlyphValue(
+                icon: intFieldGlyph(IntField.wiarygodnosc),
+                semanticLabel: l.poleWiarygodnosc,
+                value: '−${result.straty}',
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  color: result.straty > 0 ? theme.colorScheme.error : null,
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

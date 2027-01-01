@@ -129,48 +129,54 @@ void main() {
   );
 
   group('character screen: nothing scrolls', () {
-    testWidgets('a maximal character fits a small phone without scrolling', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(320, 568);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+    // 44 px targets (WCAG 2.5.5) do not fit a 320 px wide screen at once, so
+    // there the sheet scrolls; from a common phone up it still does not.
+    for (final (size, fits) in const <(Size, bool)>[
+      (Size(360, 740), true),
+      (Size(320, 568), false),
+    ]) {
+      testWidgets('a maximal character on $size, fits: $fits', (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      final state = await pumpCharacterScreen(
-        tester,
-        name: 'Bogumił Konstanty Mercedes',
-      );
-      final id = state.records.single.id;
-      for (var i = 0; i < Character.slotyEkwipunku; i++) {
-        await state.setEkwipunekSlot(id, i, 'Bardzo długa nazwa przedmiotu');
-        await state.setBron(id, i, kosc: KoscBroni.k20, palna: true);
-      }
-      for (var i = 0; i < 12; i++) {
-        await state.addUsluga(id, 'Usługa $i', 1, OkresUslugi.tydzien);
-      }
-      for (var i = 0; i < 6; i++) {
-        await state.addRomans(id, 'Obiekt $i', Uczucie.obsesja);
-      }
-      await state.setText(
-        id,
-        StringField.notatki,
-        'Bardzo długie notatki ' * 20,
-      );
-      for (final s in Stan.values) {
-        await state.toggleStan(id, s);
-      }
-      await tester.pumpAndSettle();
+        final state = await pumpCharacterScreen(
+          tester,
+          name: 'Bogumił Konstanty Mercedes',
+        );
+        final id = state.records.single.id;
+        for (var i = 0; i < Character.slotyEkwipunku; i++) {
+          await state.setEkwipunekSlot(id, i, 'Bardzo długa nazwa przedmiotu');
+          await state.setBron(id, i, kosc: KoscBroni.k20, palna: true);
+        }
+        for (var i = 0; i < 12; i++) {
+          await state.addUsluga(id, 'Usługa $i', 1, OkresUslugi.tydzien);
+        }
+        for (var i = 0; i < 6; i++) {
+          await state.addRomans(id, 'Obiekt $i', Uczucie.obsesja);
+        }
+        await state.setText(
+          id,
+          StringField.notatki,
+          'Bardzo długie notatki ' * 20,
+        );
+        for (final s in Stan.values) {
+          await state.toggleStan(id, s);
+        }
+        await tester.pumpAndSettle();
 
-      expect(tester.takeException(), isNull, reason: 'layout overflowed');
-      expect(
-        find.descendant(
-          of: find.byType(Scaffold),
-          matching: find.byType(Scrollable),
-        ),
-        findsNothing,
-        reason: 'the sheet itself must never scroll',
-      );
-    });
+        expect(tester.takeException(), isNull, reason: 'layout overflowed');
+        final scroll = tester.state<ScrollableState>(
+          find
+              .descendant(
+                of: find.byType(Scaffold),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        expect(scroll.position.maxScrollExtent, fits ? 0 : greaterThan(0));
+      });
+    }
   });
 }

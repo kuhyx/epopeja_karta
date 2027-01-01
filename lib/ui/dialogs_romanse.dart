@@ -148,7 +148,7 @@ class RomanseSheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Text(koscLabel(l, result.kosc)),
-          bigNumber(context, '${result.wynik}'),
+          bigNumber('${result.wynik}'),
         ],
       ),
     );

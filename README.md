@@ -225,11 +225,11 @@ Repo ma 175 testów.
 - Testy sprawdzają dziennik zmian w obu językach i pełne tabele `Starter`.
 - Testy sprawdzają też tworzenie pliku `PDF`.
 - Testy `widget` sprawdzają każdy ekran, okno i każdą drogę w kodzie ekranów.
-- Osobny test pokazuje kartę na ekranie `320×568`.
-- Ten test daje postaci wszystkie pola pełne.
-- Ten test sprawdza, że nic nie wychodzi poza ekran.
-- Ten test sprawdza też, że karta nie ma `Scrollable`.
-- Bez niego nikt nie wie, czy jeden ekran mieści całą kartę.
+- Osobny test pokazuje pełną kartę na dwóch ekranach.
+- Ekran `360×740` mieści całą kartę.
+- Ekran `320×568` pokazuje kartę i ma `scroll`.
+- Przyciski mają `44 px` i zajmują dużo miejsca.
+- Osobny test sprawdza każdy ekran dla `WCAG 2.2 AAA`.
 
 Testy pokrywają 100% linii kodu.
 Skrypt `tool/check_coverage.dart` sprawdza ten próg.

@@ -18,7 +18,8 @@ import 'package:material_ui/material_ui.dart';
 part 'character_screen_actions.dart';
 part 'character_screen_fields.dart';
 
-/// The whole character on one screen — deliberately **not** scrollable.
+/// The whole character on one screen. It scrolls only where 44 px targets
+/// leave no room: a very small phone or window, or big text.
 ///
 /// Everything whose length is unbounded (usługi, romanse, notatki) shows as
 /// a one-line [SummaryRow] that opens a sheet, so the layout has a fixed
@@ -55,23 +56,42 @@ class CharacterScreen extends StatelessWidget {
         return AppPage(
           name: c.name.isEmpty ? l.unnamed : c.name,
           body: SafeArea(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                _tozsamosc(context, l, c),
-                const Divider(height: 8),
-                _wspolczynniki(l, c),
-                _zasoby(l, c),
-                const Divider(height: 8),
-                ..._ekwipunek(context, l, c),
-                const Divider(height: 8),
-                _podsumowania(context, l, c),
-                const Spacer(),
-                _stany(context, l, c),
-                // Start-aligned: the end corner is free for the back button
-                // that a window and the web get.
-                _przyciski(context, l, r),
-              ],
+            // Scrolls only when the sheet cannot fit: a very small window or
+            // big text (WCAG 1.4.4 and 1.4.10).
+            child: LayoutBuilder(
+              builder: (context, box) => SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: box.maxHeight),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          _tozsamosc(context, l, c),
+                          const Divider(height: 8),
+                          _wspolczynniki(l, c),
+                          _zasoby(l, c),
+                          const Divider(height: 8),
+                          ..._ekwipunek(context, l, c),
+                          const Divider(height: 8),
+                          _podsumowania(context, l, c),
+                        ],
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          _stany(context, l, c),
+                          // Start-aligned: the end corner is free for the
+                          // back button that a window and the web get.
+                          _przyciski(context, l, r),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
         );

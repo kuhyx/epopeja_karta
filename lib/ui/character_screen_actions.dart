@@ -200,7 +200,7 @@ extension _CharacterActions on CharacterScreen {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Text(koscLabel(l, result.kosc.scianki)),
-          bigNumber(context, '${result.wynik}'),
+          bigNumber('${result.wynik}'),
           if (result.palna)
             Icon(kPalnaGlyph, semanticLabel: l.bronPalnaSemantic),
         ],

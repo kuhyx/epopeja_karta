@@ -5,7 +5,7 @@ export 'package:epopeja_karta/ui/icon_dialog.dart';
 
 /// A compact cell showing one value with minus/plus controls.
 ///
-/// The sheet packs four of these into a row, which is the whole reason the
+/// The sheet packs two of these into a row, which is the whole reason the
 /// old full-width `ListTile` rows are gone: the character's core state has
 /// to be readable without scrolling. The field is named by [icon]; [label]
 /// is only spoken.
@@ -43,8 +43,7 @@ class StatCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Expanded(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      child: Row(
         children: <Widget>[
           Icon(
             icon,
@@ -52,43 +51,43 @@ class StatCell extends StatelessWidget {
             semanticLabel: label,
             color: theme.colorScheme.primary,
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              _Nudge(icon: Icons.remove, onPressed: onMinus),
-              Expanded(
-                child: Text(
-                  '$value$suffix',
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  style: theme.textTheme.titleMedium,
-                ),
-              ),
-              _Nudge(icon: Icons.add, onPressed: onPlus),
-            ],
+          _Nudge(icon: Icons.remove, label: '$label −', onPressed: onMinus),
+          Expanded(
+            // Shrinks rather than loses a digit when the text is set big.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text('$value$suffix', style: theme.textTheme.titleMedium),
+            ),
           ),
+          _Nudge(icon: Icons.add, label: '$label +', onPressed: onPlus),
         ],
       ),
     );
   }
 }
 
-/// A small square tap target; [IconButton]'s default 48dp padding is far
-/// too generous once four steppers share one row.
+/// A 44 px square tap target (WCAG 2.5.5); two stat cells share a row so that
+/// both of a cell's buttons fit on the narrowest phone.
 class _Nudge extends StatelessWidget {
-  const _Nudge({required this.icon, required this.onPressed});
+  const _Nudge({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
 
   final IconData icon;
+  final String label;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) => AppTap(
     onTap: onPressed,
-    child: Padding(
-      padding: const EdgeInsets.all(3),
+    child: SizedBox.square(
+      dimension: 44,
       child: Icon(
         icon,
         size: 18,
+        semanticLabel: label,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
     ),

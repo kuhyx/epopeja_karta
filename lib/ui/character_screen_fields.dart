@@ -15,7 +15,6 @@ extension _CharacterFields on CharacterScreen {
           Row(
             children: <Widget>[
               Expanded(
-                flex: 3,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
@@ -113,28 +112,38 @@ extension _CharacterFields on CharacterScreen {
     onPlus: () => unawaited(state.adjustInt(id, pole, 1)),
   );
 
-  Widget _wspolczynniki(AppLocalizations l, Character c) => Row(
-    children: <Widget>[
-      _cell(l, IntField.cialo, c.cialo),
-      _cell(l, IntField.rozum, c.rozum),
-      _cell(l, IntField.wola, c.wola),
-      _cell(l, IntField.fama, c.fama),
-    ],
+  /// Four cells in one row where each has room for its two 44 px buttons,
+  /// else two rows of two (a phone).
+  Widget _czworka(List<Widget> cells) => LayoutBuilder(
+    builder: (context, box) => box.maxWidth >= 560
+        ? Row(children: cells)
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Row(children: cells.sublist(0, 2)),
+              Row(children: cells.sublist(2)),
+            ],
+          ),
   );
 
-  Widget _zasoby(AppLocalizations l, Character c) => Row(
-    children: <Widget>[
-      _cell(l, IntField.ochr, c.ochr, suffix: '/${c.ochrMax}'),
-      _cell(l, IntField.ochrMax, c.ochrMax),
-      _cell(l, IntField.pp, c.pp, suffix: '/${Character.maxPP}'),
-      _cell(
-        l,
-        IntField.wiarygodnosc,
-        c.wiarygodnosc,
-        suffix: '/${Character.maxWiarygodnosc}',
-      ),
-    ],
-  );
+  Widget _wspolczynniki(AppLocalizations l, Character c) => _czworka(<Widget>[
+    _cell(l, IntField.cialo, c.cialo),
+    _cell(l, IntField.rozum, c.rozum),
+    _cell(l, IntField.wola, c.wola),
+    _cell(l, IntField.fama, c.fama),
+  ]);
+
+  Widget _zasoby(AppLocalizations l, Character c) => _czworka(<Widget>[
+    _cell(l, IntField.ochr, c.ochr, suffix: '/${c.ochrMax}'),
+    _cell(l, IntField.ochrMax, c.ochrMax),
+    _cell(l, IntField.pp, c.pp, suffix: '/${Character.maxPP}'),
+    _cell(
+      l,
+      IntField.wiarygodnosc,
+      c.wiarygodnosc,
+      suffix: '/${Character.maxWiarygodnosc}',
+    ),
+  ]);
 
   List<Widget> _ekwipunek(
     BuildContext context,
@@ -170,7 +179,11 @@ extension _CharacterFields on CharacterScreen {
       key: ValueKey<String>('slot-$i'),
       onTap: () => unawaited(_editSlot(context, l, i, s)),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+        padding: EdgeInsets.symmetric(
+          horizontal: 12,
+          // The roll button is 44 px high on its own.
+          vertical: s.bron ? 0 : 3,
+        ),
         child: Row(
           children: <Widget>[
             SizedBox(
@@ -230,11 +243,8 @@ extension _CharacterFields on CharacterScreen {
                 message: l.tooltip_roll,
                 child: AppTap(
                   onTap: () => unawaited(_rollObrazenia(context, l, i)),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 3,
-                    ),
+                  child: SizedBox.square(
+                    dimension: 44,
                     child: Icon(
                       kRollGlyph,
                       size: 18,

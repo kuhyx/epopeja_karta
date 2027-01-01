@@ -10,6 +10,7 @@ import 'package:epopeja_karta/ui/content_text.dart';
 import 'package:epopeja_karta/ui/glyphs.dart';
 import 'package:epopeja_karta/ui/labels.dart';
 import 'package:epopeja_karta/ui/widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:kuhy_credit/kuhy_credit.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -58,7 +59,7 @@ class CharacterListScreen extends StatelessWidget {
           child: Icon(Icons.add, semanticLabel: l.addCharacterSemantic),
         ),
         // The cell is at the top of the screen, so the panel opens downward.
-        const KuhyCredit(size: 40, below: true, alignStart: true),
+        const KuhyCredit(size: 44, below: true, alignStart: true),
       ],
     ),
   );
@@ -152,7 +153,10 @@ class CharacterListScreen extends StatelessWidget {
                 // First, so that adding never takes a swipe.
                 if (i == 0) return Center(child: _nowa(context, l));
                 final c = records[i - 1].current;
-                return CharacterTile(
+                // A long press deletes; the keyboard does it by Delete or
+                // the menu key (WCAG 2.1.1).
+                void actions() => unawaited(_actions(context, l, c.id, c.name));
+                final tile = CharacterTile(
                   name: _imie(l, c.name),
                   stats: <(IconData, String, int)>[
                     for (final (f, v) in <(IntField, int)>[
@@ -169,8 +173,15 @@ class CharacterListScreen extends StatelessWidget {
                       builder: (_) => CharacterScreen(state: state, id: c.id),
                     ),
                   ),
-                  onLongPress: () =>
-                      unawaited(_actions(context, l, c.id, c.name)),
+                  onLongPress: actions,
+                );
+                return CallbackShortcuts(
+                  bindings: <ShortcutActivator, VoidCallback>{
+                    const SingleActivator(LogicalKeyboardKey.delete): actions,
+                    const SingleActivator(LogicalKeyboardKey.contextMenu):
+                        actions,
+                  },
+                  child: tile,
                 );
               },
             );

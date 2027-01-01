@@ -54,10 +54,13 @@ Future<void> showInfoDialog(
 );
 
 /// A big centred number: the result of a roll.
-Widget bigNumber(BuildContext context, String value) => Text(
-  value,
-  textAlign: TextAlign.center,
-  style: Theme.of(context).textTheme.displaySmall,
+Widget bigNumber(String value) => Builder(
+  // The dialog's own theme, which can change while it is open.
+  builder: (context) => Text(
+    value,
+    textAlign: TextAlign.center,
+    style: Theme.of(context).textTheme.displaySmall,
+  ),
 );
 
 /// Shows a single-field text editing dialog under the glyph [icon] and

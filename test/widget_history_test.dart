@@ -45,6 +45,17 @@ void main() {
       await tapVisible(tester, byIconLabel(pl.restore).last);
       expect(state.characterOf(id).cialo, 10);
     });
+
+    testWidgets('the box of an older version restores it', (tester) async {
+      final state = await pumpCharacterScreen(tester);
+      final id = state.records.single.id;
+      await tester.tap(statCellPlus(pl.poleCialo));
+      await tester.pumpAndSettle();
+
+      await tapLabel(tester, pl.historyTooltip);
+      await tapVisible(tester, find.byType(Checkbox).last);
+      expect(state.characterOf(id).cialo, 10);
+    });
   });
 
   group('character screen: printing', () {
